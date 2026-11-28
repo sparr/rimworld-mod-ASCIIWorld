@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spike: a glyph per tile on the globe (Source/Spikes.cs). -->
+<Patch>
+	<Operation Class="PatchOperationAdd">
+		<xpath>Defs/PlanetLayerDef[defName="Surface"]/worldDrawLayers</xpath>
+		<value>
+			<li>ASCIIWorld.GameTests.WorldDrawLayer_SpikeGlyphs</li>
+		</value>
+	</Operation>
+</Patch>

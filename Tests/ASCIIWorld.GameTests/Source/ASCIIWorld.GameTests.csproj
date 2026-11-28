@@ -25,6 +25,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <RimWorldVersion>1.7</RimWorldVersion>
+    <DefineConstants>$(DefineConstants);RIMWORLD_1_7</DefineConstants>
   </PropertyGroup>
   <PropertyGroup>
     <OutputPath>..\$(RimWorldVersion)\Assemblies\</OutputPath>

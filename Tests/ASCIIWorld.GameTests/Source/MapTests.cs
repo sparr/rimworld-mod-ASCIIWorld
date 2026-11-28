@@ -24,6 +24,12 @@ namespace ASCIIWorld.GameTests
 
 		public ASCIIWorldTestComponent(Game game) { }
 
+		public override void GameComponentOnGUI()
+		{
+			if (Runner.Enabled)
+				Spikes.OnGUI();
+		}
+
 		public override void GameComponentUpdate()
 		{
 			if (!Runner.Enabled || Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null)
@@ -288,6 +294,22 @@ namespace ASCIIWorld.GameTests
 				Check.True(l.Fg.r == dg.Fg.r && l.Fg.g == dg.Fg.g && l.Fg.b == dg.Fg.b, "a dark cell is not drawn in the remembered color");
 			}, 3));
 			steps.Add(("Screenshot_m3-2-16color", () => Screenshot("m3-2-16color"), 3));
+			// Spikes, last because the world spike leaves the map.
+			steps.Add(("SpikeFont", () =>
+			{
+				Find.Selector.ClearSelection();
+				Find.Selector.Select(spawned["colonist"], playSound: false, forceDesignatorDeselect: false);
+				Spikes.ReplaceUIFont();
+			}, 5));
+			steps.Add(("Screenshot_spike-font", () => Screenshot("spike-font"), 3));
+			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
+			steps.Add(("SpikeLatLong", () =>
+			{
+				Spikes.Note($"lat/long convention: worst angle between a tile center and the direction from its longitude and latitude: {Spikes.LongLatConventionError():0.000} degrees");
+				Spikes.LatLongLookup();
+			}, 0));
+			steps.Add(("SpikeWorld", () => CameraJumper.TryShowWorld(), 90));
+			steps.Add(("Screenshot_spike-world", () => Screenshot("spike-world"), 3));
 			steps.Add(("MentalEffectFlashesTheGlyphRed", () =>
 			{
 				ASCIIWorldMod.Settings.display = new DisplayOptions();
