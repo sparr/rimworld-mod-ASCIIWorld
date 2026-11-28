@@ -72,25 +72,28 @@ namespace ASCIIWorld
 			if (Glyphs.For(t).Hidden)
 				return;
 			GlyphAtlas atlas = Glyphs.Atlas;
+			// Projectiles draw as overlay glyphs: no background, over whatever the cell shows.
+			bool background = !(t is Projectile);
 			// Pawns arrive here at their snapped DrawPos (PawnSnapping).
 			Vector3 at = drawLoc;
 			if (t.def.size.x > 1 || t.def.size.z > 1)
 			{
 				foreach (IntVec3 c in t.OccupiedRect())
-					DrawCell(atlas, new Vector3(c.x + 0.5f, at.y, c.z + 0.5f), CellLooks.For(t, c, withStatuses: true));
+					DrawCell(atlas, new Vector3(c.x + 0.5f, at.y, c.z + 0.5f), CellLooks.For(t, c, withStatuses: true), background);
 			}
 			else
 			{
 				IntVec3 c = t.Spawned ? t.Position : at.ToIntVec3();
-				DrawCell(atlas, at, CellLooks.For(t, c, withStatuses: true));
+				DrawCell(atlas, at, CellLooks.For(t, c, withStatuses: true), background);
 			}
 		}
 
-		public static void DrawCell(GlyphAtlas atlas, Vector3 at, Look look)
+		public static void DrawCell(GlyphAtlas atlas, Vector3 at, Look look, bool background = true)
 		{
 			if (look.Hidden)
 				return;
-			Graphics.DrawMesh(atlas.Mesh(Core.Cp437.Solid), at, Quaternion.identity, atlas.MaterialFor(look.Bg), 0);
+			if (background)
+				Graphics.DrawMesh(atlas.Mesh(Core.Cp437.Solid), at, Quaternion.identity, atlas.MaterialFor(look.Bg), 0);
 			at.y += GlyphLift;
 			at += atlas.OffsetFor(look.Code);
 			Graphics.DrawMesh(atlas.Mesh(look.Code), at, Quaternion.identity, atlas.MaterialFor(look.Fg), 0);
