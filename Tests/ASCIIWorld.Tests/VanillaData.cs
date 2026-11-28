@@ -305,6 +305,8 @@ public static class ModRules
 			return int.Parse(e.Value.Trim(), CultureInfo.InvariantCulture);
 		if (type == typeof(bool))
 			return bool.Parse(e.Value.Trim());
+		if (type.IsEnum)
+			return Enum.Parse(type, e.Value.Trim());
 		if (type == typeof(List<string>))
 			return e.Elements("li").Select(li => li.Value).ToList();
 		object o = Activator.CreateInstance(type)!;

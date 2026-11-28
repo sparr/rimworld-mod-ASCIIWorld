@@ -59,14 +59,11 @@ namespace ASCIIWorld
 
 		public static void Print(Thing t, SectionLayer layer)
 		{
-			if (HiddenByEarlierItem(t))
-				return;
-			Look look = Glyphs.For(t);
-			if (look.Hidden)
+			if (HiddenByEarlierItem(t) || Glyphs.For(t).Hidden)
 				return;
 			float y = AltitudeOf(t);
 			foreach (IntVec3 c in t.OccupiedRect())
-				PrintCell(layer, c.x + 0.5f, c.z + 0.5f, y, look);
+				PrintCell(layer, c.x + 0.5f, c.z + 0.5f, y, CellLooks.For(t, c));
 		}
 
 		public static void DrawDynamic(Thing t, Vector3 drawLoc)

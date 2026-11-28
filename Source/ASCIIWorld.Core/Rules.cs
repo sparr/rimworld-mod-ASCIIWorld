@@ -72,6 +72,7 @@ namespace ASCIIWorld.Core
 		public ColorSpec fg = new ColorSpec();
 		public ColorSpec bg = new ColorSpec();
 		public bool hidden;
+		public LinkStyle link; // walls and fences: box drawing joined to linked neighbors
 
 		public override string ToString() => name;
 	}

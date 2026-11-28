@@ -15,6 +15,7 @@ namespace ASCIIWorld.Core
 		public ColorSpec Bg = new ColorSpec();
 		public bool Hidden;
 		public bool Fallback;
+		public LinkStyle Link;
 		public string GlyphRule = "";
 		public string FgRule = "";
 		public string BgRule = "";
@@ -103,6 +104,7 @@ namespace ASCIIWorld.Core
 				{
 					haveGlyph = true;
 					spec.GlyphRule = r.name;
+					spec.Link = r.link;
 					if (r.hidden)
 					{
 						spec.Hidden = true;

@@ -88,6 +88,8 @@ namespace ASCIIWorld.GameTests
 			steps.Add(("ThingGlyphs", CheckThingGlyphs, 0));
 			steps.Add(("TerrainGlyphs", () => CheckTerrainGlyphs(map), 0));
 			steps.Add(("TerrainLayerPrinted", () => CheckTerrainLayer(map), 0));
+			steps.Add(("M2Setup", () => M2Setup(map), 3));
+			steps.Add(("LinkedWalls", () => CheckLinkedWalls(map), 0));
 			steps.Add(("DefaultAtlasCentered", () =>
 			{
 				// The default set's native tiles are centered in the atlas itself (tools/make_glyphs.py,
@@ -335,6 +337,54 @@ namespace ASCIIWorld.GameTests
 			// screenshots show the fog's edge.
 			map.fogGrid.Refog(new CellRect(origin.x, origin.z - 3, w, 3));
 			map.mapDrawer.RegenerateEverythingNow();
+		}
+
+		// Things in states that show statuses, a cell holding two items, and a 4x4 building.
+		private static void M2Setup(Map map)
+		{
+			((ThingWithComps)spawned["rifle"]).SetForbidden(true, warnOnFail: false);
+			var c = (Pawn)spawned["colonist"];
+			c.drafter.Drafted = true;
+			Find.Selector.ClearSelection();
+			Find.Selector.Select(c, playSound: false, forceDesignatorDeselect: false);
+			HealthUtility.DamageUntilDowned((Pawn)spawned["husky"], allowBleedingWounds: false);
+			Thing wood = ThingMaker.MakeThing(ThingDefOf.WoodLog);
+			wood.stackCount = 20;
+			spawned["wood"] = GenSpawn.Spawn(wood, spawned["steel"].Position, map);
+			var solarAt = new IntVec3(origin.x - 6, 0, origin.z + 2);
+			foreach (IntVec3 cell in new CellRect(solarAt.x, solarAt.z, 4, 4))
+			{
+				foreach (Thing t in cell.GetThingList(map).ToList())
+					if (!(t is Pawn))
+						t.Destroy();
+				map.fogGrid.Unfog(cell);
+			}
+			spawned["solar"] = GenSpawn.Spawn(ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("SolarGenerator")), solarAt + new IntVec3(1, 0, 1), map);
+			map.mapDrawer.RegenerateEverythingNow();
+		}
+
+		private static void CheckLinkedWalls(Map map)
+		{
+			var failures = new List<string>();
+			foreach ((int col, int row, char glyph) in new[]
+			{
+				(0, 1, '╔'), (5, 1, '═'), (10, 1, '╗'), (0, 3, '║'), (10, 6, '╝'),
+				(0, 6, '╠'), (1, 6, '╦'), // these join the granite below them, as vanilla walls join rock
+				(10, 3, '║'), (10, 5, '║'), // above and below the door, which the wall runs through
+			})
+			{
+				IntVec3 cell = Cell(col, row);
+				Thing wall = cell.GetThingList(map).FirstOrDefault(t => t.def == ThingDefOf.Wall);
+				if (wall == null)
+				{
+					failures.Add($"no wall at {col},{row}");
+					continue;
+				}
+				int code = CellLooks.For(wall, cell).Code;
+				if (code != Glyphs.Code(glyph))
+					failures.Add($"{col},{row}: expected {glyph}, got {Core.Cp437.Chars[code]}");
+			}
+			Check.True(failures.Count == 0, string.Join("; ", failures));
 		}
 
 		private static IntVec3 Cell(int col, int row) => new IntVec3(origin.x + col, 0, origin.z + (Terrain.Length - 1 - row));

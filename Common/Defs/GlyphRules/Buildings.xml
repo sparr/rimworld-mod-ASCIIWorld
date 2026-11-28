@@ -6,6 +6,9 @@ Priorities: 0 generic by category, 10 by tag, 20 by body or class, 30 by keyword
 40 and up for specific defs. Higher wins. A rule with only fg or bg recolors without
 changing the glyph (see ASCIIWorld.Core.Classifier). Creatures use glyph below the size
 threshold (human size by default) and glyphLarge at or above it.
+
+link: Double or Single draws box drawing joined to neighbors this thing's graphic links
+with (vanilla linkFlags), and walls also join doors; glyph is then only the fallback.
 -->
 <Defs>
 
@@ -62,6 +65,7 @@ threshold (human size by default) and glyphLarge at or above it.
 		<priority>20</priority>
 		<match><tags><li>wall</li></tags></match>
 		<glyph>█</glyph><ascii>#</ascii>
+		<link>Double</link>
 		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
 	</ASCIIWorld.GlyphRuleDef>
 
@@ -70,6 +74,7 @@ threshold (human size by default) and glyphLarge at or above it.
 		<priority>20</priority>
 		<match><tags><li>fence</li></tags></match>
 		<glyph>#</glyph>
+		<link>Single</link>
 		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
 	</ASCIIWorld.GlyphRuleDef>
 
