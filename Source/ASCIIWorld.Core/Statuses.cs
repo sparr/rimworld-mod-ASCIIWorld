@@ -10,6 +10,7 @@ namespace ASCIIWorld.Core
 	{
 		Selected,
 		Drafted,
+		MentalEffect, // a mental state vanilla marks with an effect on the pawn (berserk)
 		Downed,
 		BurningWick, // vanilla's burning-wick icon, on explosives about to go off
 		Asleep,
@@ -22,7 +23,7 @@ namespace ASCIIWorld.Core
 	public enum StatusMode
 	{
 		Persistent, // always applied: inverted colors, a background color, dimming
-		Blink, // a background color during the "on" half of each blink
+		Blink, // a foreground or background color during the "on" half of each blink
 		Alternate, // takes turns with the plain glyph: one blink plain, one blink this status
 	}
 
@@ -32,7 +33,8 @@ namespace ASCIIWorld.Core
 		public StatusMode Mode;
 		public char Glyph; // Alternate: the glyph shown on its turn ('\0': keep the glyph)
 		public char Ascii;
-		public ColorSpec Fg; // the glyph's color on its turn
+		public ColorSpec Fg; // the glyph's color on its turn, or during a blink
+		public ColorSpec FgAlternate; // a blink's color for a glyph that already has Fg's color
 		public ColorSpec Bg;
 		public bool Invert;
 		public bool Dim;
@@ -46,6 +48,7 @@ namespace ASCIIWorld.Core
 		public char Glyph; // '\0': unchanged
 		public char Ascii;
 		public ColorSpec Fg; // null: unchanged
+		public ColorSpec FgAlternate; // when not null: use this instead of Fg if the glyph already has Fg's color
 		public ColorSpec Bg; // null: unchanged
 	}
 
@@ -55,6 +58,8 @@ namespace ASCIIWorld.Core
 		{
 			{ StatusKind.Selected, new StatusStyle { Kind = StatusKind.Selected, Mode = StatusMode.Persistent, Invert = true } },
 			{ StatusKind.Drafted, new StatusStyle { Kind = StatusKind.Drafted, Mode = StatusMode.Persistent, Bg = new ColorSpec("Blue", "28468C") } },
+			// The glyph flashes red, or the other red if it is red already.
+			{ StatusKind.MentalEffect, new StatusStyle { Kind = StatusKind.MentalEffect, Mode = StatusMode.Blink, Fg = new ColorSpec("LightRed", "FF3C3C"), FgAlternate = new ColorSpec("Red", "A01414") } },
 			{ StatusKind.Downed, new StatusStyle { Kind = StatusKind.Downed, Mode = StatusMode.Alternate, Glyph = '_', Ascii = '_' } },
 			{ StatusKind.BurningWick, new StatusStyle { Kind = StatusKind.BurningWick, Mode = StatusMode.Alternate, Glyph = '^', Ascii = '^', Fg = new ColorSpec("LightRed", "FF6428") } },
 			{ StatusKind.Asleep, new StatusStyle { Kind = StatusKind.Asleep, Mode = StatusMode.Alternate, Glyph = 'z', Ascii = 'z', Fg = new ColorSpec("LightBlue", "8CA0FF") } },
@@ -96,6 +101,11 @@ namespace ASCIIWorld.Core
 						frame.Dim |= s.Dim;
 						if (blinkOn && s.Bg != null)
 							frame.Bg = s.Bg;
+						if (blinkOn && s.Fg != null)
+						{
+							frame.Fg = s.Fg;
+							frame.FgAlternate = s.FgAlternate;
+						}
 						break;
 					case StatusMode.Alternate:
 						if (!alternates.Contains(s))
@@ -110,7 +120,10 @@ namespace ASCIIWorld.Core
 				frame.Glyph = turn.Glyph;
 				frame.Ascii = turn.Ascii;
 				if (turn.Fg != null)
+				{
 					frame.Fg = turn.Fg;
+					frame.FgAlternate = null;
+				}
 			}
 			return frame;
 		}

@@ -288,6 +288,21 @@ namespace ASCIIWorld.GameTests
 				Check.True(l.Fg.r == dg.Fg.r && l.Fg.g == dg.Fg.g && l.Fg.b == dg.Fg.b, "a dark cell is not drawn in the remembered color");
 			}, 3));
 			steps.Add(("Screenshot_m3-2-16color", () => Screenshot("m3-2-16color"), 3));
+			steps.Add(("MentalEffectFlashesTheGlyphRed", () =>
+			{
+				ASCIIWorldMod.Settings.display = new DisplayOptions();
+				Glyphs.Apply();
+				var flash = new Core.StatusFrame { Fg = new Core.ColorSpec("LightRed", "FF3C3C"), FgAlternate = new Core.ColorSpec("Red", "A01414") };
+				Color32 light = Glyphs.Literal("LightRed", "FF3C3C"), dark = Glyphs.Literal("Red", "A01414");
+				bool Is(Color32 a, Color32 b) => a.r == b.r && a.g == b.g && a.b == b.b;
+				Look chicken = CellLooks.For(spawned["chicken"], spawned["chicken"].Position, withStatuses: false);
+				Look spider = CellLooks.For(spawned["megaspider"], spawned["megaspider"].Position, withStatuses: false);
+				Check.True(Is(CellLooks.Apply(chicken, flash).Fg, light), "a white glyph does not flash light red");
+				Check.True(Is(CellLooks.Apply(spider, flash).Fg, light), "the dark red megaspider does not flash the other (light) red");
+				var lightRed = new Look { Code = spider.Code, Fg = light, Bg = spider.Bg };
+				Check.True(Is(CellLooks.Apply(lightRed, flash).Fg, dark), "a light red glyph does not flash the other (dark) red");
+				Check.True(Is(CellLooks.Apply(chicken, flash).Bg, chicken.Bg), "the flash changed the background");
+			}, 0));
 			steps.Add(("NoModLogProblemsInGame", () =>
 			{
 				var problems = Runner.ModLogProblems();

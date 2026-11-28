@@ -118,18 +118,58 @@ namespace ASCIIWorld
 		{
 			if (p.Drafted)
 				statuses.Add(StatusKind.Drafted);
+			// Vanilla shows only some mental states on the map, with an effect on the pawn
+			// (MentalStateDef.stateEffecter, such as berserk); the rest show in the name label's color.
+			if (p.MentalStateDef?.stateEffecter != null)
+				statuses.Add(StatusKind.MentalEffect);
 			if (p.Downed)
 				statuses.Add(StatusKind.Downed);
 			if (p.Spawned && !p.Awake())
 				statuses.Add(StatusKind.Asleep);
 		}
 
+		// Whether a glyph color already is the blink color: equal to either of its two shades in
+		// 16-color mode; in truecolor, the same dominant channel, by a clear margin.
+		private static bool SameHue(Color32 c, Color32 a, Color32 b)
+		{
+			if (Glyphs.Sixteen)
+				return Eq(c, a) || Eq(c, b);
+			int ch = Dominant(c);
+			return ch >= 0 && ch == Dominant(a);
+		}
+
+		private static int Dominant(Color32 c)
+		{
+			int[] v = { c.r, c.g, c.b };
+			for (int i = 0; i < 3; i++)
+				if (v[i] >= 1.6f * v[(i + 1) % 3] && v[i] >= 1.6f * v[(i + 2) % 3] && v[i] > 40)
+					return i;
+			return -1;
+		}
+
+		private static bool Eq(Color32 a, Color32 b) => a.r == b.r && a.g == b.g && a.b == b.b;
+
+		private static int Brightness(Color32 c) => c.r + c.g + c.b;
+
+		private static Color32 Darker(Color32 a, Color32 b) => Brightness(a) <= Brightness(b) ? a : b;
+
+		private static Color32 Brighter(Color32 a, Color32 b) => Brightness(a) > Brightness(b) ? a : b;
+
 		public static Look Apply(Look look, StatusFrame f)
 		{
 			if (f.Glyph != '\0')
 				look.Code = Glyphs.Code(Glyphs.MapCp437 ? f.Glyph : f.Ascii);
 			if (f.Fg != null)
-				look.Fg = Glyphs.Literal(f.Fg.ansi, f.Fg.rgb);
+			{
+				Color32 fg = Glyphs.Literal(f.Fg.ansi, f.Fg.rgb);
+				if (f.FgAlternate != null)
+				{
+					Color32 alt = Glyphs.Literal(f.FgAlternate.ansi, f.FgAlternate.rgb);
+					if (SameHue(look.Fg, fg, alt))
+						fg = Brightness(look.Fg) >= (Brightness(fg) + Brightness(alt)) / 2 ? Darker(fg, alt) : Brighter(fg, alt);
+				}
+				look.Fg = fg;
+			}
 			if (f.Dim)
 				look.Fg = Glyphs.Sixteen ? Glyphs.Literal("DarkGray", "") : Glyphs.Dim(look.Fg, 0.55f);
 			if (f.Bg != null)

@@ -114,6 +114,17 @@ public class StatusTests
 	}
 
 	[Fact]
+	public void BlinksAreOnInTheFirstHalfOfEachPeriod()
+	{
+		// The berserk-type blink flashes the glyph red (or the other red), not the background.
+		Assert.Equal("LightRed", At(0.1, StatusKind.MentalEffect).Fg.ansi);
+		Assert.Equal("Red", At(0.1, StatusKind.MentalEffect).FgAlternate.ansi);
+		Assert.Null(At(0.1, StatusKind.MentalEffect).Bg);
+		Assert.Null(At(0.3, StatusKind.MentalEffect).Fg);
+		Assert.NotNull(At(0.6, StatusKind.MentalEffect).Fg);
+	}
+
+	[Fact]
 	public void EveryStatusGlyphHasAnAsciiFallback()
 	{
 		foreach (StatusStyle s in Statuses.Styles.Values)
