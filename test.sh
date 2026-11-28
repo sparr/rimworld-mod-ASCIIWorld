@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Runs ASCIIWorld's tests: a build, stage 2 (unit tests, which also check the rule Defs
+# against vanilla Defs), and stage 4 (in a running game) for each target version, in that
+# order, stopping at the first failure.
+#
+# Usage: ./test.sh [1.7] [1.6]        (default: both)
+#
+# Environment (or local.env in this directory, gitignored, for paths on this machine;
+# start from local.env.example):
+#   RIMWORLD_DECOMPILED  extracted game data, one dir per version; needed for stage 2
+#   RIMWORLD_COPIES      runnable game copies, one dir per version, with steam_appid.txt
+#                        removed; needed for stage 4 (see Tests/rimworld-env.sh)
+#   RIMWORLD_WORKSHOP    Steam's Workshop content for RimWorld (steamapps/workshop/content/
+#                        294100), for the Harmony mod (2009463077)
+#   TEST_OUT             run output (default: Tests/out)
+#   GAME_TIMEOUT         seconds before a game run is killed (default: 600)
+#   SKIP_GAME=1          skip stage 4
+#   HEADLESS=1           run 1.7 with -Headless (no rendering, so no screenshots). By
+#                        default 1.7 renders offscreen on the GPU and 1.6 runs on a
+#                        private Xvfb display with software GL.
+#
+# Stage 4 never touches the real profile or Steam; see Tests/rimworld-env.sh.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")" && pwd)
+OUT=${TEST_OUT:-$ROOT/Tests/out}
+GAME_TIMEOUT=${GAME_TIMEOUT:-600}
+VERSIONS=("$@")
+[ ${#VERSIONS[@]} -gt 0 ] || VERSIONS=(1.7 1.6)
+
+source "$ROOT/Tests/rimworld-env.sh"
+export RIMWORLD_DECOMPILED=${RIMWORLD_DECOMPILED:?Set RIMWORLD_DECOMPILED (in the environment or local.env) to the extracted game data, one dir per version}
+export RIMWORLD_WORKSHOP=${RIMWORLD_WORKSHOP:?Set RIMWORLD_WORKSHOP (in the environment or local.env) to Steam\'s steamapps/workshop/content/294100}
+HARMONY=$RIMWORLD_WORKSHOP/2009463077
+
+echo "== build"
+nice -n 19 dotnet build -c Release -v quiet -nologo "$ROOT/Source/ASCIIWorld/ASCIIWorld.csproj"
+nice -n 19 dotnet build -c Release -v quiet -nologo "$ROOT/Tests/ASCIIWorld.GameTests/Source/ASCIIWorld.GameTests.csproj"
+
+echo "== stage 2: unit tests"
+nice -n 19 dotnet test -v quiet -nologo "$ROOT/Tests/ASCIIWorld.Tests"
+
+[ "${SKIP_GAME:-0}" = 1 ] && { echo "skipping stage 4"; exit 0; }
+
+trap rw_cleanup EXIT
+
+MODS=(
+	"brrainz.harmony=$HARMONY"
+	"sparr.asciiworld=$ROOT"
+	"sparr.asciiworld.gametests=$ROOT/Tests/ASCIIWorld.GameTests"
+)
+
+run_game() {
+	local v=$1 copyname copy run
+	copy=$(rw_copy "$v")
+	copyname=$(basename "$copy")
+	run=$OUT/$copyname
+	echo "== stage 4: $copyname"
+	rm -rf "$run"
+	rw_prepare "$copy" "$run" "${MODS[@]}"
+	# Screenshots need rendering: 1.7 renders offscreen, 1.6 on a private Xvfb display.
+	local mode=offscreen status=0
+	[ "${HEADLESS:-0}" = 1 ] && mode=headless
+	rw_launch "$copy" "$run" "$mode" "$GAME_TIMEOUT" \
+		-quicktest -savedatafolder="$run/data" -asciiworldtest="$run/report.json" || status=$?
+	rw_cleanup
+	[ "$rw_steam_ok" = 1 ] || return 1
+	if [ ! -f "$run/report.json" ]; then
+		echo "FAIL no report (game exit status $status); see $run/Player.log"
+		return 1
+	fi
+	python3 -I - "$run/report.json" <<-'EOF'
+		import json, sys
+		r = json.load(open(sys.argv[1]))
+		for t in r["results"]:
+		    print(f"{'PASS' if t['passed'] else 'FAIL'} {t['stage']} {t['name']}" + ("" if t["passed"] else f": {t['message']}"))
+		print(f"{r['gameVersion']}: {r['total'] - r['failed']}/{r['total']} passed ({r['finishedBy']})")
+		sys.exit(0 if r["passed"] else 1)
+	EOF
+	ls "$run/screenshots" 2>/dev/null | sed 's/^/screenshot: /' || true
+}
+
+for v in "${VERSIONS[@]}"; do
+	run_game "$v"
+done
+echo "== all tests passed"

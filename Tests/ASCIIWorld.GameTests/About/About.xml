@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+	<name>ASCIIWorld GameTests</name>
+	<author>Sparr</author>
+	<packageId>sparr.asciiworld.gametests</packageId>
+	<supportedVersions>
+		<li>1.6</li>
+		<li>1.7</li>
+	</supportedVersions>
+	<modDependencies>
+		<li>
+			<packageId>sparr.asciiworld</packageId>
+			<displayName>ASCIIWorld</displayName>
+			<downloadUrl>https://github.com/sparr/rimworld-mod-ASCIIWorld</downloadUrl>
+		</li>
+	</modDependencies>
+	<loadAfter>
+		<li>sparr.asciiworld</li>
+	</loadAfter>
+	<description>In-game tests for ASCIIWorld. Does nothing unless the game is started with -asciiworldtest=&lt;report path&gt;.</description>
+</ModMetaData>

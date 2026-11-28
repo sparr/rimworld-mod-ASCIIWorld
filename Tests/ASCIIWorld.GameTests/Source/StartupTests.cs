@@ -1,0 +1,77 @@
+using System.IO;
+using System.Linq;
+using ASCIIWorld.Core;
+using RimWorld;
+using Verse;
+
+namespace ASCIIWorld.GameTests
+{
+	// Stage 4a: the mod is loaded, checked once all startup work is done.
+	[StaticConstructorOnStartup]
+	public static class StartupTests
+	{
+		static StartupTests()
+		{
+			if (!Runner.Enabled)
+				return;
+			LongEventHandler.ExecuteWhenFinished(RunAll);
+		}
+
+		private static void RunAll()
+		{
+			Runner.Run("4a", "GlyphsReady", () =>
+			{
+				Check.True(Glyphs.Ready, "Glyphs not ready (atlas or classifier missing)");
+				Check.True(Glyphs.Atlas.Texture.width == Glyphs.Atlas.CellPixels * 16, $"atlas is {Glyphs.Atlas.Texture.width} px wide for {Glyphs.Atlas.CellPixels} px cells");
+			});
+			Runner.Run("4a", "PatchesApplied", () =>
+			{
+				Check.True(Patches.PatchedPrint > 0, "no Print methods patched");
+				Check.True(Patches.PatchedDynamic > 0, "no DynamicDrawPhaseAt methods patched");
+				Check.True(Patches.PatchedLayers > 0, "no DrawLayer methods patched");
+			});
+			Runner.Run("4a", "RuleDefsLoaded", () =>
+			{
+				Check.True(DefDatabase<GlyphRuleDef>.DefCount > 100, $"{DefDatabase<GlyphRuleDef>.DefCount} glyph rules");
+				Check.True(DefDatabase<ColorRuleDef>.DefCount > 10, $"{DefDatabase<ColorRuleDef>.DefCount} color rules");
+				Check.True(DefDatabase<PaletteDef>.DefCount >= 4, $"{DefDatabase<PaletteDef>.DefCount} palettes");
+			});
+			Runner.Run("4a", "EveryFontSetAtlasExists", () =>
+			{
+				foreach (FontSetDef set in DefDatabase<FontSetDef>.AllDefsListForReading)
+				{
+					Check.True(set.ResolvePath(set.text.path) != null, $"{set.defName}: {set.text.path} not found");
+					foreach (FontSquareRef s in set.squares)
+						Check.True(set.ResolvePath(s.path) != null, $"{set.defName}: {s.path} not found");
+				}
+			});
+			Runner.Run("4a", "NoCoreDefFallsBack", () =>
+			{
+				var fallbacks = DefDatabase<ThingDef>.AllDefsListForReading.Cast<Def>()
+					.Concat(DefDatabase<TerrainDef>.AllDefsListForReading)
+					.Where(d => d.modContentPack != null && d.modContentPack.IsCoreMod)
+					.Where(d => Glyphs.SpecFor(d).Fallback)
+					.Select(d => d.defName)
+					.ToList();
+				Check.True(fallbacks.Count == 0, "fallbacks: " + string.Join(", ", fallbacks));
+			});
+			Runner.Run("4a", "GeneratedDefsClassified", () =>
+			{
+				// Blueprints, frames, corpses, and minified things are generated at runtime, not in XML.
+				foreach (string prefix in new[] { "Blueprint_", "Frame_", "Corpse_" })
+				{
+					ThingDef d = DefDatabase<ThingDef>.AllDefsListForReading.FirstOrDefault(x => x.defName.StartsWith(prefix));
+					Check.True(d != null, $"no {prefix} def");
+					Check.True(!Glyphs.SpecFor(d).Fallback, $"{d.defName} falls back");
+				}
+			});
+			Runner.Run("4a", "NoModLogProblemsAtStartup", () =>
+			{
+				var problems = Runner.ModLogProblems();
+				Check.True(problems.Count == 0, string.Join("\n", problems));
+			});
+			if (!GenCommandLine.CommandLineArgPassed("quicktest"))
+				Runner.Finish("startup tests only (no -quicktest)");
+		}
+	}
+}

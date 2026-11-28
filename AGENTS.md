@@ -24,15 +24,27 @@ The built DLLs and atlases are committed, so the repository is a working mod fol
 
 ## Paths on this machine
 
-`play.sh` and the builds take machine-specific paths from the environment or from `local.env` in the mod root (gitignored; start from `local.env.example`): `RIMWORLD_COPIES` (runnable game copies) and `RIMWORLD_WORKSHOP` (Steam's Workshop content for RimWorld, for the Harmony mod the build references). None has a default; `play.sh` says which it needs.
+`test.sh`, `play.sh`, and the builds take machine-specific paths from the environment or from `local.env` in the mod root (gitignored; start from `local.env.example`): `RIMWORLD_DECOMPILED` (extracted game data, for the unit tests), `RIMWORLD_COPIES` (runnable game copies), and `RIMWORLD_WORKSHOP` (Steam's Workshop content for RimWorld, for the Harmony mod the build references). None has a default; each script says which it needs.
 
 ## Building
 
     dotnet build -c Release Source/ASCIIWorld/ASCIIWorld.csproj   # with RIMWORLD_WORKSHOP set (see above)
+
+## Testing
+
+    ./test.sh            # 1.7 and 1.6
+    ./test.sh 1.7        # one version
+    SKIP_GAME=1 ./test.sh
+    HEADLESS=1 ./test.sh 1.7
+
+1. Stage 2, `Tests/ASCIIWorld.Tests`: xUnit tests of Core. They also load every vanilla def from `$RIMWORLD_DECOMPILED/<version>/data/` (with `ParentName` inheritance and class ancestry from `api/Assembly-CSharp.types.json`) and fail if any def falls back to its label's initial, or lacks an authored 16-color index. `ReportTests` writes `Tests/out/classification-<version>.txt`, every vanilla def with its glyph, colors, and the rules that chose them.
+2. Stage 4, `Tests/ASCIIWorld.GameTests`: a test mod, run in the game copy from `$RIMWORLD_COPIES/<version>/` with `-quicktest`. It does nothing unless the game is started with `-asciiworldtest=<report path>`. It checks the loaded state (4a), then builds a fixed scene in the colony, checks the glyph chosen for each thing in it, and takes a screenshot under each of several display options into `Tests/out/<version>/screenshots/` (4b). It writes a JSON report and quits.
+
+Stage 4 launches through `Tests/rimworld-env.sh`. It gives each run a fresh `HOME`, `XDG_CONFIG_HOME`, and `-savedatafolder` under `Tests/out/<version>/`, refuses a copy containing `steam_appid.txt`, fails if `~/.local/share/Steam/logs/gameprocess_log.txt` gains a line for app 294100, and links the mods into the copy's `Mods/` only for the run. For screenshots, 1.7 renders offscreen on the GPU (`WAYLITH_BACKEND=Offscreen`) and 1.6 runs on a private `Xvfb` display with software GL. `HEADLESS=1` runs 1.7 with `-Headless` instead, which renders nothing.
 
 ## Playing
 
     ./play.sh                 # 1.7, at the main menu, on your display
     ./play.sh 1.6 -quicktest
 
-Builds the mod and starts the game with Harmony and ASCIIWorld, isolated by `Tests/rimworld-env.sh`: a dedicated `HOME`, `XDG_CONFIG_HOME`, and `-savedatafolder`, without Steam, and the mods linked into the copy's `Mods/` only while the game runs, with its profile and saves kept in `Tests/out/play/<version>/`. The experiment keys are unbound by default; bind them under Options, Keyboard config, ASCIIWorld.
+Builds the mod and starts the game with Harmony and ASCIIWorld, isolated in the same way, with its profile and saves kept in `Tests/out/play/<version>/`. The experiment keys are unbound by default; bind them under Options, Keyboard config, ASCIIWorld.

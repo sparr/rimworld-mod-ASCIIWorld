@@ -1,0 +1,416 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using ASCIIWorld.Core;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace ASCIIWorld.GameTests
+{
+	// Stage 4b: in a -quicktest colony, builds a fixed scene, checks the glyphs chosen for it,
+	// takes a screenshot of it under several display options, and quits. Steps run on
+	// successive frames so each screenshot shows a fully drawn frame.
+	public class ASCIIWorldTestComponent : GameComponent
+	{
+		private int frame;
+		private int step = -1;
+		private int waitUntil;
+		private List<(string name, Action action, int wait)> steps;
+
+		public ASCIIWorldTestComponent(Game game) { }
+
+		public override void GameComponentUpdate()
+		{
+			if (!Runner.Enabled || Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null)
+				return;
+			frame++;
+			if (frame < 3 || frame < waitUntil)
+				return;
+			try
+			{
+				if (steps == null)
+					steps = MapTests.Steps(Find.CurrentMap);
+				step++;
+				if (step >= steps.Count)
+				{
+					Runner.Finish("map tests done");
+					return;
+				}
+				(string name, Action action, int wait) s = steps[step];
+				action(s);
+				waitUntil = frame + s.wait;
+			}
+			catch (Exception e)
+			{
+				Runner.Run("4b", "Harness", () => throw e);
+				Runner.Finish("harness error");
+			}
+
+			void action((string name, Action action, int wait) s)
+			{
+				if (s.name == null)
+					s.action();
+				else
+					Runner.Run("4b", s.name, s.action);
+			}
+		}
+	}
+
+	public static class MapTests
+	{
+		private static IntVec3 origin;
+		private static readonly Dictionary<string, Thing> spawned = new Dictionary<string, Thing>();
+		private static string ShotDir => Path.Combine(Path.GetDirectoryName(Runner.ReportPath), "screenshots");
+
+		// The scene, top row at the highest z. Terrain: . soil, ~ shallow water, = deep water,
+		// : sand, ; marsh, _ concrete floor. Things are placed over it by Place below.
+		private static readonly string[] Terrain =
+		{
+			"...........~~~~==",
+			"___________~~~~==",
+			"___________.~~~==",
+			"___________..~~~=",
+			"___________..:~~=",
+			"___________..::~~",
+			"...........;;::~~",
+			"...........;;;::~",
+		};
+
+		public static List<(string, Action, int)> Steps(Map map)
+		{
+			var steps = new List<(string, Action, int)>();
+			steps.Add(("BuildScene", () => BuildScene(map), 2));
+			steps.Add(("ThingGlyphs", CheckThingGlyphs, 0));
+			steps.Add(("TerrainGlyphs", () => CheckTerrainGlyphs(map), 0));
+			steps.Add(("TerrainLayerPrinted", () => CheckTerrainLayer(map), 0));
+			steps.Add(("DefaultAtlasCentered", () =>
+			{
+				// The default set's native tiles are centered in the atlas itself (tools/make_glyphs.py,
+				// tile_from_bitmap), so nothing is shifted at draw time.
+				Check.Equal(32, Glyphs.Atlas.CellPixels, "default atlas cell size (16 font pixels at 2 texels each)");
+				Check.True(Glyphs.Atlas.InkOffset == Vector3.zero, $"ink offset {Glyphs.Atlas.InkOffset}");
+			}, 0));
+			steps.Add((null, () =>
+			{
+				// Selected, so the screenshots show the selection brackets against the glyph.
+				if (spawned.TryGetValue("colonist", out Thing c))
+				{
+					Find.Selector.ClearSelection();
+					Find.Selector.Select(c, playSound: false, forceDesignatorDeselect: false);
+				}
+			}, 0));
+			foreach ((string shot, Action<DisplayOptions> set, bool enabled) in Shots())
+			{
+				steps.Add((null, () =>
+				{
+					ASCIIWorldMod.Settings.enabled = enabled;
+					var o = new DisplayOptions();
+					set(o);
+					ASCIIWorldMod.Settings.display = o;
+					Glyphs.Apply();
+					Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), 7f);
+				}, 4));
+				steps.Add(("Screenshot_" + shot, () => Screenshot(shot), 4));
+			}
+			steps.Add(("ViewRectCoversSnappedCamera", () =>
+			{
+				// At every zoom, the cells vanilla draws must cover what the snapped camera shows.
+				ASCIIWorldMod.Settings.enabled = true;
+				ASCIIWorldMod.Settings.display = new DisplayOptions();
+				Glyphs.Apply();
+				MethodInfo apply = AccessTools.Method(typeof(CameraDriver), "ApplyPositionToGameObject");
+				var failures = new List<string>();
+				for (float size = 6f; size < 60f; size += 0.73f)
+				{
+					Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 8.3f, 0f, origin.z + 4.6f), size);
+					apply.Invoke(Find.CameraDriver, null);
+					Camera cam = Find.Camera;
+					float halfW = cam.orthographicSize * UI.screenWidth / UI.screenHeight;
+					Vector3 p = cam.transform.position;
+					CellRect r = Find.CameraDriver.CurrentViewRect;
+					if (r.minX > p.x - halfW || r.maxX + 1 < p.x + halfW || r.minZ > p.z - cam.orthographicSize || r.maxZ + 1 < p.z + cam.orthographicSize)
+						failures.Add($"root {size:0.00}: camera {cam.orthographicSize:0.00} at {p.x:0.00},{p.z:0.00}, view rect {r}");
+				}
+				Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), 7f);
+				Check.True(failures.Count == 0, string.Join("; ", failures.Take(5)));
+			}, 2));
+			steps.Add(("PawnLabelJustBelowAt", () =>
+			{
+				ASCIIWorldMod.Settings.enabled = true;
+				ASCIIWorldMod.Settings.display = new DisplayOptions();
+				Glyphs.Apply();
+				var c = (Pawn)spawned["colonist"];
+				Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), 7f);
+				AccessTools.Method(typeof(CameraDriver), "ApplyPositionToGameObject").Invoke(Find.CameraDriver, null);
+				float lowest = DefDatabase<FontSetDef>.AllDefsListForReading.SelectMany(f => f.squares).Max(q => q.atBottom);
+				Check.True(lowest > 0.2f && lowest < 0.5f, $"lowest @ reaches {lowest} cells below center");
+				Vector2 label = GenMapUI.LabelDrawPosFor(c, PawnLabels.VanillaOffset);
+				Vector3 inkBottom = c.DrawPos;
+				inkBottom.z -= lowest;
+				float inkY = UI.screenHeight - Find.Camera.WorldToScreenPoint(inkBottom).y / Prefs.UIScale;
+				float cellPixels = UI.screenHeight / (2f * Find.Camera.orthographicSize) / Prefs.UIScale;
+				Check.True(label.y > inkY, $"label top {label.y} is not below the @ ink bottom {inkY}");
+				Check.True(label.y - inkY < 0.1f * cellPixels, $"label top {label.y} is {label.y - inkY} px below the @, more than 0.1 cell ({cellPixels} px)");
+			}, 0));
+			steps.Add(("ClosestZoomRange", () =>
+			{
+				ASCIIWorldMod.Settings.enabled = true;
+				// Item labels show at vanilla's closest zoom range, measured against vanilla's own size
+				// range even while pixel-perfect zoom widens it.
+				Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), 10f);
+				Find.CameraDriver.CameraDriverOnGUI();
+				Check.Equal(CameraZoomRange.Closest, Find.CameraDriver.CurrentZoom, "zoom range at size 10");
+				Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), 7f);
+			}, 0));
+			steps.Add(("ScrollStepsOneZoomLevel", () =>
+			{
+				ASCIIWorldMod.Settings.enabled = true;
+				ASCIIWorldMod.Settings.display = new DisplayOptions();
+				Glyphs.Apply();
+				// A discrete notch (3 on 1.7, 1 on 1.6, or anything at least 0.9) is one level.
+				PixelPerfectCamera.LevelsForScroll(10f);
+				Check.Equal(-1, PixelPerfectCamera.LevelsForScroll(PixelPerfectCamera.NotchDelta), "a notch down");
+				Check.Equal(1, PixelPerfectCamera.LevelsForScroll(-PixelPerfectCamera.NotchDelta), "a notch up");
+				Check.Equal(-1, PixelPerfectCamera.LevelsForScroll(1f), "a 1.0 event");
+				// Smooth scrolling adds up to a notch's worth before it moves a level.
+				int events = 0, levels = 0;
+				while (levels == 0 && events < 100)
+				{
+					levels = PixelPerfectCamera.LevelsForScroll(0.25f);
+					events++;
+				}
+				Check.Equal(Mathf.CeilToInt(PixelPerfectCamera.NotchDelta / 0.25f - 1e-3f), events, "0.25 events per level");
+				Check.Equal(-1, levels, "smooth scroll down");
+
+				CameraDriver d = Find.CameraDriver;
+				d.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), PixelPerfectCamera.SizeForScale(2f));
+				d.CameraDriverOnGUI(); // applies the extended size range
+				PixelPerfectCamera.StepZoom(d, 1);
+				Check.Equal(3f, PixelPerfectCamera.SnappedScale(d.RootSize), "one level in from 2");
+				PixelPerfectCamera.StepZoom(d, -1);
+				PixelPerfectCamera.StepZoom(d, -1);
+				Check.Equal(1f, PixelPerfectCamera.SnappedScale(d.RootSize), "two levels out from 3");
+				PixelPerfectCamera.StepZoom(d, -1);
+				Check.Equal(0.5f, PixelPerfectCamera.SnappedScale(d.RootSize), "one level out from 1");
+				// 0.5 is pixel perfect for the default font (2 texels per font pixel); one more
+				// level out shows glyphs at half that size, past vanilla's farthest zoom at 1080p.
+				Check.Equal(0.25f, PixelPerfectCamera.HalfPixelPerfectScale, "half pixel-perfect scale");
+				PixelPerfectCamera.StepZoom(d, -1);
+				Check.Equal(0.25f, PixelPerfectCamera.SnappedScale(d.RootSize), "half pixel-perfect size");
+				PixelPerfectCamera.StepZoom(d, -1);
+				Check.True(PixelPerfectCamera.SnappedScale(d.RootSize) >= 0.125f, "stepping past the farthest level");
+				d.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), 7f);
+			}, 2));
+			// Walking: outside ticks, DrawPos (and so the glyph, label, and brackets) is the
+			// cell center, while vanilla's own drawer position is between cells.
+			steps.Add(("WalkingColonistStartsMoving", () =>
+			{
+				ASCIIWorldMod.Settings.enabled = true;
+				ASCIIWorldMod.Settings.display = new DisplayOptions();
+				Glyphs.Apply();
+				var c = (Pawn)spawned["colonist"];
+				c.jobs.StartJob(JobMaker.MakeJob(JobDefOf.Goto, Cell(8, 4)), JobCondition.InterruptForced);
+				Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;
+			}, 40));
+			steps.Add(("WalkingColonistDrawsOnItsCell", () =>
+			{
+				var c = (Pawn)spawned["colonist"];
+				Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+				Vector3 snapped = c.DrawPos, smooth = c.Drawer.DrawPos;
+				Check.True(c.pather.Moving || c.Position != Cell(3, 2), "the colonist did not move");
+				Check.True(Mathf.Abs(snapped.x - (c.Position.x + 0.5f)) < 1e-4f && Mathf.Abs(snapped.z - (c.Position.z + 0.5f)) < 1e-4f,
+					$"DrawPos {snapped} is not the center of {c.Position} (vanilla drawer at {smooth})");
+				ASCIIWorldMod.Settings.snapPawns = false;
+				Vector3 unsnapped = c.DrawPos;
+				ASCIIWorldMod.Settings.snapPawns = true;
+				Check.True((unsnapped - smooth).sqrMagnitude < 1e-8f, $"with snapping off DrawPos {unsnapped} differs from the drawer's {smooth}");
+			}, 0));
+			steps.Add(("NoModLogProblemsInGame", () =>
+			{
+				var problems = Runner.ModLogProblems();
+				Check.True(problems.Count == 0, string.Join("\n", problems));
+			}, 0));
+			return steps;
+		}
+
+		private static IEnumerable<(string, Action<DisplayOptions>, bool)> Shots()
+		{
+			yield return ("vga-native-truecolor", o => { }, true);
+			yield return ("vga-mixed-16color", o => { o.squareVariantPerSet = false; o.squareVariant = SquareVariant.Mixed; o.paletteMode = PaletteMode.Sixteen; }, true);
+			yield return ("vga-centered-gruvbox", o => { o.squareVariantPerSet = false; o.squareVariant = SquareVariant.Centered; o.paletteMode = PaletteMode.Sixteen; o.palette = "GruvboxDark"; o.background = BackgroundMode.Palette; }, true);
+			yield return ("dejavu-truecolor", o => { o.fontSet = "DejaVu"; }, true);
+			yield return ("dejavu-ascii", o => { o.fontSet = "DejaVu"; o.cp437 = Cp437Level.Off; }, true);
+			yield return ("vanilla", o => { }, false);
+		}
+
+		private static void Screenshot(string name)
+		{
+			Directory.CreateDirectory(ShotDir);
+			string path = Path.Combine(ShotDir, name + ".png");
+			ScreenCapture.CaptureScreenshot(path);
+		}
+
+		private static void BuildScene(Map map)
+		{
+			Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+			origin = new IntVec3(map.Size.x / 2 - 8, 0, map.Size.z / 2 - 4);
+			int h = Terrain.Length, w = Terrain[0].Length;
+			var rect = new CellRect(origin.x - 1, origin.z - 1, w + 2, h + 2);
+			foreach (IntVec3 c in rect)
+			{
+				foreach (Thing t in c.GetThingList(map).ToList())
+				{
+					// Quicktest colonists start near the map center, so move them out of the
+					// scene rather than leave them standing in cells the checks expect empty.
+					if (t is Pawn p && p.IsColonist)
+					{
+						p.DeSpawn();
+						GenSpawn.Spawn(p, CellFinder.RandomClosewalkCellNear(new IntVec3(origin.x - 12, 0, origin.z - 8), map, 3), map);
+					}
+					else
+					{
+						t.Destroy();
+					}
+				}
+				map.roofGrid.SetRoof(c, null);
+				map.fogGrid.Unfog(c);
+			}
+			var terrain = new Dictionary<char, string> { { '.', "Soil" }, { '~', "WaterShallow" }, { '=', "WaterDeep" }, { ':', "Sand" }, { ';', "Marsh" }, { '_', "Concrete" } };
+			for (int row = 0; row < h; row++)
+				for (int col = 0; col < w; col++)
+					map.terrainGrid.SetTerrain(Cell(col, row), DefDatabase<TerrainDef>.GetNamed(terrain[Terrain[row][col]]));
+			foreach (IntVec3 c in rect.ExpandedBy(1).EdgeCells)
+				map.terrainGrid.SetTerrain(c, TerrainDefOf.Soil);
+
+			// A room: steel walls, a wooden door, a bed, a table and chair, items on the floor.
+			for (int col = 0; col <= 10; col++)
+			{
+				Place(map, "Wall", "Steel", col, 1);
+				Place(map, "Wall", "Steel", col, 6);
+			}
+			for (int row = 2; row <= 5; row++)
+			{
+				Place(map, "Wall", "Steel", 0, row);
+				if (row != 4)
+					Place(map, "Wall", "Steel", 10, row);
+			}
+			Place(map, "Door", "WoodLog", 10, 4, "door");
+			Place(map, "Bed", "WoodLog", 2, 3, "bed", Rot4.South);
+			Place(map, "Table1x2c", "WoodLog", 5, 3, "table");
+			Place(map, "DiningChair", "WoodLog", 4, 3, "chair", Rot4.East);
+			Place(map, "Steel", null, 7, 2, "steel", count: 75);
+			Place(map, "Silver", null, 8, 2, "silver", count: 120);
+			Place(map, "MealSimple", null, 5, 4, "meal");
+			Place(map, "Gun_BoltActionRifle", null, 7, 5, "rifle");
+			Place(map, "MedicineHerbal", null, 8, 5, "medicine");
+			Place(map, "StandingLamp", null, 1, 5, "lamp");
+
+			// Outside: rock, ore, plants, animals, and a colonist.
+			Place(map, "Granite", null, 0, 7, "granite");
+			Place(map, "Granite", null, 1, 7);
+			Place(map, "MineableSteel", null, 2, 7, "ore");
+			Place(map, "Plant_TreeOak", null, 4, 7, "tree", growth: 1f);
+			Place(map, "Plant_Grass", null, 5, 7, "grass", growth: 1f);
+			Place(map, "Plant_Potato", null, 6, 7, "potato", growth: 1f);
+			Place(map, "Plant_Potato", null, 7, 7, "potatoYoung", growth: 0.2f);
+			Place(map, "Filth_Blood", null, 9, 7);
+			Place(map, "Fire", null, 9, 0, "fire");
+			Animal(map, "Husky", 12, 7, "husky");
+			Animal(map, "Muffalo", 13, 6, "muffalo");
+			Animal(map, "Chicken", 11, 6, "chicken");
+			Animal(map, "Megaspider", 12, 4, "megaspider");
+			Pawn colonist = map.mapPawns.FreeColonistsSpawned.FirstOrDefault();
+			if (colonist != null)
+			{
+				colonist.DeSpawn();
+				GenSpawn.Spawn(colonist, Cell(3, 2), map);
+				spawned["colonist"] = colonist;
+			}
+			// A fogged strip along the bottom of the scene, against visible glyphs, so the
+			// screenshots show the fog's edge.
+			map.fogGrid.Refog(new CellRect(origin.x, origin.z - 3, w, 3));
+			map.mapDrawer.RegenerateEverythingNow();
+		}
+
+		private static IntVec3 Cell(int col, int row) => new IntVec3(origin.x + col, 0, origin.z + (Terrain.Length - 1 - row));
+
+		private static void Place(Map map, string def, string stuff, int col, int row, string key = null, Rot4? rot = null, int count = 1, float growth = -1f)
+		{
+			ThingDef d = DefDatabase<ThingDef>.GetNamed(def);
+			Thing t = ThingMaker.MakeThing(d, stuff != null ? DefDatabase<ThingDef>.GetNamed(stuff) : null);
+			t.stackCount = Math.Min(count, d.stackLimit);
+			if (t is Plant plant && growth >= 0f)
+				plant.Growth = growth;
+			t = GenSpawn.Spawn(t, Cell(col, row), map, rot ?? Rot4.North);
+			if (key != null)
+				spawned[key] = t;
+		}
+
+		private static void Animal(Map map, string kind, int col, int row, string key)
+		{
+			Pawn p = PawnGenerator.GeneratePawn(PawnKindDef.Named(kind), null);
+			GenSpawn.Spawn(p, Cell(col, row), map);
+			spawned[key] = p;
+		}
+
+		private static void Expect(string key, char glyph)
+		{
+			Check.True(spawned.TryGetValue(key, out Thing t) && t != null, $"{key} was not spawned");
+			Look look = Glyphs.For(t);
+			Check.True(!look.Hidden, $"{key} ({t.def.defName}) is hidden");
+			Check.Equal(Glyphs.Code(glyph), look.Code, $"{key} ({t.def.defName}) glyph code");
+		}
+
+		private static void CheckThingGlyphs()
+		{
+			var failures = new List<string>();
+			foreach ((string key, char glyph) in new[]
+			{
+				("colonist", '@'), ("husky", 'd'), ("muffalo", 'Q'), ("chicken", 'b'), ("megaspider", 'A'),
+				("door", '+'), ("bed", '='), ("table", 'π'), ("chair", 'h'), ("steel", '*'), ("silver", '$'),
+				("meal", '%'), ("rifle", ')'), ("medicine", '!'), ("lamp", '☼'), ("granite", '#'), ("ore", '*'),
+				("tree", '♣'), ("grass", ','), ("potato", ';'), ("potatoYoung", ','), ("fire", '^'),
+			})
+			{
+				try
+				{
+					Expect(key, glyph);
+				}
+				catch (TestFailure e)
+				{
+					failures.Add(e.Message);
+				}
+			}
+			Check.True(failures.Count == 0, string.Join("; ", failures));
+		}
+
+		private static void CheckTerrainGlyphs(Map map)
+		{
+			Check.Equal(Glyphs.Code('~'), Glyphs.ForTerrain(DefDatabase<TerrainDef>.GetNamed("WaterShallow")).Code, "shallow water");
+			Check.Equal(Glyphs.Code('≈'), Glyphs.ForTerrain(DefDatabase<TerrainDef>.GetNamed("WaterDeep")).Code, "deep water");
+			Check.Equal(Glyphs.Code('.'), Glyphs.ForTerrain(TerrainDefOf.Soil).Code, "soil");
+		}
+
+		private static void CheckTerrainLayer(Map map)
+		{
+			Section section = map.mapDrawer.SectionAt(Cell(0, 0));
+			var layers = (List<SectionLayer>)AccessTools.Field(typeof(Section), "layers").GetValue(section);
+			SectionLayer glyphs = layers.FirstOrDefault(l => l is SectionLayer_GlyphTerrain);
+			Check.True(glyphs != null, "no SectionLayer_GlyphTerrain in the section");
+			int verts = glyphs.subMeshes.Sum(m => m.mesh != null ? m.mesh.vertexCount : 0);
+			Check.True(verts > 0, "glyph terrain layer printed no vertices");
+
+			Section fogged = map.mapDrawer.SectionAt(new IntVec3(origin.x, 0, origin.z - 2));
+			var fogLayers = (List<SectionLayer>)AccessTools.Field(typeof(Section), "layers").GetValue(fogged);
+			SectionLayer glyphFog = fogLayers.FirstOrDefault(l => l is SectionLayer_GlyphFog);
+			Check.True(glyphFog != null && glyphFog.subMeshes.Sum(m => m.mesh != null ? m.mesh.vertexCount : 0) > 0, "glyph fog layer printed nothing over the fogged strip");
+			SectionLayer vanillaFog = fogLayers.FirstOrDefault(l => l is SectionLayer_FogOfWar);
+			Check.True(vanillaFog != null && !Patches.DrawLayerPrefix(vanillaFog), "vanilla fog of war is not suppressed");
+		}
+	}
+}
