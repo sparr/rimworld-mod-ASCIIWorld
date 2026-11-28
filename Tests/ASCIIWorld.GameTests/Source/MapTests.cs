@@ -274,6 +274,7 @@ namespace ASCIIWorld.GameTests
 			}, 0));
 			steps.Add(("M3Setup", () => M3Setup(map), 3));
 			steps.Add(("LightingFlatPerCell", () => CheckLighting(map), 0));
+			steps.Add(("SnowCover", () => CheckSnow(map), 0));
 			steps.Add(("Screenshot_m3-1-truecolor", () => Screenshot("m3-1-truecolor"), 3));
 			steps.Add(("SixteenColorBands", () =>
 			{
@@ -496,6 +497,16 @@ namespace ASCIIWorld.GameTests
 			Color32 w = SectionLayer_GlyphLighting.CellLight(map, wall);
 			Color32 outside = map.glowGrid.VisualGlowAt(map.cellIndices.CellToIndex(Cell(5, 7)));
 			Check.True(w.r + w.g + w.b >= outside.r + outside.g + outside.b, $"wall light {w} is darker than the open cell beside it {outside}");
+		}
+
+		private static void CheckSnow(Map map)
+		{
+			Look light = SectionLayer_GlyphTerrain.Covered(Glyphs.ForTerrain(map.terrainGrid.TerrainAt(Cell(3, 7))), map, Cell(3, 7));
+			Look deep = SectionLayer_GlyphTerrain.Covered(Glyphs.ForTerrain(map.terrainGrid.TerrainAt(Cell(7, 7))), map, Cell(7, 7));
+			Check.Equal(Glyphs.Code('.'), light.Code, "light snow keeps the terrain glyph");
+			Check.Equal(Glyphs.Code('░'), deep.Code, "deep snow");
+			Color32 white = Glyphs.Literal("White", "EBF0FA");
+			Check.True(light.Fg.r == white.r && light.Fg.b == white.b, "light snow is not white");
 		}
 
 		private static void CheckLinkedWalls(Map map)

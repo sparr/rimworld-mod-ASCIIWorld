@@ -105,7 +105,27 @@ namespace ASCIIWorld
 	{
 		public SectionLayer_GlyphTerrain(Section section) : base(section)
 		{
-			relevantChangeTypes = (ulong)MapMeshFlagDefOf.Terrain | (ulong)MapMeshFlagDefOf.GroundGlow | (ulong)MapMeshFlagDefOf.Roofs;
+			relevantChangeTypes = (ulong)MapMeshFlagDefOf.Terrain | (ulong)MapMeshFlagDefOf.Snow | (ulong)MapMeshFlagDefOf.Sand |
+				(ulong)MapMeshFlagDefOf.GroundGlow | (ulong)MapMeshFlagDefOf.Roofs;
+		}
+
+		// Snow and sand cover show on the terrain glyph: a light cover recolors it, a deep one
+		// replaces it with a shade. Vanilla draws them as layers over the ground (SectionLayer_Snow,
+		// SectionLayer_Sand), which ASCII mode hides.
+		public const float LightCover = 0.1f, DeepCover = 0.4f;
+
+		public static Look Covered(Look look, Map map, IntVec3 c)
+		{
+			float snow = map.snowGrid.GetDepth(c);
+			float sand = c.GetSandDepth(map);
+			bool isSnow = snow >= sand;
+			float depth = isSnow ? snow : sand;
+			if (depth < LightCover)
+				return look;
+			look.Fg = isSnow ? Glyphs.Literal("White", "EBF0FA") : Glyphs.Literal("Yellow", "DCC88C");
+			if (depth >= DeepCover)
+				look.Code = Glyphs.Code(Glyphs.MapCp437 ? '░' : ':');
+			return look;
 		}
 
 		public override bool Visible => Glyphs.Active;
@@ -125,7 +145,7 @@ namespace ASCIIWorld
 				Look look = Glyphs.ForTerrain(t);
 				if (look.Hidden)
 					continue;
-				look = Lighting.Band(look, Map, c);
+				look = Lighting.Band(Covered(look, Map, c), Map, c);
 				GlyphDrawer.PrintCell(this, c.x + 0.5f, c.z + 0.5f, y, look);
 			}
 			FinalizeMesh(MeshParts.All);
