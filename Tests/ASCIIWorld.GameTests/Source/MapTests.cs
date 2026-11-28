@@ -275,6 +275,7 @@ namespace ASCIIWorld.GameTests
 			steps.Add(("M3Setup", () => M3Setup(map), 3));
 			steps.Add(("LightingFlatPerCell", () => CheckLighting(map), 0));
 			steps.Add(("SnowCover", () => CheckSnow(map), 0));
+			steps.Add(("ExplosionRing", () => Check.True(Effects.ActiveBlasts > 0, "no explosion recorded"), 0));
 			steps.Add(("Screenshot_m3-1-truecolor", () => Screenshot("m3-1-truecolor"), 3));
 			steps.Add(("SixteenColorBands", () =>
 			{
