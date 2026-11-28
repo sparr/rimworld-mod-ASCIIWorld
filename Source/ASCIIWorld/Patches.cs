@@ -18,7 +18,7 @@ namespace ASCIIWorld
 			"Verse.SectionLayer_Terrain", "Verse.SectionLayer_TerrainScatter", "Verse.SectionLayer_Snow",
 			"Verse.SectionLayer_Sand", "Verse.SectionLayer_Watergen", "Verse.SectionLayer_EdgeShadows",
 			"Verse.SectionLayer_SunShadows", "Verse.SectionLayer_BuildingsDamage", "Verse.SectionLayer_PollutionCloud",
-			"Verse.SectionLayer_FogOfWar",
+			"Verse.SectionLayer_FogOfWar", "Verse.SectionLayer_LightingOverlay",
 		};
 
 		private static readonly List<Type> suppressed = new List<Type>();
@@ -65,6 +65,8 @@ namespace ASCIIWorld
 				}
 			}
 
+			harmony.Patch(AccessTools.Method(typeof(MapDrawer), nameof(MapDrawer.MapMeshDirty), new[] { typeof(IntVec3), typeof(ulong), typeof(bool), typeof(bool) }),
+				prefix: new HarmonyMethod(typeof(Patches), nameof(MapMeshDirtyPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(OverlayDrawer), nameof(OverlayDrawer.DrawAllOverlays)),
 				prefix: new HarmonyMethod(typeof(Overlays), nameof(Overlays.DrawAllOverlaysPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(SelectionDrawer), nameof(SelectionDrawer.DrawSelectionBracketFor)),
@@ -172,6 +174,8 @@ namespace ASCIIWorld
 		}
 
 		public static bool SkipWhenActive() => !Glyphs.Active;
+
+		public static void MapMeshDirtyPrefix(ref ulong __1) => Lighting.MapMeshDirtyPrefix(ref __1);
 
 		public static bool NoSilhouette(ref bool __result)
 		{

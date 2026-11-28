@@ -38,6 +38,7 @@ namespace ASCIIWorld
 			toDraw(__instance).Clear();
 			if (map != null && Glyphs.Atlas != null)
 			{
+				Lighting.TrackSky(map);
 				DrawPrintedStatuses(map);
 				if (ASCIIWorldMod.Settings.cellCycling)
 					DrawCycling(map);
@@ -68,7 +69,7 @@ namespace ASCIIWorld
 					continue;
 				float y = GlyphDrawer.AltitudeOf(t) + 2f * GlyphDrawer.GlyphLift;
 				foreach (IntVec3 c in t.OccupiedRect())
-					GlyphDrawer.DrawCell(Glyphs.Atlas, new Vector3(c.x + 0.5f, y, c.z + 0.5f), CellLooks.For(t, c, withStatuses: true));
+					GlyphDrawer.DrawCell(Glyphs.Atlas, new Vector3(c.x + 0.5f, y, c.z + 0.5f), Lighting.Band(CellLooks.For(t, c, withStatuses: true), map, c));
 			}
 		}
 
@@ -133,7 +134,7 @@ namespace ASCIIWorld
 				if (i == 0)
 					continue;
 				cycled++;
-				GlyphDrawer.DrawCell(Glyphs.Atlas, new Vector3(c.x + 0.5f, CycleAltitude, c.z + 0.5f), CellLooks.For(list[i], c, withStatuses: true));
+				GlyphDrawer.DrawCell(Glyphs.Atlas, new Vector3(c.x + 0.5f, CycleAltitude, c.z + 0.5f), Lighting.Band(CellLooks.For(list[i], c, withStatuses: true), map, c));
 			}
 			LastCycledCells = cycled;
 		}

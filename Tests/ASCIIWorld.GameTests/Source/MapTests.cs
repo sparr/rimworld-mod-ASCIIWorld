@@ -272,6 +272,20 @@ namespace ASCIIWorld.GameTests
 				foreach (Thing f in map.listerThings.ThingsOfDef(ThingDefOf.Fire).ToList())
 					f.Destroy();
 			}, 0));
+			steps.Add(("M3Setup", () => M3Setup(map), 3));
+			steps.Add(("LightingFlatPerCell", () => CheckLighting(map), 0));
+			steps.Add(("Screenshot_m3-1-truecolor", () => Screenshot("m3-1-truecolor"), 3));
+			steps.Add(("SixteenColorBands", () =>
+			{
+				ASCIIWorldMod.Settings.display.paletteMode = Core.PaletteMode.Sixteen;
+				Glyphs.Apply();
+				IntVec3 inside = Cell(5, 3);
+				Check.True(Lighting.IsDark(map, inside), $"the roofed, unlit room is not dark (glow {map.glowGrid.GroundGlowAt(inside)})");
+				Look l = Lighting.Band(Glyphs.ForTerrain(map.terrainGrid.TerrainAt(inside)), map, inside);
+				Look dg = new Look { Fg = Glyphs.Literal("DarkGray", "") };
+				Check.True(l.Fg.r == dg.Fg.r && l.Fg.g == dg.Fg.g && l.Fg.b == dg.Fg.b, "a dark cell is not drawn in the remembered color");
+			}, 3));
+			steps.Add(("Screenshot_m3-2-16color", () => Screenshot("m3-2-16color"), 3));
 			steps.Add(("NoModLogProblemsInGame", () =>
 			{
 				var problems = Runner.ModLogProblems();
@@ -442,6 +456,46 @@ namespace ASCIIWorld.GameTests
 			Find.Selector.ClearSelection();
 			Find.Selector.Select(c, playSound: false, forceDesignatorDeselect: false);
 			Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 5f, 0f, origin.z + 3.5f), 9f);
+		}
+
+		private static void M3Setup(Map map)
+		{
+			Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+			ASCIIWorldMod.Settings.enabled = true;
+			ASCIIWorldMod.Settings.display = new DisplayOptions();
+			Glyphs.Apply();
+			// A roof over the room, whose lamp has no power, so the inside is dark.
+			for (int col = 1; col <= 9; col++)
+				for (int row = 2; row <= 5; row++)
+					map.roofGrid.SetRoof(Cell(col, row), RoofDefOf.RoofConstructed);
+			// Light and deep snow on the soil of the bottom row, outside.
+			for (int col = 3; col <= 8; col++)
+				map.snowGrid.SetDepth(Cell(col, 7), col < 6 ? 0.2f : 0.8f);
+			map.weatherManager.curWeather = DefDatabase<WeatherDef>.GetNamed("Rain");
+			map.weatherManager.lastWeather = map.weatherManager.curWeather;
+			// A harmless blast, held mid-spread by the pause.
+			GenExplosion.DoExplosion(Cell(14, 1), map, 2.9f, DamageDefOf.Extinguish, null);
+			map.mapDrawer.RegenerateEverythingNow();
+			Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 5f, 0f, origin.z + 3.5f), 9f);
+		}
+
+		private static void CheckLighting(Map map)
+		{
+			Section section = map.mapDrawer.SectionAt(Cell(5, 3));
+			var layers = (List<SectionLayer>)AccessTools.Field(typeof(Section), "layers").GetValue(section);
+			SectionLayer vanilla = layers.FirstOrDefault(l => l is SectionLayer_LightingOverlay);
+			Check.True(vanilla != null && !Patches.DrawLayerPrefix(vanilla), "vanilla's lighting overlay is not suppressed");
+			SectionLayer glyph = layers.FirstOrDefault(l => l is SectionLayer_GlyphLighting);
+			Check.True(glyph != null, "no glyph lighting layer");
+			Color32[] colors = glyph.subMeshes.Where(m => m.mesh != null).SelectMany(m => m.mesh.colors32).ToArray();
+			Check.True(colors.Length > 0 && colors.Length % 4 == 0, $"{colors.Length} lighting vertices");
+			for (int i = 0; i < colors.Length; i += 4)
+				Check.True(colors[i].Equals(colors[i + 1]) && colors[i].Equals(colors[i + 2]) && colors[i].Equals(colors[i + 3]), $"cell {i / 4}'s light is not flat");
+			// A wall takes its brightest unblocked neighbor's light, so it is not drawn dark.
+			IntVec3 wall = Cell(5, 6);
+			Color32 w = SectionLayer_GlyphLighting.CellLight(map, wall);
+			Color32 outside = map.glowGrid.VisualGlowAt(map.cellIndices.CellToIndex(Cell(5, 7)));
+			Check.True(w.r + w.g + w.b >= outside.r + outside.g + outside.b, $"wall light {w} is darker than the open cell beside it {outside}");
 		}
 
 		private static void CheckLinkedWalls(Map map)

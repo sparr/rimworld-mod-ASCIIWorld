@@ -64,7 +64,7 @@ namespace ASCIIWorld
 				return;
 			float y = AltitudeOf(t);
 			foreach (IntVec3 c in t.OccupiedRect())
-				PrintCell(layer, c.x + 0.5f, c.z + 0.5f, y, CellLooks.For(t, c, withStatuses: false));
+				PrintCell(layer, c.x + 0.5f, c.z + 0.5f, y, Lighting.Band(CellLooks.For(t, c, withStatuses: false), t.Map, c));
 		}
 
 		public static void DrawDynamic(Thing t, Vector3 drawLoc)
@@ -79,12 +79,12 @@ namespace ASCIIWorld
 			if (t.def.size.x > 1 || t.def.size.z > 1)
 			{
 				foreach (IntVec3 c in t.OccupiedRect())
-					DrawCell(atlas, new Vector3(c.x + 0.5f, at.y, c.z + 0.5f), CellLooks.For(t, c, withStatuses: true), background);
+					DrawCell(atlas, new Vector3(c.x + 0.5f, at.y, c.z + 0.5f), Lighting.Band(CellLooks.For(t, c, withStatuses: true), t.Map, c), background);
 			}
 			else
 			{
 				IntVec3 c = t.Spawned ? t.Position : at.ToIntVec3();
-				DrawCell(atlas, at, CellLooks.For(t, c, withStatuses: true), background);
+				DrawCell(atlas, at, Lighting.Band(CellLooks.For(t, c, withStatuses: true), t.Map, c), background);
 			}
 		}
 
@@ -105,7 +105,7 @@ namespace ASCIIWorld
 	{
 		public SectionLayer_GlyphTerrain(Section section) : base(section)
 		{
-			relevantChangeTypes = MapMeshFlagDefOf.Terrain;
+			relevantChangeTypes = (ulong)MapMeshFlagDefOf.Terrain | (ulong)MapMeshFlagDefOf.GroundGlow | (ulong)MapMeshFlagDefOf.Roofs;
 		}
 
 		public override bool Visible => Glyphs.Active;
@@ -125,6 +125,7 @@ namespace ASCIIWorld
 				Look look = Glyphs.ForTerrain(t);
 				if (look.Hidden)
 					continue;
+				look = Lighting.Band(look, Map, c);
 				GlyphDrawer.PrintCell(this, c.x + 0.5f, c.z + 0.5f, y, look);
 			}
 			FinalizeMesh(MeshParts.All);
