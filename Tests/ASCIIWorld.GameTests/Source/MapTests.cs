@@ -29,7 +29,7 @@ namespace ASCIIWorld.GameTests
 			if (!Runner.Enabled || Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null)
 				return;
 			frame++;
-			if (frame < 3 || frame < waitUntil)
+			if (frame < 3 || frame < waitUntil || Time.realtimeSinceStartup < MapTests.WaitUntilRealtime)
 				return;
 			try
 			{
@@ -64,6 +64,9 @@ namespace ASCIIWorld.GameTests
 	public static class MapTests
 	{
 		private static IntVec3 origin;
+
+		// Steps can also wait for real time (blinks and cycling run on real time, paused or not).
+		public static float WaitUntilRealtime;
 		private static readonly Dictionary<string, Thing> spawned = new Dictionary<string, Thing>();
 		private static string ShotDir => Path.Combine(Path.GetDirectoryName(Runner.ReportPath), "screenshots");
 
@@ -235,6 +238,18 @@ namespace ASCIIWorld.GameTests
 				ASCIIWorldMod.Settings.snapPawns = true;
 				Check.True((unsnapped - smooth).sqrMagnitude < 1e-8f, $"with snapping off DrawPos {unsnapped} differs from the drawer's {smooth}");
 			}, 0));
+			// The status showcase (M2Setup) in one view, captured at four moments half a
+			// blink period apart, so blinks, alternating statuses, and cell cycling show their turns.
+			steps.Add(("M2Showcase", () => M2Showcase(map), 3));
+			for (int i = 1; i <= 4; i++)
+			{
+				int n = i;
+				steps.Add(("Screenshot_m2-" + n, () =>
+				{
+					Screenshot("m2-" + n);
+					WaitUntilRealtime = Time.realtimeSinceStartup + 0.5f;
+				}, 2));
+			}
 			// Last, since fire spreads: fire is its own glyph, cycling with what it burns.
 			steps.Add(("FireCyclesWithWhatItBurns", () =>
 			{
@@ -265,14 +280,32 @@ namespace ASCIIWorld.GameTests
 			return steps;
 		}
 
+		// Two samples per font set: its defaults, then widely different options.
 		private static IEnumerable<(string, Action<DisplayOptions>, bool)> Shots()
 		{
-			yield return ("vga-native-truecolor", o => { }, true);
-			yield return ("vga-mixed-16color", o => { o.squareVariantPerSet = false; o.squareVariant = SquareVariant.Mixed; o.paletteMode = PaletteMode.Sixteen; }, true);
-			yield return ("vga-centered-gruvbox", o => { o.squareVariantPerSet = false; o.squareVariant = SquareVariant.Centered; o.paletteMode = PaletteMode.Sixteen; o.palette = "GruvboxDark"; o.background = BackgroundMode.Palette; }, true);
-			yield return ("dejavu-truecolor", o => { o.fontSet = "DejaVu"; }, true);
-			yield return ("dejavu-ascii", o => { o.fontSet = "DejaVu"; o.cp437 = Cp437Level.Off; }, true);
-			yield return ("vanilla", o => { }, false);
+			yield return ("m1-1-wyse-default", o => { }, true);
+			yield return ("m1-2-wyse-doubled-ascii-16color-gruvbox", o =>
+			{
+				o.squareVariantPerSet = false;
+				o.squareVariant = SquareVariant.Doubled;
+				o.cp437 = Cp437Level.Off;
+				o.paletteMode = PaletteMode.Sixteen;
+				o.palette = "GruvboxDark";
+				o.background = BackgroundMode.Palette;
+			}, true);
+			yield return ("m1-3-dejavu-default", o => { o.fontSet = "DejaVu"; }, true);
+			yield return ("m1-4-dejavu-centered-cp437-16color-solarized", o =>
+			{
+				o.fontSet = "DejaVu";
+				o.squareVariantPerSet = false;
+				o.squareVariant = SquareVariant.Centered;
+				o.cp437 = Cp437Level.On;
+				o.paletteMode = PaletteMode.Sixteen;
+				o.palette = "SolarizedDark";
+				o.background = BackgroundMode.Palette;
+				o.brightForegrounds = false;
+			}, true);
+			yield return ("m1-5-vanilla", o => { }, false);
 		}
 
 		private static void Screenshot(string name)
@@ -387,6 +420,28 @@ namespace ASCIIWorld.GameTests
 			}
 			spawned["solar"] = GenSpawn.Spawn(ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("SolarGenerator")), solarAt + new IntVec3(1, 0, 1), map);
 			map.mapDrawer.RegenerateEverythingNow();
+		}
+
+		private static void M2Showcase(Map map)
+		{
+			Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+			ASCIIWorldMod.Settings.enabled = true;
+			ASCIIWorldMod.Settings.display = new DisplayOptions();
+			Glyphs.Apply();
+			var c = (Pawn)spawned["colonist"];
+			FireUtility.TryAttachFire(c, 0.5f, null);
+			// Wall blueprints and a wall frame along the top edge of the scene.
+			for (int col = 1; col <= 3; col++)
+				GenConstruct.PlaceBlueprintForBuild(ThingDefOf.Wall, Cell(col, 0), map, Rot4.North, Faction.OfPlayer, ThingDefOf.Steel, null, null, true);
+			Thing frame = ThingMaker.MakeThing(ThingDefOf.Wall.frameDef, ThingDefOf.Steel);
+			frame.SetFaction(Faction.OfPlayer);
+			GenSpawn.Spawn(frame, Cell(5, 0), map);
+			// A bullet in flight, held in place by the pause, heading south over open ground.
+			var bullet = (Projectile)GenSpawn.Spawn(DefDatabase<ThingDef>.GetNamed("Bullet_BoltActionRifle"), Cell(12, 3), map);
+			bullet.Launch(c, Cell(12, 3).ToVector3Shifted(), spawned["husky"], spawned["husky"], ProjectileHitFlags.IntendedTarget, false, null, null);
+			Find.Selector.ClearSelection();
+			Find.Selector.Select(c, playSound: false, forceDesignatorDeselect: false);
+			Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 5f, 0f, origin.z + 3.5f), 9f);
 		}
 
 		private static void CheckLinkedWalls(Map map)
