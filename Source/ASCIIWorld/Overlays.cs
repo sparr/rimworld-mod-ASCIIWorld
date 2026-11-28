@@ -39,6 +39,7 @@ namespace ASCIIWorld
 			if (map != null && Glyphs.Atlas != null)
 			{
 				Lighting.TrackSky(map);
+				Effects.DrawWeather(map);
 				DrawPrintedStatuses(map);
 				if (ASCIIWorldMod.Settings.cellCycling)
 					DrawCycling(map);
