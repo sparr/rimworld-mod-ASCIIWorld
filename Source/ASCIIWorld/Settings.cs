@@ -20,6 +20,8 @@ namespace ASCIIWorld
 		public TruecolorSource truecolorSource = TruecolorSource.GameColors;
 		public bool brightForegrounds = true;
 		public Cp437Level cp437 = Cp437Level.On;
+		public string interfaceFontSet = ""; // empty: the map's font set
+		public bool replaceVanillaText = true; // vanilla windows use the interface set's text fonts
 
 		public void ExposeData()
 		{
@@ -33,6 +35,8 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref truecolorSource, "truecolorSource", TruecolorSource.GameColors);
 			Scribe_Values.Look(ref brightForegrounds, "brightForegrounds", true);
 			Scribe_Values.Look(ref cp437, "cp437", Cp437Level.On);
+			Scribe_Values.Look(ref interfaceFontSet, "interfaceFontSet", "");
+			Scribe_Values.Look(ref replaceVanillaText, "replaceVanillaText", true);
 		}
 
 		public DisplayOptions Copy(string newName = null)
@@ -45,6 +49,9 @@ namespace ASCIIWorld
 
 		public FontSetDef FontSetDef =>
 			DefDatabase<FontSetDef>.GetNamedSilentFail(fontSet) ?? DefDatabase<FontSetDef>.AllDefsListForReading.FirstOrDefault();
+
+		public FontSetDef InterfaceFontSetDef =>
+			(interfaceFontSet.NullOrEmpty() ? null : DefDatabase<FontSetDef>.GetNamedSilentFail(interfaceFontSet)) ?? FontSetDef;
 
 		public PaletteDef PaletteDef =>
 			DefDatabase<PaletteDef>.GetNamedSilentFail(palette) ?? DefDatabase<PaletteDef>.AllDefsListForReading.FirstOrDefault();

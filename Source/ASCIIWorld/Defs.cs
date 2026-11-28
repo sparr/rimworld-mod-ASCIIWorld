@@ -110,12 +110,25 @@ namespace ASCIIWorld
 		public float atBottom;
 	}
 
+	// Vanilla UI fonts by GameFont size: asset names in the font AssetBundle, and of the TTFs
+	// in Fonts/<set>/ui/.
+	public class UiFontRefs
+	{
+		public string Tiny = "";
+		public string Small = "";
+		public string Medium = "";
+		public float TinySize = 12f;
+		public float SmallSize = 14f;
+		public float MediumSize = 21f;
+	}
+
 	// Written by tools/make_glyphs.py.
 	public class FontSetDef : Def
 	{
 		public string mode = "bitmap";
 		public FontAtlasRef text = new FontAtlasRef();
 		public List<FontSquareRef> squares = new List<FontSquareRef>();
+		public UiFontRefs uiFonts;
 
 		public bool Bitmap => mode == "bitmap";
 

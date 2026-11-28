@@ -65,6 +65,7 @@ namespace ASCIIWorld
 			MapCp437 = o.cp437 == Cp437Level.On;
 			Atlas = GlyphAtlas.Load(o.FontSetDef, o.EffectiveSquareVariant);
 			Generation++;
+			UiFonts.Apply();
 		}
 
 		// Rebuild and redraw every map.

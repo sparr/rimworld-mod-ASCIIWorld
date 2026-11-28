@@ -12,6 +12,11 @@
       <li><variant>Mixed</variant><path>Fonts/VGA/square-mixed.png</path><cell>16</cell><inkOffsetX>0.5</inkOffsetX><inkOffsetY>0</inkOffsetY><texelsPerPixel>1</texelsPerPixel><atBottom>0.2500</atBottom></li>
       <li><variant>Native</variant><path>Fonts/VGA/square-native.png</path><cell>32</cell><inkOffsetX>0</inkOffsetX><inkOffsetY>0</inkOffsetY><texelsPerPixel>2</texelsPerPixel><atBottom>0.3438</atBottom></li>
     </squares>
+    <uiFonts>
+      <Tiny>VGA_Tiny</Tiny><TinySize>14</TinySize>
+      <Small>VGA_Small</Small><SmallSize>16</SmallSize>
+      <Medium>VGA_Medium</Medium><MediumSize>20</MediumSize>
+    </uiFonts>
   </ASCIIWorld.FontSetDef>
   <ASCIIWorld.FontSetDef>
     <defName>DejaVu</defName>
@@ -23,5 +28,10 @@
       <li><variant>Doubled</variant><path>Fonts/DejaVu/square-doubled.png</path><cell>64</cell><inkOffsetX>1</inkOffsetX><inkOffsetY>-3</inkOffsetY><texelsPerPixel>1</texelsPerPixel><atBottom>0.3750</atBottom></li>
       <li><variant>Mixed</variant><path>Fonts/DejaVu/square-mixed.png</path><cell>64</cell><inkOffsetX>0.5</inkOffsetX><inkOffsetY>-3</inkOffsetY><texelsPerPixel>1</texelsPerPixel><atBottom>0.3750</atBottom></li>
     </squares>
+    <uiFonts>
+      <Tiny>DejaVu_Tiny</Tiny><TinySize>12</TinySize>
+      <Small>DejaVu_Small</Small><SmallSize>14</SmallSize>
+      <Medium>DejaVu_Medium</Medium><MediumSize>21</MediumSize>
+    </uiFonts>
   </ASCIIWorld.FontSetDef>
 </Defs>

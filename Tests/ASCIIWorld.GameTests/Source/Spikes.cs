@@ -29,36 +29,6 @@ namespace ASCIIWorld.GameTests
 
 		private static string ModRoot => LoadedModManager.RunningModsListForReading.First(m => m.PackageId == "sparr.asciiworld").RootDir;
 
-		// 1. Can vanilla's UI text use a replacement font? 1.7: Font.SetFontData (internal) from
-		// TTF bytes. 1.6: no byte loader; CreateDynamicFontFromOSFont shows the mechanism with an
-		// installed font, which players will not all have.
-		public static void ReplaceUIFont()
-		{
-			Font font;
-#if RIMWORLD_1_7
-			string path = Path.Combine(ModRoot, "tools", "fonts", "int10h", "Px437_IBM_VGA_8x16.ttf");
-			font = new Font("ASCIIWorld VGA");
-			MethodInfo set = AccessTools.Method(typeof(Font), "SetFontData");
-			set.Invoke(font, new object[] { File.ReadAllBytes(path), 16f, 0 });
-			string how = $"1.7: Font.SetFontData from {Path.GetFileName(path)}";
-#else
-			font = Font.CreateDynamicFontFromOSFont("DejaVu Sans Mono", 13);
-			string how = "1.6: Font.CreateDynamicFontFromOSFont(\"DejaVu Sans Mono\")";
-#endif
-			var fonts = (Font[])AccessTools.Field(typeof(Text), "fonts").GetValue(null);
-			fonts[1] = font;
-			Text.fontStyles[1].font = font;
-			foreach (string field in new[] { "textFieldStyles", "textAreaStyles", "textAreaReadOnlyStyles" })
-				((GUIStyle[])AccessTools.Field(typeof(Text), field).GetValue(null))[1].font = font;
-			GameFont was = Text.Font;
-			Text.Font = GameFont.Small;
-			var lineHeights = (float[])AccessTools.Field(typeof(Text), "lineHeights").GetValue(null);
-			lineHeights[1] = Text.CalcHeight("W", 999f);
-			Vector2 size = Text.CalcSize("ASCIIWorld");
-			Text.Font = was;
-			Note($"font: {how}: \"ASCIIWorld\" measures {size.x:0.0}x{size.y:0.0}, line height {lineHeights[1]:0.0}; see spike-font.png");
-		}
-
 		// 2. How fast does grid text draw through IMGUI? A full screen of 16x16 glyph cells drawn
 		// each repaint, one GUI.DrawTextureWithTexCoords per glyph, against one mesh for the grid.
 		public static int GridFrames;

@@ -65,6 +65,17 @@ namespace ASCIIWorld.GameTests
 					Check.True(!Glyphs.SpecFor(d).Fallback, $"{d.defName} falls back");
 				}
 			});
+			Runner.Run("4a", "UiFontsReplaced", () =>
+			{
+				// The default font set's UI fonts, from the AssetBundle (1.6 needs it; 1.7 may fall back to the TTFs).
+				var fonts = (UnityEngine.Font[])HarmonyLib.AccessTools.Field(typeof(Text), "fonts").GetValue(null);
+				Check.Equal("VGA_Tiny|VGA_Small|VGA_Medium", string.Join("|", fonts.Select(f => f?.name)), "Verse.Text fonts");
+				Check.True(Text.fontStyles[1].font == fonts[1], "the Small label style does not use the Small font");
+				Log.Message($"[ASCIIWorld.GameTests] UI fonts loaded from: {UiFonts.LastSource}");
+#if !RIMWORLD_1_7
+				Check.Equal("AssetBundle", UiFonts.LastSource, "1.6 UI font source");
+#endif
+			});
 			Runner.Run("4a", "NoModLogProblemsAtStartup", () =>
 			{
 				var problems = Runner.ModLogProblems();

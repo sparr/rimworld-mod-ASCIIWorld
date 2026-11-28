@@ -1,0 +1,40 @@
+{
+  "fonts": [
+    {
+      "asset": "VGA_Tiny",
+      "source": "int10h/Px437_IBM_VGA_8x14.ttf",
+      "size": 14,
+      "rendering": "raster"
+    },
+    {
+      "asset": "VGA_Small",
+      "source": "int10h/Px437_IBM_VGA_8x16.ttf",
+      "size": 16,
+      "rendering": "raster"
+    },
+    {
+      "asset": "VGA_Medium",
+      "source": "int10h/Px437_IBM_XGA-AI_12x20.ttf",
+      "size": 20,
+      "rendering": "raster"
+    },
+    {
+      "asset": "DejaVu_Tiny",
+      "source": "dejavu/DejaVuSansMono-Bold.ttf",
+      "size": 12,
+      "rendering": "smooth"
+    },
+    {
+      "asset": "DejaVu_Small",
+      "source": "dejavu/DejaVuSansMono-Bold.ttf",
+      "size": 14,
+      "rendering": "smooth"
+    },
+    {
+      "asset": "DejaVu_Medium",
+      "source": "dejavu/DejaVuSansMono-Bold.ttf",
+      "size": 21,
+      "rendering": "smooth"
+    }
+  ]
+}

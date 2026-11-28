@@ -505,3 +505,17 @@ Tests/out/
 Tests/ASCIIWorld.GameTests/1.*/Assemblies/
 # Written by the game uploader when building an asset pack
 Assets.zip
+# Unity project for the UI font bundle: generated or cached by the editor
+tools/unity-fonts/Assets/Fonts/
+tools/unity-fonts/Build/
+tools/unity-fonts/Build.log
+tools/unity-fonts/Library/
+tools/unity-fonts/Logs/
+tools/unity-fonts/Temp/
+tools/unity-fonts/UserSettings/
+tools/unity-fonts/Packages/packages-lock.json
+tools/unity-fonts/*.meta
+tools/unity-fonts/Assets/*.meta
+tools/unity-fonts/Assets/Editor/*.meta
+tools/unity-fonts/*.csproj
+tools/unity-fonts/*.sln

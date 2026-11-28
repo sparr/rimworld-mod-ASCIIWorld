@@ -295,13 +295,13 @@ namespace ASCIIWorld.GameTests
 			}, 3));
 			steps.Add(("Screenshot_m3-2-16color", () => Screenshot("m3-2-16color"), 3));
 			// Spikes, last because the world spike leaves the map.
-			steps.Add(("SpikeFont", () =>
+			steps.Add((null, () =>
 			{
 				Find.Selector.ClearSelection();
 				Find.Selector.Select(spawned["colonist"], playSound: false, forceDesignatorDeselect: false);
-				Spikes.ReplaceUIFont();
+				Spikes.Note("UI fonts loaded from: " + UiFonts.LastSource);
 			}, 5));
-			steps.Add(("Screenshot_spike-font", () => Screenshot("spike-font"), 3));
+			steps.Add(("Screenshot_m4-ui-font", () => Screenshot("m4-ui-font"), 3));
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
 			steps.Add(("SpikeLatLong", () =>
 			{
