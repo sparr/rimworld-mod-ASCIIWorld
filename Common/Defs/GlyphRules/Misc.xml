@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Glyph rules for effects, projectiles, and filth.
+
+Priorities: 0 generic by category, 10 by tag, 20 by body or class, 30 by keyword,
+40 and up for specific defs. Higher wins. A rule with only fg or bg recolors without
+changing the glyph (see ASCIIWorld.Core.Classifier). Creatures use glyph below the size
+threshold (human size by default) and glyphLarge at or above it.
+-->
+<Defs>
+
+	<!-- Motes and other effects draw nothing for now. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_Mote</defName>
+		<priority>0</priority>
+		<match><tags><li>mote</li></tags></match>
+		<hidden>true</hidden>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_Ethereal</defName>
+		<priority>0</priority>
+		<match><tags><li>category:Ethereal</li></tags></match>
+		<hidden>true</hidden>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_Gas</defName>
+		<priority>0</priority>
+		<match><tags><li>gas</li></tags></match>
+		<hidden>true</hidden>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_NoCategory</defName>
+		<priority>0</priority>
+		<match><kinds><li>Thing</li></kinds><tags><li>category:None</li></tags></match>
+		<hidden>true</hidden>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_Skyfaller</defName>
+		<priority>20</priority>
+		<match><thingClasses><li>Skyfaller</li></thingClasses></match>
+		<glyph>*</glyph>
+		<fg><ansi>LightRed</ansi><rgb>F0783C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_Tornado</defName>
+		<priority>20</priority>
+		<match><thingClasses><li>Tornado</li></thingClasses></match>
+		<glyph>§</glyph><ascii>&amp;</ascii>
+		<fg><ansi>LightGray</ansi><rgb>C8C8C8</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Cycles red, orange, and yellow in game. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_Fire</defName>
+		<priority>50</priority>
+		<match><tags><li>fire</li></tags></match>
+		<glyph>^</glyph>
+		<fg><ansi>LightRed</ansi><rgb>FF6428</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Bullets and arrows draw - | / \ by direction in game. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_Projectile</defName>
+		<priority>10</priority>
+		<match><tags><li>projectile</li></tags></match>
+		<glyph>*</glyph>
+		<fg><ansi>Yellow</ansi><rgb>FFE678</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_Filth</defName>
+		<priority>10</priority>
+		<match><tags><li>filth</li></tags></match>
+		<glyph>,</glyph>
+		<fg><ansi>Brown</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_Blood</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>Blood</li></keywords></match>
+		<fg><ansi>Red</ansi><rgb>8C1E1E</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_BloodSmear</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>BloodSmear</li></keywords></match>
+		<fg><ansi>Red</ansi><rgb>8C1E1E</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_BloodInsect</defName>
+		<priority>41</priority>
+		<match><tags><li>filth</li></tags><keywords><li>BloodInsect</li></keywords></match>
+		<fg><ansi>Green</ansi><rgb>5A781E</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_Vomit</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>Vomit</li></keywords></match>
+		<fg><ansi>Green</ansi><rgb>8C963C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_Slime</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>Slime</li></keywords></match>
+		<fg><ansi>Green</ansi><rgb>6EA03C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_AmnioticFluid</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>AmnioticFluid</li></keywords></match>
+		<fg><ansi>Yellow</ansi><rgb>C8BE78</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_GestationFluid</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>GestationFluid</li></keywords></match>
+		<fg><ansi>Yellow</ansi><rgb>C8BE78</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_Trash</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>Trash</li></keywords></match>
+		<fg><ansi>LightGray</ansi><rgb>A0A0A0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_Ash</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>Ash</li></keywords></match>
+		<fg><ansi>DarkGray</ansi><rgb>5A5A5A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_Water</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>Water</li></keywords></match>
+		<fg><ansi>Blue</ansi><rgb>3C6EC8</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_Fuel</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>Fuel</li></keywords></match>
+		<fg><ansi>Magenta</ansi><rgb>783C78</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_OilSmear</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>OilSmear</li></keywords></match>
+		<fg><ansi>DarkGray</ansi><rgb>3C3C3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_Sand</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>Sand</li></keywords></match>
+		<fg><ansi>Yellow</ansi><rgb>D2BE8C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_RubbleRock</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>RubbleRock</li></keywords></match>
+		<fg><ansi>DarkGray</ansi><rgb>787878</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_RubbleBuilding</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>RubbleBuilding</li></keywords></match>
+		<fg><ansi>DarkGray</ansi><rgb>787878</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_MachineBits</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>MachineBits</li></keywords></match>
+		<fg><ansi>LightGray</ansi><rgb>A0A0AA</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_FireFoam</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>FireFoam</li></keywords></match>
+		<fg><ansi>White</ansi><rgb>F0F0F0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_CorpseBile</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>CorpseBile</li></keywords></match>
+		<fg><ansi>Green</ansi><rgb>6E783C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_Hair</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>Hair</li></keywords></match>
+		<fg><ansi>Brown</ansi><rgb>785A3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_SpentAcid</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>SpentAcid</li></keywords></match>
+		<fg><ansi>LightGreen</ansi><rgb>A0DC50</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_ScatteredDocuments</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>ScatteredDocuments</li></keywords></match>
+		<fg><ansi>White</ansi><rgb>F0F0E6</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Filth_BlastMark</defName>
+		<priority>40</priority>
+		<match><tags><li>filth</li></tags><keywords><li>BlastMark</li></keywords></match>
+		<fg><ansi>DarkGray</ansi><rgb>3C3C3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_SlagRubble</defName>
+		<priority>40</priority>
+		<match><defNames><li>SlagRubble</li><li>SandbagRubble</li></defNames></match>
+		<glyph>,</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>787878</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+</Defs>

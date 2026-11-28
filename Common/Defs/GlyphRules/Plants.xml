@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Glyph rules for plants.
+
+Priorities: 0 generic by category, 10 by tag, 20 by body or class, 30 by keyword,
+40 and up for specific defs. Higher wins. A rule with only fg or bg recolors without
+changing the glyph (see ASCIIWorld.Core.Classifier). Creatures use glyph below the size
+threshold (human size by default) and glyphLarge at or above it.
+-->
+<Defs>
+
+	<!-- Plants not covered below: bushes and the like. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Plant_Generic</defName>
+		<priority>0</priority>
+		<match><tags><li>plant</li></tags></match>
+		<glyph>"</glyph>
+		<fg><ansi>Green</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Plant_Tree</defName>
+		<priority>20</priority>
+		<match><tags><li>tree</li></tags></match>
+		<glyph>♣</glyph><ascii>T</ascii>
+		<fg><ansi>Green</ansi><rgb>3C8C3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Crops: , while growing, ; when mature (in game). -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Plant_Crop</defName>
+		<priority>20</priority>
+		<match><tags><li>crop</li></tags></match>
+		<glyph>;</glyph>
+		<fg><ansi>LightGreen</ansi><rgb>78C850</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Plant_Grass</defName>
+		<priority>30</priority>
+		<match><tags><li>plant</li></tags><keywords><li>Grass</li><li>TallGrass</li></keywords></match>
+		<glyph>,</glyph>
+		<fg><ansi>Green</ansi><rgb>5A963C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Plant_Flower</defName>
+		<priority>30</priority>
+		<match><tags><li>plant</li></tags><keywords><li>Rose</li><li>Daylily</li></keywords></match>
+		<glyph>*</glyph>
+		<fg><ansi>LightRed</ansi><rgb>E66464</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Plant_Daylily</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Daylily</li></defNames></match>
+		<fg><ansi>Yellow</ansi><rgb>F0C83C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Plant_Cactus</defName>
+		<priority>30</priority>
+		<match><tags><li>plant</li></tags><keywords><li>Cactus</li></keywords></match>
+		<glyph>¥</glyph><ascii>Y</ascii>
+		<fg><ansi>Green</ansi><rgb>5A8C46</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Plant_Fungus</defName>
+		<priority>30</priority>
+		<match><tags><li>plant</li></tags><keywords><li>Glowstool</li><li>Agarilux</li><li>Bryolux</li><li>Timbershroom</li></keywords></match>
+		<glyph>"</glyph>
+		<fg><ansi>Cyan</ansi><rgb>50AAAA</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Plant_Dead</defName>
+		<priority>30</priority>
+		<match><thingClasses><li>DeadPlant</li></thingClasses></match>
+		<glyph>,</glyph>
+		<fg><ansi>Brown</ansi><rgb>6E5A46</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Plant_BurnedTree</defName>
+		<priority>40</priority>
+		<match><defNames><li>BurnedTree</li></defNames></match>
+		<glyph>♣</glyph><ascii>T</ascii>
+		<fg><ansi>DarkGray</ansi><rgb>464646</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Rice</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Rice</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>E6E6C8</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Potato</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Potato</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>B48C5A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Corn</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Corn</li></defNames></match>
+		<fg><ansi>Yellow</ansi><rgb>F0D250</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Strawberry</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Strawberry</li></defNames></match>
+		<fg><ansi>LightRed</ansi><rgb>E65050</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Haygrass</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Haygrass</li></defNames></match>
+		<fg><ansi>Yellow</ansi><rgb>D2C35A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Cotton</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Cotton</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>F0F0F0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Devilstrand</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Devilstrand</li></defNames></match>
+		<fg><ansi>Red</ansi><rgb>A0283C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Healroot</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Healroot</li></defNames></match>
+		<fg><ansi>Green</ansi><rgb>50A050</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Hops</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Hops</li></defNames></match>
+		<fg><ansi>LightGreen</ansi><rgb>8CC850</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Smokeleaf</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Smokeleaf</li></defNames></match>
+		<fg><ansi>Green</ansi><rgb>6E8C46</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Psychoid</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Psychoid</li></defNames></match>
+		<fg><ansi>LightGreen</ansi><rgb>64DC8C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Plant_Ambrosia</defName>
+		<priority>40</priority>
+		<match><defNames><li>Plant_Ambrosia</li></defNames></match>
+		<fg><ansi>LightMagenta</ansi><rgb>E696C8</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+</Defs>

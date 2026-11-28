@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Glyph rules for buildings.
+
+Priorities: 0 generic by category, 10 by tag, 20 by body or class, 30 by keyword,
+40 and up for specific defs. Higher wins. A rule with only fg or bg recolors without
+changing the glyph (see ASCIIWorld.Core.Classifier). Creatures use glyph below the size
+threshold (human size by default) and glyphLarge at or above it.
+-->
+<Defs>
+
+	<!-- Buildings not covered below: the label's initial. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Generic</defName>
+		<priority>0</priority>
+		<match><tags><li>building</li></tags></match>
+		<glyph>{Initial}</glyph>
+		<fg><ansi>LightGray</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_GenericStuffed</defName>
+		<priority>1</priority>
+		<match><allTags><li>building</li><li>madeFromStuff</li></allTags></match>
+		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_NaturalRock</defName>
+		<priority>20</priority>
+		<match><tags><li>naturalRock</li></tags></match>
+		<glyph>#</glyph>
+		<fg><ansi>FromDef</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_SmoothedRock</defName>
+		<priority>30</priority>
+		<match><tags><li>naturalRock</li></tags><keywords><li>Smoothed</li></keywords></match>
+		<bg><ansi>DarkGray</ansi><rgb>3C3C3C</rgb></bg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Ore</defName>
+		<priority>25</priority>
+		<match><tags><li>ore</li></tags></match>
+		<glyph>*</glyph>
+		<fg><ansi>FromDef</ansi><rgb>FromDef</rgb></fg>
+		<bg><ansi>DarkGray</ansi><rgb>3C3C3C</rgb></bg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Rubble</defName>
+		<priority>25</priority>
+		<match><defNames><li>CollapsedRocks</li><li>RaisedRocks</li></defNames></match>
+		<glyph>#</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>787878</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Wall</defName>
+		<priority>20</priority>
+		<match><tags><li>wall</li></tags></match>
+		<glyph>█</glyph><ascii>#</ascii>
+		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Fence</defName>
+		<priority>20</priority>
+		<match><tags><li>fence</li></tags></match>
+		<glyph>#</glyph>
+		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Doors: + closed; ' open (in game). -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Door</defName>
+		<priority>20</priority>
+		<match><tags><li>door</li></tags></match>
+		<glyph>+</glyph>
+		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_DoorClass</defName>
+		<priority>20</priority>
+		<match><thingClasses><li>Building_MultiTileDoor</li></thingClasses></match>
+		<glyph>+</glyph>
+		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Bed</defName>
+		<priority>20</priority>
+		<match><tags><li>bed</li></tags></match>
+		<glyph>=</glyph>
+		<fg><ansi>Brown</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_BedStuffed</defName>
+		<priority>21</priority>
+		<match><allTags><li>bed</li><li>madeFromStuff</li></allTags></match>
+		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Seat</defName>
+		<priority>20</priority>
+		<match><tags><li>seat</li></tags></match>
+		<glyph>h</glyph>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Table</defName>
+		<priority>25</priority>
+		<match><tags><li>building</li></tags><keywords><li>Table</li></keywords><notTags><li>workbench</li></notTags></match>
+		<glyph>π</glyph><ascii>T</ascii>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_GameTable</defName>
+		<priority>40</priority>
+		<match><defNames><li>ChessTable</li><li>PokerTable</li><li>BilliardsTable</li><li>GameOfUrBoard</li></defNames></match>
+		<glyph>π</glyph><ascii>T</ascii>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Workbench</defName>
+		<priority>20</priority>
+		<match><tags><li>workbench</li></tags></match>
+		<glyph>&amp;</glyph>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Research</defName>
+		<priority>20</priority>
+		<match><thingClasses><li>Building_ResearchBench</li></thingClasses></match>
+		<glyph>&amp;</glyph>
+		<fg><ansi>LightBlue</ansi><rgb>6E96DC</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Storage</defName>
+		<priority>20</priority>
+		<match><tags><li>storage</li></tags></match>
+		<glyph>≡</glyph><ascii>=</ascii>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Bookcase</defName>
+		<priority>25</priority>
+		<match><thingClasses><li>Building_Bookcase</li></thingClasses></match>
+		<glyph>≡</glyph><ascii>=</ascii>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Light</defName>
+		<priority>30</priority>
+		<match><tags><li>light</li></tags><keywords><li>Lamp</li><li>Light</li><li>Torch</li><li>GlowPod</li><li>Gloomlight</li><li>Lamppost</li></keywords></match>
+		<glyph>☼</glyph><ascii>*</ascii>
+		<fg><ansi>Yellow</ansi><rgb>F0DC78</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Campfire</defName>
+		<priority>40</priority>
+		<match><defNames><li>Campfire</li></defNames></match>
+		<glyph>☼</glyph><ascii>*</ascii>
+		<fg><ansi>LightRed</ansi><rgb>F08C3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Turret</defName>
+		<priority>20</priority>
+		<match><tags><li>turret</li></tags></match>
+		<glyph>╥</glyph><ascii>T</ascii>
+		<fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Trap</defName>
+		<priority>20</priority>
+		<match><tags><li>trap</li></tags></match>
+		<glyph>^</glyph>
+		<fg><ansi>Red</ansi><rgb>B43C3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Conduit</defName>
+		<priority>20</priority>
+		<match><tags><li>conduit</li></tags></match>
+		<glyph>·</glyph><ascii>.</ascii>
+		<fg><ansi>Brown</ansi><rgb>8C783C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Barricade</defName>
+		<priority>40</priority>
+		<match><defNames><li>Sandbags</li><li>Barricade</li><li>AncientConcreteBarrier</li></defNames></match>
+		<glyph>∩</glyph><ascii>n</ascii>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Power</defName>
+		<priority>35</priority>
+		<match><tags><li>building</li></tags><keywords><li>Generator</li><li>WindTurbine</li><li>Watermill</li><li>VanometricPowerCell</li><li>Chemreactor</li></keywords></match>
+		<glyph>Φ</glyph><ascii>0</ascii>
+		<fg><ansi>Yellow</ansi><rgb>E6D25A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Battery</defName>
+		<priority>35</priority>
+		<match><thingClasses><li>Building_Battery</li></thingClasses></match>
+		<glyph>▬</glyph><ascii>=</ascii>
+		<fg><ansi>Green</ansi><rgb>5AB45A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Heater</defName>
+		<priority>35</priority>
+		<match><thingClasses><li>Building_Heater</li></thingClasses></match>
+		<glyph>▲</glyph><ascii>^</ascii>
+		<fg><ansi>LightRed</ansi><rgb>E6643C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Cooler</defName>
+		<priority>35</priority>
+		<match><thingClasses><li>Building_Cooler</li></thingClasses></match>
+		<glyph>▼</glyph><ascii>v</ascii>
+		<fg><ansi>LightCyan</ansi><rgb>78D2F0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Vent</defName>
+		<priority>35</priority>
+		<match><defNames><li>Vent</li><li>PassiveCooler</li></defNames></match>
+		<glyph>÷</glyph><ascii>%</ascii>
+		<fg><ansi>LightGray</ansi><rgb>A0A0A0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_PowerSwitch</defName>
+		<priority>35</priority>
+		<match><thingClasses><li>Building_PowerSwitch</li></thingClasses></match>
+		<glyph>÷</glyph><ascii>/</ascii>
+		<fg><ansi>Yellow</ansi><rgb>D2C35A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Coffin</defName>
+		<priority>30</priority>
+		<match><thingClasses><li>Building_Grave</li><li>Building_Sarcophagus</li><li>Building_CryptosleepCasket</li><li>Building_AncientCryptosleepCasket</li><li>Building_AncientCryptosleepPod</li></thingClasses></match>
+		<glyph>Θ</glyph><ascii>0</ascii>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Statues, as in Dwarf Fortress. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Art</defName>
+		<priority>30</priority>
+		<match><thingClasses><li>Building_Art</li></thingClasses></match>
+		<glyph>Ω</glyph><ascii>&amp;</ascii>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_PlantGrower</defName>
+		<priority>30</priority>
+		<match><thingClasses><li>Building_PlantGrower</li></thingClasses></match>
+		<glyph>░</glyph><ascii>:</ascii>
+		<fg><ansi>Brown</ansi><rgb>785A3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Television</defName>
+		<priority>40</priority>
+		<match><keywords><li>Television</li></keywords></match>
+		<glyph>▀</glyph><ascii>=</ascii>
+		<fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Cocoon</defName>
+		<priority>40</priority>
+		<match><keywords><li>Cocoon</li></keywords></match>
+		<glyph>0</glyph>
+		<fg><ansi>White</ansi><rgb>E6E6D2</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Hive</defName>
+		<priority>40</priority>
+		<match><defNames><li>Hive</li></defNames></match>
+		<glyph>Ω</glyph><ascii>&amp;</ascii>
+		<fg><ansi>Brown</ansi><rgb>8C6A3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Snowman</defName>
+		<priority>40</priority>
+		<match><defNames><li>Snowman</li></defNames></match>
+		<glyph>☺</glyph><ascii>8</ascii>
+		<fg><ansi>White</ansi><rgb>FFFFFF</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_CaveExit</defName>
+		<priority>40</priority>
+		<match><defNames><li>CaveExit</li></defNames></match>
+		<glyph>&gt;</glyph>
+		<fg><ansi>White</ansi><rgb>FFFFFF</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Crater</defName>
+		<priority>40</priority>
+		<match><thingClasses><li>Crater</li></thingClasses></match>
+		<glyph>:</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>6E6450</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_SteamGeyser</defName>
+		<priority>40</priority>
+		<match><defNames><li>SteamGeyser</li></defNames></match>
+		<glyph>°</glyph><ascii>o</ascii>
+		<fg><ansi>LightGray</ansi><rgb>C8C8C8</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Marker spots. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Spot</defName>
+		<priority>30</priority>
+		<match><tags><li>building</li></tags><keywords><li>Spot</li></keywords></match>
+		<glyph>x</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>8C8C8C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_SleepingSpot</defName>
+		<priority>40</priority>
+		<match><tags><li>bed</li></tags><keywords><li>Spot</li></keywords></match>
+		<glyph>=</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>8C8C8C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_SmoothedStone</defName>
+		<priority>30</priority>
+		<match><tags><li>building</li></tags><keywords><li>Smoothed</li></keywords></match>
+		<glyph>#</glyph>
+		<fg><ansi>FromDef</ansi><rgb>FromDef</rgb></fg>
+		<bg><ansi>DarkGray</ansi><rgb>3C3C3C</rgb></bg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Ancient ruins and wreckage not covered by a more specific rule. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Building_Ancient</defName>
+		<priority>15</priority>
+		<match><tags><li>building</li></tags><keywords><li>Ancient</li></keywords></match>
+		<glyph>&amp;</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>8C8C8C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+</Defs>

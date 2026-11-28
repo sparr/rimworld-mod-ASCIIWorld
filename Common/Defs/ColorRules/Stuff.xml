@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Color rules: the authored 16-color index (and truecolor, used when the
+truecolor source is "authored only") of stuffs and other defs, resolved by
+FromStuff and FromDef in glyph rules. Matched like glyph rules; the highest
+priority match wins.
+-->
+<Defs>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stone_Sandstone</defName>
+		<priority>30</priority>
+		<match><keywords><li>Sandstone</li></keywords></match>
+		<ansi>Brown</ansi><rgb>A0785A</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stone_Granite</defName>
+		<priority>30</priority>
+		<match><keywords><li>Granite</li></keywords></match>
+		<ansi>LightGray</ansi><rgb>8C8282</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stone_Limestone</defName>
+		<priority>30</priority>
+		<match><keywords><li>Limestone</li></keywords></match>
+		<ansi>Yellow</ansi><rgb>B4AA8C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stone_Slate</defName>
+		<priority>30</priority>
+		<match><keywords><li>Slate</li></keywords></match>
+		<ansi>DarkGray</ansi><rgb>64646E</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stone_Marble</defName>
+		<priority>30</priority>
+		<match><keywords><li>Marble</li></keywords></match>
+		<ansi>White</ansi><rgb>DCDCD2</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Steel</defName>
+		<priority>30</priority>
+		<match><keywords><li>Steel</li></keywords></match>
+		<ansi>LightGray</ansi><rgb>A0A0A0</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Plasteel</defName>
+		<priority>30</priority>
+		<match><keywords><li>Plasteel</li></keywords></match>
+		<ansi>LightCyan</ansi><rgb>A0D2DC</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Uranium</defName>
+		<priority>30</priority>
+		<match><keywords><li>Uranium</li></keywords></match>
+		<ansi>Green</ansi><rgb>5A8C5A</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Gold</defName>
+		<priority>30</priority>
+		<match><keywords><li>Gold</li></keywords></match>
+		<ansi>Yellow</ansi><rgb>FFD732</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Silver</defName>
+		<priority>30</priority>
+		<match><keywords><li>Silver</li></keywords></match>
+		<ansi>White</ansi><rgb>E6E6EB</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Jade</defName>
+		<priority>30</priority>
+		<match><keywords><li>Jade</li></keywords></match>
+		<ansi>LightGreen</ansi><rgb>50AA6E</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_ComponentsIndustrial</defName>
+		<priority>30</priority>
+		<match><keywords><li>ComponentsIndustrial</li></keywords></match>
+		<ansi>Yellow</ansi><rgb>D2B43C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Wood</defName>
+		<priority>30</priority>
+		<match><keywords><li>Wood</li></keywords></match>
+		<ansi>Brown</ansi><rgb>8C643C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Metal</defName>
+		<priority>30</priority>
+		<match><keywords><li>Metal</li></keywords></match>
+		<ansi>LightGray</ansi><rgb>A0A0A0</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Concrete</defName>
+		<priority>30</priority>
+		<match><keywords><li>Concrete</li></keywords></match>
+		<ansi>LightGray</ansi><rgb>AAAAA0</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Sterile</defName>
+		<priority>30</priority>
+		<match><keywords><li>Sterile</li></keywords></match>
+		<ansi>White</ansi><rgb>F0F0F0</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Straw</defName>
+		<priority>30</priority>
+		<match><keywords><li>Straw</li></keywords></match>
+		<ansi>Yellow</ansi><rgb>D2BE6E</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Paved</defName>
+		<priority>30</priority>
+		<match><keywords><li>Paved</li></keywords></match>
+		<ansi>LightGray</ansi><rgb>969696</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Ancient</defName>
+		<priority>30</priority>
+		<match><keywords><li>Ancient</li></keywords></match>
+		<ansi>DarkGray</ansi><rgb>828282</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Slag</defName>
+		<priority>30</priority>
+		<match><keywords><li>Slag</li></keywords></match>
+		<ansi>DarkGray</ansi><rgb>6E645A</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Material_Mechanoid</defName>
+		<priority>30</priority>
+		<match><keywords><li>Mechanoid</li></keywords></match>
+		<ansi>LightGray</ansi><rgb>B4BCC8</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Woody</defName>
+		<priority>10</priority>
+		<match><stuffCategories><li>Woody</li></stuffCategories></match>
+		<ansi>Brown</ansi><rgb>8C643C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Metallic</defName>
+		<priority>10</priority>
+		<match><stuffCategories><li>Metallic</li></stuffCategories></match>
+		<ansi>LightGray</ansi><rgb>A0A0A0</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Stony</defName>
+		<priority>10</priority>
+		<match><stuffCategories><li>Stony</li></stuffCategories></match>
+		<ansi>LightGray</ansi><rgb>A0A0A0</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Fabric</defName>
+		<priority>10</priority>
+		<match><stuffCategories><li>Fabric</li></stuffCategories></match>
+		<ansi>White</ansi><rgb>E6E1D2</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leathery</defName>
+		<priority>10</priority>
+		<match><stuffCategories><li>Leathery</li></stuffCategories></match>
+		<ansi>Brown</ansi><rgb>8C6446</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Cloth</defName>
+		<priority>40</priority>
+		<match><defNames><li>Cloth</li></defNames></match>
+		<ansi>White</ansi><rgb>E6DCC8</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Synthread</defName>
+		<priority>40</priority>
+		<match><defNames><li>Synthread</li></defNames></match>
+		<ansi>White</ansi><rgb>F0F0F0</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_DevilstrandCloth</defName>
+		<priority>40</priority>
+		<match><defNames><li>DevilstrandCloth</li></defNames></match>
+		<ansi>Red</ansi><rgb>A0283C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Hyperweave</defName>
+		<priority>40</priority>
+		<match><defNames><li>Hyperweave</li></defNames></match>
+		<ansi>Magenta</ansi><rgb>8C46A0</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_WoolSheep</defName>
+		<priority>40</priority>
+		<match><defNames><li>WoolSheep</li></defNames></match>
+		<ansi>White</ansi><rgb>F0EBE1</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_WoolAlpaca</defName>
+		<priority>40</priority>
+		<match><defNames><li>WoolAlpaca</li></defNames></match>
+		<ansi>Yellow</ansi><rgb>E6D2AA</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_WoolMegasloth</defName>
+		<priority>40</priority>
+		<match><defNames><li>WoolMegasloth</li></defNames></match>
+		<ansi>Brown</ansi><rgb>7D5F41</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_WoolMuffalo</defName>
+		<priority>40</priority>
+		<match><defNames><li>WoolMuffalo</li></defNames></match>
+		<ansi>Brown</ansi><rgb>8C6E50</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_WoolBison</defName>
+		<priority>40</priority>
+		<match><defNames><li>WoolBison</li></defNames></match>
+		<ansi>Brown</ansi><rgb>5A4132</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_WoolYak</defName>
+		<priority>40</priority>
+		<match><defNames><li>WoolYak</li></defNames></match>
+		<ansi>DarkGray</ansi><rgb>5A5550</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_WoolCamel</defName>
+		<priority>40</priority>
+		<match><defNames><li>WoolCamel</li></defNames></match>
+		<ansi>Yellow</ansi><rgb>D2B48C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Thrumbo</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Thrumbo</li></defNames></match>
+		<ansi>White</ansi><rgb>FFFFFF</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Bluefur</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Bluefur</li></defNames></match>
+		<ansi>LightBlue</ansi><rgb>5A82C8</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Panthera</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Panthera</li></defNames></match>
+		<ansi>Yellow</ansi><rgb>C8A064</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Bear</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Bear</li></defNames></match>
+		<ansi>Brown</ansi><rgb>6E4628</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Human</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Human</li></defNames></match>
+		<ansi>LightMagenta</ansi><rgb>E6AA96</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Light</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Light</li></defNames></match>
+		<ansi>Yellow</ansi><rgb>D2B48C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Dog</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Dog</li></defNames></match>
+		<ansi>Brown</ansi><rgb>A07850</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Wolf</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Wolf</li></defNames></match>
+		<ansi>DarkGray</ansi><rgb>787878</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Fox</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Fox</li></defNames></match>
+		<ansi>LightRed</ansi><rgb>D2643C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Pig</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Pig</li></defNames></match>
+		<ansi>LightMagenta</ansi><rgb>E6A0A0</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Elephant</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Elephant</li></defNames></match>
+		<ansi>DarkGray</ansi><rgb>8C8782</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Rhinoceros</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Rhinoceros</li></defNames></match>
+		<ansi>DarkGray</ansi><rgb>8C8C8C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Heavy</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Heavy</li></defNames></match>
+		<ansi>Brown</ansi><rgb>64503C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Plain</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Plain</li></defNames></match>
+		<ansi>Brown</ansi><rgb>8C6446</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Lizard</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Lizard</li></defNames></match>
+		<ansi>Green</ansi><rgb>5A8C46</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Chinchilla</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Chinchilla</li></defNames></match>
+		<ansi>LightGray</ansi><rgb>AAAAAA</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Camel</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Camel</li></defNames></match>
+		<ansi>Yellow</ansi><rgb>D2B48C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Bird</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Bird</li></defNames></match>
+		<ansi>Brown</ansi><rgb>8C6E50</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_GuineaPig</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_GuineaPig</li></defNames></match>
+		<ansi>Yellow</ansi><rgb>D2AA78</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Leather_Patch</defName>
+		<priority>40</priority>
+		<match><defNames><li>Leather_Patch</li></defNames></match>
+		<ansi>Brown</ansi><rgb>8C6446</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+	<ASCIIWorld.ColorRuleDef>
+		<defName>Stuff_Components</defName>
+		<priority>40</priority>
+		<match><defNames><li>ComponentIndustrial</li><li>ComponentSpacer</li></defNames></match>
+		<ansi>Yellow</ansi><rgb>D2B43C</rgb>
+	</ASCIIWorld.ColorRuleDef>
+
+</Defs>

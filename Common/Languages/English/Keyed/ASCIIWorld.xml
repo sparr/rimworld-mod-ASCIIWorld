@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+	<ASCIIWorld_Enabled>Draw the map in glyphs</ASCIIWorld_Enabled>
+	<ASCIIWorld_Display>Display</ASCIIWorld_Display>
+	<ASCIIWorld_FontSet>Font set</ASCIIWorld_FontSet>
+	<ASCIIWorld_NativeSquare>Use the font set's own square font when it has one</ASCIIWorld_NativeSquare>
+	<ASCIIWorld_NativeSquareTip>When off, or when the set has no square font, square glyphs are made from the set's text font as chosen below.</ASCIIWorld_NativeSquareTip>
+	<ASCIIWorld_SquareVariant>Square glyphs from text fonts</ASCIIWorld_SquareVariant>
+	<ASCIIWorld_PaletteMode>Palette mode</ASCIIWorld_PaletteMode>
+	<ASCIIWorld_Palette>16-color palette</ASCIIWorld_Palette>
+	<ASCIIWorld_Background>Background</ASCIIWorld_Background>
+	<ASCIIWorld_TruecolorSource>Truecolor source</ASCIIWorld_TruecolorSource>
+	<ASCIIWorld_BrightForegrounds>Bright foregrounds (16-color)</ASCIIWorld_BrightForegrounds>
+	<ASCIIWorld_Cp437>Code page 437</ASCIIWorld_Cp437>
+	<ASCIIWorld_PixelPerfect>Pixel-perfect zoom with bitmap fonts</ASCIIWorld_PixelPerfect>
+	<ASCIIWorld_PixelPerfectTip>Zoom snaps to sizes where each font pixel covers a whole number of screen pixels.</ASCIIWorld_PixelPerfectTip>
+	<ASCIIWorld_SnapPawns>Pawns snap to their cell</ASCIIWorld_SnapPawns>
+	<ASCIIWorld_SizeThreshold>Creatures use upper case at body size {0} and above</ASCIIWorld_SizeThreshold>
+	<ASCIIWorld_Presets>Presets</ASCIIWorld_Presets>
+	<ASCIIWorld_SavePreset>Save as preset</ASCIIWorld_SavePreset>
+	<ASCIIWorld_LoadPreset>Load</ASCIIWorld_LoadPreset>
+	<ASCIIWorld_DeletePreset>Delete</ASCIIWorld_DeletePreset>
+	<ASCIIWorld_FallbackReport>Log defs with no glyph rule</ASCIIWorld_FallbackReport>
+</LanguageData>

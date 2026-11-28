@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Glyph rules for terrain.
+
+Priorities: 0 generic by category, 10 by tag, 20 by body or class, 30 by keyword,
+40 and up for specific defs. Higher wins. A rule with only fg or bg recolors without
+changing the glyph (see ASCIIWorld.Core.Classifier). Creatures use glyph below the size
+threshold (human size by default) and glyphLarge at or above it.
+-->
+<Defs>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Generic</defName>
+		<priority>0</priority>
+		<match><kinds><li>Terrain</li></kinds></match>
+		<glyph>.</glyph>
+		<fg><ansi>Brown</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Floor</defName>
+		<priority>10</priority>
+		<match><tags><li>floor</li></tags></match>
+		<glyph>.</glyph>
+		<fg><ansi>FromDef</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Water</defName>
+		<priority>10</priority>
+		<match><tags><li>water</li></tags></match>
+		<glyph>~</glyph>
+		<fg><ansi>Blue</ansi><rgb>3C64B4</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_DeepWater</defName>
+		<priority>20</priority>
+		<match><tags><li>deepWater</li></tags></match>
+		<glyph>≈</glyph><ascii>~</ascii>
+		<fg><ansi>Blue</ansi><rgb>283C96</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_MovingWater</defName>
+		<priority>20</priority>
+		<match><tags><li>terrain:River</li></tags><notTags><li>deepWater</li></notTags></match>
+		<glyph>~</glyph>
+		<fg><ansi>LightBlue</ansi><rgb>5A8CDC</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Marsh</defName>
+		<priority>20</priority>
+		<match><kinds><li>Terrain</li></kinds><keywords><li>Marsh</li><li>Marshy</li><li>Mud</li></keywords></match>
+		<glyph>░</glyph><ascii>,</ascii>
+		<fg><ansi>Brown</ansi><rgb>5A5032</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_MarshGreen</defName>
+		<priority>30</priority>
+		<match><defNames><li>Marsh</li><li>MarshyTerrain</li></defNames></match>
+		<fg><ansi>Green</ansi><rgb>4B6432</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Sand</defName>
+		<priority>20</priority>
+		<match><kinds><li>Terrain</li></kinds><keywords><li>Sand</li><li>SoftSand</li></keywords></match>
+		<glyph>.</glyph>
+		<fg><ansi>Yellow</ansi><rgb>D2BE8C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Gravel</defName>
+		<priority>20</priority>
+		<match><defNames><li>Gravel</li></defNames></match>
+		<glyph>:</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>8C8278</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Ice</defName>
+		<priority>20</priority>
+		<match><defNames><li>Ice</li></defNames></match>
+		<glyph>.</glyph>
+		<fg><ansi>LightCyan</ansi><rgb>B4E6F0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Moss</defName>
+		<priority>20</priority>
+		<match><defNames><li>MossyTerrain</li></defNames></match>
+		<glyph>.</glyph>
+		<fg><ansi>Green</ansi><rgb>5A783C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_RichSoil</defName>
+		<priority>20</priority>
+		<match><defNames><li>SoilRich</li></defNames></match>
+		<glyph>.</glyph>
+		<fg><ansi>Brown</ansi><rgb>644632</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Soil</defName>
+		<priority>20</priority>
+		<match><defNames><li>Soil</li><li>Riverbank</li></defNames></match>
+		<glyph>.</glyph>
+		<fg><ansi>Brown</ansi><rgb>8C6E50</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Road</defName>
+		<priority>20</priority>
+		<match><defNames><li>PackedDirt</li><li>BrokenAsphalt</li></defNames></match>
+		<glyph>.</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>7D7369</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Bridge</defName>
+		<priority>30</priority>
+		<match><tags><li>bridge</li></tags></match>
+		<glyph>=</glyph>
+		<fg><ansi>Brown</ansi><rgb>8C6E46</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Burned</defName>
+		<priority>30</priority>
+		<match><kinds><li>Terrain</li></kinds><keywords><li>Burned</li></keywords></match>
+		<glyph>.</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>504641</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Terrain_Underwall</defName>
+		<priority>40</priority>
+		<match><defNames><li>Underwall</li></defNames></match>
+		<glyph>.</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>3C3C3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+</Defs>

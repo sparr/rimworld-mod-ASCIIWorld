@@ -1,0 +1,552 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Glyph rules for creatures.
+
+Priorities: 0 generic by category, 10 by tag, 20 by body or class, 30 by keyword,
+40 and up for specific defs. Higher wins. A rule with only fg or bg recolors without
+changing the glyph (see ASCIIWorld.Core.Classifier). Creatures use glyph below the size
+threshold (human size by default) and glyphLarge at or above it.
+-->
+<Defs>
+
+	<!-- Animals not covered below: generic quadrupeds. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Animal</defName>
+		<priority>10</priority>
+		<match><tags><li>animal</li></tags></match>
+		<glyph>q</glyph>
+		<glyphLarge>Q</glyphLarge>
+		<fg><ansi>Brown</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Recolored by faction relation in game. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Humanlike</defName>
+		<priority>10</priority>
+		<match><tags><li>humanlike</li></tags></match>
+		<glyph>@</glyph>
+		<glyphLarge>@</glyphLarge>
+		<fg><ansi>White</ansi></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Mechanoid</defName>
+		<priority>10</priority>
+		<match><tags><li>mechanoid</li></tags></match>
+		<glyph>m</glyph>
+		<glyphLarge>M</glyphLarge>
+		<fg><ansi>LightGray</ansi><rgb>B4BCC8</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Insect</defName>
+		<priority>10</priority>
+		<match><tags><li>insect</li></tags></match>
+		<glyph>a</glyph>
+		<glyphLarge>A</glyphLarge>
+		<fg><ansi>Brown</ansi><rgb>8C6A3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Entity</defName>
+		<priority>10</priority>
+		<match><tags><li>entity</li></tags></match>
+		<glyph>e</glyph>
+		<glyphLarge>E</glyphLarge>
+		<fg><ansi>Magenta</ansi><rgb>A050A0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Bird</defName>
+		<priority>20</priority>
+		<match><bodies><li>Bird</li></bodies></match>
+		<glyph>b</glyph>
+		<glyphLarge>B</glyphLarge>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Reptile</defName>
+		<priority>20</priority>
+		<match><bodies><li>Snake</li><li>TurtleLike</li><li>QuadrupedAnimalWithClawsTailAndJowl</li></bodies></match>
+		<glyph>s</glyph>
+		<glyphLarge>S</glyphLarge>
+		<fg><ansi>Green</ansi><rgb>6E8C3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Primate</defName>
+		<priority>20</priority>
+		<match><bodies><li>Monkey</li></bodies></match>
+		<glyph>y</glyph>
+		<glyphLarge>Y</glyphLarge>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Arthropod</defName>
+		<priority>20</priority>
+		<match><tags><li>animal</li></tags><bodies><li>BeetleLike</li><li>BeetleLikeWithClaw</li></bodies></match>
+		<glyph>a</glyph>
+		<glyphLarge>A</glyphLarge>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Canine</defName>
+		<priority>30</priority>
+		<match><tags><li>animal</li></tags><keywords><li>Wolf</li><li>Fox</li><li>Dog</li><li>Retriever</li><li>Husky</li><li>Terrier</li><li>Warg</li><li>Labrador</li><li>Coyote</li><li>Jackal</li><li>Hound</li></keywords></match>
+		<glyph>d</glyph>
+		<glyphLarge>D</glyphLarge>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Feline</defName>
+		<priority>30</priority>
+		<match><tags><li>animal</li></tags><keywords><li>Cat</li><li>Cougar</li><li>Panther</li><li>Lynx</li><li>Lion</li><li>Tiger</li><li>Leopard</li><li>Jaguar</li></keywords></match>
+		<glyph>f</glyph>
+		<glyphLarge>F</glyphLarge>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Rodent</defName>
+		<priority>30</priority>
+		<match><tags><li>animal</li></tags><keywords><li>Rat</li><li>Boomrat</li><li>Squirrel</li><li>Hare</li><li>Snowhare</li><li>Rabbit</li><li>Beaver</li><li>Alphabeaver</li><li>GuineaPig</li><li>Chinchilla</li><li>Raccoon</li><li>Capybara</li><li>Mouse</li><li>Hamster</li></keywords></match>
+		<glyph>r</glyph>
+		<glyphLarge>R</glyphLarge>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Husky</defName>
+		<priority>40</priority>
+		<match><defNames><li>Husky</li></defNames></match>
+		<fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_LabradorRetriever</defName>
+		<priority>40</priority>
+		<match><defNames><li>LabradorRetriever</li></defNames></match>
+		<fg><ansi>Yellow</ansi><rgb>D2B464</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_YorkshireTerrier</defName>
+		<priority>40</priority>
+		<match><defNames><li>YorkshireTerrier</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>8C6E46</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Wolf_Timber</defName>
+		<priority>40</priority>
+		<match><defNames><li>Wolf_Timber</li></defNames></match>
+		<fg><ansi>DarkGray</ansi><rgb>707070</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Wolf_Arctic</defName>
+		<priority>40</priority>
+		<match><defNames><li>Wolf_Arctic</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>E6E6E6</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Warg</defName>
+		<priority>40</priority>
+		<match><defNames><li>Warg</li></defNames></match>
+		<fg><ansi>Red</ansi><rgb>8C3C32</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Fox_Red</defName>
+		<priority>40</priority>
+		<match><defNames><li>Fox_Red</li></defNames></match>
+		<fg><ansi>LightRed</ansi><rgb>D2643C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Fox_Arctic</defName>
+		<priority>40</priority>
+		<match><defNames><li>Fox_Arctic</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>F0F0F0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Fox_Fennec</defName>
+		<priority>40</priority>
+		<match><defNames><li>Fox_Fennec</li></defNames></match>
+		<fg><ansi>Yellow</ansi><rgb>E6C88C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Cat</defName>
+		<priority>40</priority>
+		<match><defNames><li>Cat</li></defNames></match>
+		<fg><ansi>LightGray</ansi><rgb>C8BEB4</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Cougar</defName>
+		<priority>40</priority>
+		<match><defNames><li>Cougar</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>A0825A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Panther</defName>
+		<priority>40</priority>
+		<match><defNames><li>Panther</li></defNames></match>
+		<fg><ansi>DarkGray</ansi><rgb>50505A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Lynx</defName>
+		<priority>40</priority>
+		<match><defNames><li>Lynx</li></defNames></match>
+		<fg><ansi>Yellow</ansi><rgb>BEA078</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Rat</defName>
+		<priority>40</priority>
+		<match><defNames><li>Rat</li></defNames></match>
+		<fg><ansi>DarkGray</ansi><rgb>786E64</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Boomrat</defName>
+		<priority>40</priority>
+		<match><defNames><li>Boomrat</li></defNames></match>
+		<fg><ansi>LightRed</ansi><rgb>C85A46</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Squirrel</defName>
+		<priority>40</priority>
+		<match><defNames><li>Squirrel</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>966446</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Hare</defName>
+		<priority>40</priority>
+		<match><defNames><li>Hare</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>A08264</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Snowhare</defName>
+		<priority>40</priority>
+		<match><defNames><li>Snowhare</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>F0F0F0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Alphabeaver</defName>
+		<priority>40</priority>
+		<match><defNames><li>Alphabeaver</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>785032</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_GuineaPig</defName>
+		<priority>40</priority>
+		<match><defNames><li>GuineaPig</li></defNames></match>
+		<fg><ansi>Yellow</ansi><rgb>D2AA78</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Chinchilla</defName>
+		<priority>40</priority>
+		<match><defNames><li>Chinchilla</li></defNames></match>
+		<fg><ansi>LightGray</ansi><rgb>AAAAAA</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Raccoon</defName>
+		<priority>40</priority>
+		<match><defNames><li>Raccoon</li></defNames></match>
+		<fg><ansi>DarkGray</ansi><rgb>828282</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Capybara</defName>
+		<priority>40</priority>
+		<match><defNames><li>Capybara</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>8C6446</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Bear_Grizzly</defName>
+		<priority>40</priority>
+		<match><defNames><li>Bear_Grizzly</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>6E4628</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Bear_Polar</defName>
+		<priority>40</priority>
+		<match><defNames><li>Bear_Polar</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>F0F0E6</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Megasloth</defName>
+		<priority>40</priority>
+		<match><defNames><li>Megasloth</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>7D5F41</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Cow</defName>
+		<priority>40</priority>
+		<match><defNames><li>Cow</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>E6E1DC</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Muffalo</defName>
+		<priority>40</priority>
+		<match><defNames><li>Muffalo</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>8C6E50</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Bison</defName>
+		<priority>40</priority>
+		<match><defNames><li>Bison</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>5A4132</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Goat</defName>
+		<priority>40</priority>
+		<match><defNames><li>Goat</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>DCD7D2</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Elk</defName>
+		<priority>40</priority>
+		<match><defNames><li>Elk</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>966E46</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Yak</defName>
+		<priority>40</priority>
+		<match><defNames><li>Yak</li></defNames></match>
+		<fg><ansi>DarkGray</ansi><rgb>5A5550</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Caribou</defName>
+		<priority>40</priority>
+		<match><defNames><li>Caribou</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>A08C78</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Horse</defName>
+		<priority>40</priority>
+		<match><defNames><li>Horse</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>8C5A32</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Donkey</defName>
+		<priority>40</priority>
+		<match><defNames><li>Donkey</li></defNames></match>
+		<fg><ansi>LightGray</ansi><rgb>968C82</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Sheep</defName>
+		<priority>40</priority>
+		<match><defNames><li>Sheep</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>F0EBE1</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Alpaca</defName>
+		<priority>40</priority>
+		<match><defNames><li>Alpaca</li></defNames></match>
+		<fg><ansi>Yellow</ansi><rgb>E6D2AA</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Pig</defName>
+		<priority>40</priority>
+		<match><defNames><li>Pig</li></defNames></match>
+		<fg><ansi>LightMagenta</ansi><rgb>E6A0A0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Ibex</defName>
+		<priority>40</priority>
+		<match><defNames><li>Ibex</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>A08264</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Deer</defName>
+		<priority>40</priority>
+		<match><defNames><li>Deer</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>AA7846</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Gazelle</defName>
+		<priority>40</priority>
+		<match><defNames><li>Gazelle</li></defNames></match>
+		<fg><ansi>Yellow</ansi><rgb>D2AA78</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_WildBoar</defName>
+		<priority>40</priority>
+		<match><defNames><li>WildBoar</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>64503C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Boomalope</defName>
+		<priority>40</priority>
+		<match><defNames><li>Boomalope</li></defNames></match>
+		<fg><ansi>LightRed</ansi><rgb>C87864</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Dromedary</defName>
+		<priority>40</priority>
+		<match><defNames><li>Dromedary</li></defNames></match>
+		<fg><ansi>Yellow</ansi><rgb>D2B48C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Thrumbo</defName>
+		<priority>40</priority>
+		<match><defNames><li>Thrumbo</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>FFFFFF</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Rhinoceros</defName>
+		<priority>40</priority>
+		<match><defNames><li>Rhinoceros</li></defNames></match>
+		<fg><ansi>DarkGray</ansi><rgb>8C8C8C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Elephant</defName>
+		<priority>40</priority>
+		<match><defNames><li>Elephant</li></defNames></match>
+		<fg><ansi>DarkGray</ansi><rgb>8C8782</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Ostrich</defName>
+		<priority>40</priority>
+		<match><defNames><li>Ostrich</li></defNames></match>
+		<fg><ansi>DarkGray</ansi><rgb>5A5A5A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Emu</defName>
+		<priority>40</priority>
+		<match><defNames><li>Emu</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>786450</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Cassowary</defName>
+		<priority>40</priority>
+		<match><defNames><li>Cassowary</li></defNames></match>
+		<fg><ansi>LightBlue</ansi><rgb>3C64C8</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Chicken</defName>
+		<priority>40</priority>
+		<match><defNames><li>Chicken</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>F0E6D2</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Duck</defName>
+		<priority>40</priority>
+		<match><defNames><li>Duck</li></defNames></match>
+		<fg><ansi>Green</ansi><rgb>3C783C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Turkey</defName>
+		<priority>40</priority>
+		<match><defNames><li>Turkey</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>8C5A3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Goose</defName>
+		<priority>40</priority>
+		<match><defNames><li>Goose</li></defNames></match>
+		<fg><ansi>White</ansi><rgb>F0F0F0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Monkey</defName>
+		<priority>40</priority>
+		<match><defNames><li>Monkey</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>8C6446</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Iguana</defName>
+		<priority>40</priority>
+		<match><defNames><li>Iguana</li></defNames></match>
+		<fg><ansi>Green</ansi><rgb>5A963C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Cobra</defName>
+		<priority>40</priority>
+		<match><defNames><li>Cobra</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>8C783C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Tortoise</defName>
+		<priority>40</priority>
+		<match><defNames><li>Tortoise</li></defNames></match>
+		<fg><ansi>Green</ansi><rgb>5A6E3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Megascarab</defName>
+		<priority>40</priority>
+		<match><defNames><li>Megascarab</li></defNames></match>
+		<fg><ansi>Blue</ansi><rgb>3C4678</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Spelopede</defName>
+		<priority>40</priority>
+		<match><defNames><li>Spelopede</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>8C643C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Color_Megaspider</defName>
+		<priority>40</priority>
+		<match><defNames><li>Megaspider</li></defNames></match>
+		<fg><ansi>Red</ansi><rgb>783C32</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Megafauna are always large. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Creature_Megafauna</defName>
+		<priority>40</priority>
+		<match><defNames><li>Thrumbo</li><li>Elephant</li><li>Rhinoceros</li><li>Megasloth</li></defNames></match>
+		<glyph>q</glyph>
+		<glyphLarge>Q</glyphLarge>
+	</ASCIIWorld.GlyphRuleDef>
+
+</Defs>

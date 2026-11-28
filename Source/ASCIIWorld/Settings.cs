@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ASCIIWorld.Core;
+using Verse;
+
+namespace ASCIIWorld
+{
+	// The display options that are experiments. A preset is
+	// one of these under a name.
+	public class DisplayOptions : IExposable
+	{
+		public string name = "";
+		public string fontSet = "VGA";
+		public SquareVariant squareVariant = SquareVariant.Mixed;
+		public bool squareVariantPerSet = true; // use the set's native square font when it has one
+		public PaletteMode paletteMode = PaletteMode.Truecolor;
+		public string palette = "VGA";
+		public BackgroundMode background = BackgroundMode.Black;
+		public TruecolorSource truecolorSource = TruecolorSource.GameColors;
+		public bool brightForegrounds = true;
+		public Cp437Level cp437 = Cp437Level.On;
+
+		public void ExposeData()
+		{
+			Scribe_Values.Look(ref name, "name", "");
+			Scribe_Values.Look(ref fontSet, "fontSet", "VGA");
+			Scribe_Values.Look(ref squareVariant, "squareVariant", SquareVariant.Mixed);
+			Scribe_Values.Look(ref squareVariantPerSet, "squareVariantPerSet", true);
+			Scribe_Values.Look(ref paletteMode, "paletteMode", PaletteMode.Truecolor);
+			Scribe_Values.Look(ref palette, "palette", "VGA");
+			Scribe_Values.Look(ref background, "background", BackgroundMode.Black);
+			Scribe_Values.Look(ref truecolorSource, "truecolorSource", TruecolorSource.GameColors);
+			Scribe_Values.Look(ref brightForegrounds, "brightForegrounds", true);
+			Scribe_Values.Look(ref cp437, "cp437", Cp437Level.On);
+		}
+
+		public DisplayOptions Copy(string newName = null)
+		{
+			var c = (DisplayOptions)MemberwiseClone();
+			if (newName != null)
+				c.name = newName;
+			return c;
+		}
+
+		public FontSetDef FontSetDef =>
+			DefDatabase<FontSetDef>.GetNamedSilentFail(fontSet) ?? DefDatabase<FontSetDef>.AllDefsListForReading.FirstOrDefault();
+
+		public PaletteDef PaletteDef =>
+			DefDatabase<PaletteDef>.GetNamedSilentFail(palette) ?? DefDatabase<PaletteDef>.AllDefsListForReading.FirstOrDefault();
+
+		// The variant actually drawn: the set's native square font when "per set" is on and it has one.
+		public SquareVariant EffectiveSquareVariant
+		{
+			get
+			{
+				FontSetDef set = FontSetDef;
+				if (squareVariantPerSet && set != null && set.squares.Any(s => s.variant == SquareVariant.Native))
+					return SquareVariant.Native;
+				return squareVariant;
+			}
+		}
+
+		public ColorOptions ColorOptions() => new ColorOptions
+		{
+			Mode = paletteMode,
+			Palette = PaletteDef?.Palette ?? Core.Palette.Vga,
+			Source = truecolorSource,
+			BrightForegrounds = brightForegrounds,
+			Background = background,
+		};
+
+		public string Describe() =>
+			$"{FontSetDef?.LabelCap ?? fontSet}, square {EffectiveSquareVariant}, " +
+			(paletteMode == PaletteMode.Sixteen ? $"16-color {PaletteDef?.LabelCap ?? palette}{(brightForegrounds ? "" : " (no bright)")}" : $"truecolor ({truecolorSource})") +
+			$", background {background}, CP437 {cp437}";
+	}
+
+	public class ASCIIWorldSettings : ModSettings
+	{
+		public bool enabled = true;
+		public DisplayOptions display = new DisplayOptions();
+		public List<DisplayOptions> presets = new List<DisplayOptions>();
+		public bool pixelPerfectZoom = true;
+		public bool snapPawns = true;
+		public float creatureSizeThreshold = 1f;
+
+		public override void ExposeData()
+		{
+			base.ExposeData();
+			Scribe_Values.Look(ref enabled, "enabled", true);
+			Scribe_Deep.Look(ref display, "display");
+			Scribe_Collections.Look(ref presets, "presets", LookMode.Deep);
+			Scribe_Values.Look(ref pixelPerfectZoom, "pixelPerfectZoom", true);
+			Scribe_Values.Look(ref snapPawns, "snapPawns", true);
+			Scribe_Values.Look(ref creatureSizeThreshold, "creatureSizeThreshold", 1f);
+			if (Scribe.mode == LoadSaveMode.PostLoadInit)
+			{
+				display = display ?? new DisplayOptions();
+				presets = presets ?? new List<DisplayOptions>();
+			}
+		}
+	}
+
+	// Steps an option through its values, for the cycling keys and the settings window.
+	public static class Cycle
+	{
+		public static T Next<T>(T value) where T : struct, Enum
+		{
+			T[] values = (T[])Enum.GetValues(typeof(T));
+			return values[(Array.IndexOf(values, value) + 1) % values.Length];
+		}
+
+		public static string NextDef<T>(string current) where T : Def
+		{
+			List<T> all = DefDatabase<T>.AllDefsListForReading;
+			if (all.Count == 0)
+				return current;
+			int i = all.FindIndex(d => d.defName == current);
+			return all[(i + 1) % all.Count].defName;
+		}
+	}
+}

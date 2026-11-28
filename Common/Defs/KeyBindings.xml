@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Experiment keys. Unbound by default; bind them in Options, Keyboard config. -->
+<Defs>
+
+	<KeyBindingCategoryDef>
+		<defName>ASCIIWorld</defName>
+		<label>ASCIIWorld</label>
+		<description>Display options of the ASCIIWorld mod.</description>
+	</KeyBindingCategoryDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_Toggle</defName>
+		<label>Toggle ASCIIWorld on and off</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_CycleFontSet</defName>
+		<label>Next font set</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_CycleSquareVariant</defName>
+		<label>Next square glyph variant</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_CyclePaletteMode</defName>
+		<label>Truecolor or 16-color</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_CyclePalette</defName>
+		<label>Next 16-color palette</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_CycleBackground</defName>
+		<label>Black or palette background</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_CycleTruecolorSource</defName>
+		<label>Game or authored truecolor</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_ToggleBrightForegrounds</defName>
+		<label>Bright foregrounds on or off</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_CycleCp437</defName>
+		<label>Next code page 437 level</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_CyclePreset</defName>
+		<label>Next display preset</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+</Defs>

@@ -1,0 +1,162 @@
+using System.Collections.Generic;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace ASCIIWorld
+{
+	// Puts glyphs on the map: printed into section meshes for static things and terrain, or
+	// drawn each frame for dynamic ones. Every glyph sits on an opaque background quad filling
+	// its cell, so the highest thing in a cell hides those below it.
+	public static class GlyphDrawer
+	{
+		// Height of the glyph above its own background, well under one altitude layer (Altitudes.AltInc).
+		private const float GlyphLift = 0.004f;
+
+		private static readonly Color32[] fgColors = new Color32[4];
+		private static readonly Color32[] bgColors = new Color32[4];
+
+		private static void Fill(Color32[] a, Color32 c)
+		{
+			a[0] = a[1] = a[2] = a[3] = c;
+		}
+
+		public static void PrintCell(SectionLayer layer, float x, float z, float y, Look look)
+		{
+			GlyphAtlas atlas = Glyphs.Atlas;
+			Fill(bgColors, look.Bg);
+			Fill(fgColors, look.Fg);
+			var center = new Vector3(x, y, z);
+			Printer_Plane.PrintPlane(layer, center, Vector2.one, atlas.Material, 0f, false, atlas.Uvs(Core.Cp437.Solid), bgColors, 0f);
+			center.y += GlyphLift;
+			center += atlas.OffsetFor(look.Code);
+			Printer_Plane.PrintPlane(layer, center, Vector2.one, atlas.Material, 0f, false, atlas.Uvs(look.Code), fgColors, 0f);
+		}
+
+		// The height a thing's glyph prints at.
+		public static float AltitudeOf(Thing t)
+		{
+			if (t is Plant && t.Spawned && t.Position.GetEdifice(t.Map) is Building_PlantGrower)
+				return AltitudeLayer.BuildingOnTop.AltitudeFor() + 0.01f;
+			return t.def.Altitude;
+		}
+
+		// The first item in a cell is the one shown there; the rest are not printed.
+		private static bool HiddenByEarlierItem(Thing t)
+		{
+			if (t.def.category != ThingCategory.Item || !t.Spawned)
+				return false;
+			List<Thing> list = t.Map.thingGrid.ThingsListAtFast(t.Position);
+			for (int i = 0; i < list.Count; i++)
+			{
+				if (list[i] == t)
+					return false;
+				if (list[i].def.category == ThingCategory.Item)
+					return true;
+			}
+			return false;
+		}
+
+		public static void Print(Thing t, SectionLayer layer)
+		{
+			if (HiddenByEarlierItem(t))
+				return;
+			Look look = Glyphs.For(t);
+			if (look.Hidden)
+				return;
+			float y = AltitudeOf(t);
+			foreach (IntVec3 c in t.OccupiedRect())
+				PrintCell(layer, c.x + 0.5f, c.z + 0.5f, y, look);
+		}
+
+		public static void DrawDynamic(Thing t, Vector3 drawLoc)
+		{
+			Look look = Glyphs.For(t);
+			if (look.Hidden)
+				return;
+			GlyphAtlas atlas = Glyphs.Atlas;
+			// Pawns arrive here at their snapped DrawPos (PawnSnapping).
+			Vector3 at = drawLoc;
+			if (t.def.size.x > 1 || t.def.size.z > 1)
+			{
+				foreach (IntVec3 c in t.OccupiedRect())
+					DrawCell(atlas, new Vector3(c.x + 0.5f, at.y, c.z + 0.5f), look);
+			}
+			else
+			{
+				DrawCell(atlas, at, look);
+			}
+		}
+
+		private static void DrawCell(GlyphAtlas atlas, Vector3 at, Look look)
+		{
+			Graphics.DrawMesh(atlas.Mesh(Core.Cp437.Solid), at, Quaternion.identity, atlas.MaterialFor(look.Bg), 0);
+			at.y += GlyphLift;
+			at += atlas.OffsetFor(look.Code);
+			Graphics.DrawMesh(atlas.Mesh(look.Code), at, Quaternion.identity, atlas.MaterialFor(look.Fg), 0);
+		}
+	}
+
+	// Terrain, one glyph per cell.
+	public class SectionLayer_GlyphTerrain : SectionLayer
+	{
+		public SectionLayer_GlyphTerrain(Section section) : base(section)
+		{
+			relevantChangeTypes = MapMeshFlagDefOf.Terrain;
+		}
+
+		public override bool Visible => Glyphs.Active;
+
+		public override void Regenerate()
+		{
+			ClearSubMeshes(MeshParts.All);
+			if (!Glyphs.Active)
+				return;
+			TerrainGrid grid = Map.terrainGrid;
+			float y = AltitudeLayer.Terrain.AltitudeFor();
+			foreach (IntVec3 c in section.CellRect)
+			{
+				TerrainDef t = grid.TerrainAt(c);
+				if (t == null)
+					continue;
+				Look look = Glyphs.ForTerrain(t);
+				if (look.Hidden)
+					continue;
+				GlyphDrawer.PrintCell(this, c.x + 0.5f, c.z + 0.5f, y, look);
+			}
+			FinalizeMesh(MeshParts.All);
+		}
+	}
+}
+
+namespace ASCIIWorld
+{
+	// Fog of war with hard edges: one opaque background-colored quad per fogged cell, in place
+	// of vanilla's SectionLayer_FogOfWar, which blends partway into the unfogged cells next to it.
+	public class SectionLayer_GlyphFog : SectionLayer
+	{
+		private static readonly Color32[] colors = new Color32[4];
+
+		public SectionLayer_GlyphFog(Section section) : base(section)
+		{
+			relevantChangeTypes = MapMeshFlagDefOf.FogOfWar;
+		}
+
+		public override bool Visible => Glyphs.Active && DebugViewSettings.drawFog;
+
+		public override void Regenerate()
+		{
+			ClearSubMeshes(MeshParts.All);
+			if (!Glyphs.Active)
+				return;
+			GlyphAtlas atlas = Glyphs.Atlas;
+			colors[0] = colors[1] = colors[2] = colors[3] = Glyphs.BackgroundColor;
+			FogGrid fog = Map.fogGrid;
+			float y = AltitudeLayer.FogOfWar.AltitudeFor();
+			foreach (IntVec3 c in section.CellRect)
+				if (fog.IsFogged(c))
+					Printer_Plane.PrintPlane(this, new Vector3(c.x + 0.5f, y, c.z + 0.5f), Vector2.one, atlas.Material, 0f, false, atlas.Uvs(Core.Cp437.Solid), colors, 0f);
+			FinalizeMesh(MeshParts.All);
+		}
+	}
+}

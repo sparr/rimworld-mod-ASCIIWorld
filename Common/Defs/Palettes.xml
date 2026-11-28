@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+16-color palettes for the 16-color mode, in ANSI order: black, red, green, brown
+(yellow), blue, magenta, cyan, light gray, then dark gray and the bright variants.
+background is the theme's own background, used when the background option is
+"palette".
+-->
+<Defs>
+
+	<ASCIIWorld.PaletteDef>
+		<defName>VGA</defName>
+		<label>VGA</label>
+		<colors>000000 AA0000 00AA00 AA5500 0000AA AA00AA 00AAAA AAAAAA 555555 FF5555 55FF55 FFFF55 5555FF FF55FF 55FFFF FFFFFF</colors>
+		<background>000000</background>
+	</ASCIIWorld.PaletteDef>
+
+	<ASCIIWorld.PaletteDef>
+		<defName>Xterm</defName>
+		<label>xterm</label>
+		<colors>000000 CD0000 00CD00 CDCD00 0000EE CD00CD 00CDCD E5E5E5 7F7F7F FF0000 00FF00 FFFF00 5C5CFF FF00FF 00FFFF FFFFFF</colors>
+		<background>000000</background>
+	</ASCIIWorld.PaletteDef>
+
+	<ASCIIWorld.PaletteDef>
+		<defName>SolarizedDark</defName>
+		<label>Solarized Dark</label>
+		<colors>073642 DC322F 859900 B58900 268BD2 D33682 2AA198 EEE8D5 586E75 CB4B16 93A1A1 B58900 839496 6C71C4 2AA198 FDF6E3</colors>
+		<background>002B36</background>
+	</ASCIIWorld.PaletteDef>
+
+	<ASCIIWorld.PaletteDef>
+		<defName>GruvboxDark</defName>
+		<label>Gruvbox Dark</label>
+		<colors>282828 CC241D 98971A D79921 458588 B16286 689D6A A89984 928374 FB4934 B8BB26 FABD2F 83A598 D3869B 8EC07C EBDBB2</colors>
+		<background>282828</background>
+	</ASCIIWorld.PaletteDef>
+
+</Defs>

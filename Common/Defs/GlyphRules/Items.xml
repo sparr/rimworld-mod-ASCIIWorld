@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Glyph rules for items.
+
+Priorities: 0 generic by category, 10 by tag, 20 by body or class, 30 by keyword,
+40 and up for specific defs. Higher wins. A rule with only fg or bg recolors without
+changing the glyph (see ASCIIWorld.Core.Classifier). Creatures use glyph below the size
+threshold (human size by default) and glyphLarge at or above it.
+-->
+<Defs>
+
+	<!-- Items not covered below. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Generic</defName>
+		<priority>0</priority>
+		<match><tags><li>item</li></tags></match>
+		<glyph>(</glyph>
+		<fg><ansi>LightGray</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_GenericStuffed</defName>
+		<priority>1</priority>
+		<match><allTags><li>item</li><li>madeFromStuff</li></allTags></match>
+		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Unfinished</defName>
+		<priority>20</priority>
+		<match><thingClasses><li>UnfinishedThing</li></thingClasses></match>
+		<glyph>(</glyph>
+		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Weapon</defName>
+		<priority>10</priority>
+		<match><tags><li>weapon</li></tags></match>
+		<glyph>)</glyph>
+		<fg><ansi>LightGray</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_WeaponStuffed</defName>
+		<priority>11</priority>
+		<match><allTags><li>weapon</li><li>madeFromStuff</li></allTags></match>
+		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Apparel</defName>
+		<priority>10</priority>
+		<match><tags><li>apparel</li></tags></match>
+		<glyph>[</glyph>
+		<fg><ansi>LightGray</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_ApparelStuffed</defName>
+		<priority>11</priority>
+		<match><allTags><li>apparel</li><li>madeFromStuff</li></allTags></match>
+		<fg><ansi>FromStuff</ansi><rgb>FromStuff</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Food</defName>
+		<priority>10</priority>
+		<match><tags><li>food</li></tags></match>
+		<glyph>%</glyph>
+		<fg><ansi>Brown</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Meal</defName>
+		<priority>20</priority>
+		<match><tags><li>tc:FoodMeals</li></tags></match>
+		<fg><ansi>Yellow</ansi><rgb>E6C35A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Meat</defName>
+		<priority>20</priority>
+		<match><tags><li>tc:MeatRaw</li></tags></match>
+		<fg><ansi>Red</ansi><rgb>B43C3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_PlantFood</defName>
+		<priority>20</priority>
+		<match><tags><li>tc:PlantFoodRaw</li></tags></match>
+		<fg><ansi>Green</ansi><rgb>64A03C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_AnimalFood</defName>
+		<priority>20</priority>
+		<match><tags><li>tc:AnimalProductRaw</li></tags></match>
+		<fg><ansi>White</ansi><rgb>F0E6D2</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Drug</defName>
+		<priority>10</priority>
+		<match><tags><li>drug</li></tags></match>
+		<glyph>!</glyph>
+		<fg><ansi>LightMagenta</ansi><rgb>D278D2</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Medicine</defName>
+		<priority>20</priority>
+		<match><tags><li>medicine</li></tags></match>
+		<glyph>!</glyph>
+		<fg><ansi>White</ansi><rgb>F0F0F0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_MedicineHerbal</defName>
+		<priority>40</priority>
+		<match><defNames><li>MedicineHerbal</li></defNames></match>
+		<fg><ansi>Green</ansi><rgb>50A050</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_MedicineUltratech</defName>
+		<priority>40</priority>
+		<match><defNames><li>MedicineUltratech</li></defNames></match>
+		<fg><ansi>LightCyan</ansi><rgb>64E6E6</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Money</defName>
+		<priority>40</priority>
+		<match><defNames><li>Silver</li><li>Gold</li></defNames></match>
+		<glyph>$</glyph>
+		<fg><ansi>FromDef</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Raw materials: metals and other stuff. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Resource</defName>
+		<priority>10</priority>
+		<match><allTags><li>item</li><li>stuff</li></allTags></match>
+		<glyph>*</glyph>
+		<fg><ansi>FromDef</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Textile</defName>
+		<priority>20</priority>
+		<match><tags><li>item</li></tags><stuffCategories><li>Woody</li><li>Fabric</li><li>Leathery</li></stuffCategories></match>
+		<glyph>=</glyph>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_StoneBlocks</defName>
+		<priority>20</priority>
+		<match><tags><li>item</li></tags><stuffCategories><li>Stony</li></stuffCategories></match>
+		<glyph>■</glyph><ascii>=</ascii>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Chunk</defName>
+		<priority>20</priority>
+		<match><tags><li>chunk</li></tags></match>
+		<glyph>*</glyph>
+		<fg><ansi>FromDef</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Book</defName>
+		<priority>20</priority>
+		<match><thingClasses><li>Book</li></thingClasses></match>
+		<glyph>?</glyph>
+		<fg><ansi>LightBlue</ansi><rgb>6496E6</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Schematic</defName>
+		<priority>40</priority>
+		<match><defNames><li>Schematic</li></defNames></match>
+		<fg><ansi>LightCyan</ansi><rgb>78C8E6</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Novel</defName>
+		<priority>40</priority>
+		<match><defNames><li>Novel</li></defNames></match>
+		<fg><ansi>Brown</ansi><rgb>A0785A</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Organ</defName>
+		<priority>20</priority>
+		<match><tags><li>tc:BodyPartsNatural</li></tags></match>
+		<glyph>♥</glyph><ascii>%</ascii>
+		<fg><ansi>Red</ansi><rgb>B43232</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Prosthetic</defName>
+		<priority>20</priority>
+		<match><tags><li>tc:BodyParts</li></tags></match>
+		<glyph>(</glyph>
+		<fg><ansi>LightCyan</ansi><rgb>8CC8DC</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Component</defName>
+		<priority>40</priority>
+		<match><defNames><li>ComponentIndustrial</li><li>ComponentSpacer</li></defNames></match>
+		<glyph>(</glyph>
+		<fg><ansi>Yellow</ansi><rgb>D2B43C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Chemfuel</defName>
+		<priority>40</priority>
+		<match><defNames><li>Chemfuel</li></defNames></match>
+		<glyph>!</glyph>
+		<fg><ansi>LightRed</ansi><rgb>E66E3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Recolored from the dead creature in game. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Corpse</defName>
+		<priority>30</priority>
+		<match><tags><li>corpse</li></tags></match>
+		<glyph>%</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<!-- Drawn as the packed building's glyph in game. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_Minified</defName>
+		<priority>30</priority>
+		<match><tags><li>minified</li></tags></match>
+		<glyph>&amp;</glyph>
+		<fg><ansi>LightGray</ansi><rgb>FromDef</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Item_DropPod</defName>
+		<priority>30</priority>
+		<match><thingClasses><li>ActiveTransporter</li></thingClasses></match>
+		<glyph>Θ</glyph><ascii>O</ascii>
+		<fg><ansi>LightGray</ansi><rgb>A0A0A0</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+</Defs>

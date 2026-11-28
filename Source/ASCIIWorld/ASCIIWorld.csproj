@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- net48 builds 1.6/Assemblies, net10.0 builds 1.7/Assemblies. ASCIIWorld.Core's sources are compiled in. -->
+  <PropertyGroup>
+    <TargetFrameworks>net48;net10.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ASCIIWorld</AssemblyName>
+    <RootNamespace>ASCIIWorld</RootNamespace>
+    <Version>0.1.0</Version>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- Reproducible builds, so the committed DLLs match a build of the same sources: no git
+         commit in the version, and paths independent of where the repository is cloned. -->
+    <Deterministic>true</Deterministic>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))=/_/</PathMap>
+    <HarmonyMod Condition="'$(HarmonyMod)' == '' And '$(RIMWORLD_WORKSHOP)' != ''">$(RIMWORLD_WORKSHOP)/2009463077</HarmonyMod>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net48'">
+    <RimWorldVersion>1.6</RimWorldVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <RimWorldVersion>1.7</RimWorldVersion>
+    <DefineConstants>$(DefineConstants);RIMWORLD_1_7</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup>
+    <OutputPath>..\..\$(RimWorldVersion)\Assemblies\</OutputPath>
+    <!-- AppendTargetFrameworkToOutputPath=false would also share obj/ between the two targets,
+         and one target's DLL could then be copied to the other's output. -->
+    <IntermediateOutputPath>obj\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ASCIIWorld.Core\**\*.cs" Exclude="..\ASCIIWorld.Core\obj\**;..\ASCIIWorld.Core\bin\**" Link="Core\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4871" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5021-unstable" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- Harmony comes from the Harmony mod, the build each game version loads. -->
+  <ItemGroup>
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyMod)/$(RimWorldVersion)/Assemblies/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <!-- Harmony comes from the Harmony mod's folder: set RIMWORLD_WORKSHOP (test.sh and play.sh
+       read it from local.env), or HarmonyMod directly. -->
+  <Target Name="CheckHarmonyMod" BeforeTargets="ResolveAssemblyReferences" Condition="'$(HarmonyMod)' == ''">
+    <Error Text="Set RIMWORLD_WORKSHOP to Steam's steamapps/workshop/content/294100 (or HarmonyMod to the Harmony mod's folder)." />
+  </Target>
+</Project>
