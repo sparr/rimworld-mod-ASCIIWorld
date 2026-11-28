@@ -76,3 +76,51 @@ public class PatternTests
 	[Fact]
 	public void RepeatOverridesTheBorder() => Assert.Equal("ΦΦΦ\nΦΦΦ\nΦΦΦ", Draw(PatternKind.Repeat, 3, 3));
 }
+
+public class StatusTests
+{
+	private static StatusFrame At(double t, params StatusKind[] k) => Statuses.Compute(k, t, 0.5f);
+
+	[Fact]
+	public void NoStatusesChangeNothing()
+	{
+		StatusFrame f = At(0.7);
+		Assert.False(f.Invert);
+		Assert.Equal('\0', f.Glyph);
+		Assert.Null(f.Bg);
+	}
+
+	[Fact]
+	public void PersistentStatusesAlwaysApply()
+	{
+		for (double t = 0; t < 3; t += 0.1)
+		{
+			Assert.True(At(t, StatusKind.Selected).Invert);
+			Assert.Equal("Blue", At(t, StatusKind.Drafted).Bg.ansi);
+		}
+	}
+
+	[Fact]
+	public void AlternatingStatusesTakeTurnsWithThePlainGlyph()
+	{
+		// Periods: 0 plain, 1 first status, 2 plain, 3 second status, 4 plain, 5 first again.
+		StatusKind[] k = { StatusKind.Asleep, StatusKind.Downed };
+		Assert.Equal('\0', At(0.1, k).Glyph);
+		Assert.Equal('_', At(0.6, k).Glyph); // Downed sorts before Asleep
+		Assert.Equal('\0', At(1.1, k).Glyph);
+		Assert.Equal('z', At(1.6, k).Glyph);
+		Assert.Equal('\0', At(2.1, k).Glyph);
+		Assert.Equal('_', At(2.6, k).Glyph);
+	}
+
+	[Fact]
+	public void EveryStatusGlyphHasAnAsciiFallback()
+	{
+		foreach (StatusStyle s in Statuses.Styles.Values)
+			if (s.Glyph != '\0')
+			{
+				Assert.True(Cp437.Contains(s.Glyph), $"{s.Kind} glyph");
+				Assert.True(Cp437.IsAscii(s.Ascii), $"{s.Kind} ascii");
+			}
+	}
+}

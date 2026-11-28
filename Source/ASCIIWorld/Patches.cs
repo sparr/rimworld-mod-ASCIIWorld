@@ -65,6 +65,10 @@ namespace ASCIIWorld
 				}
 			}
 
+			harmony.Patch(AccessTools.Method(typeof(OverlayDrawer), nameof(OverlayDrawer.DrawAllOverlays)),
+				prefix: new HarmonyMethod(typeof(Overlays), nameof(Overlays.DrawAllOverlaysPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(SelectionDrawer), nameof(SelectionDrawer.DrawSelectionBracketFor)),
+				prefix: new HarmonyMethod(typeof(Overlays), nameof(Overlays.SelectionBracketPrefix)));
 			var skip = new HarmonyMethod(typeof(Patches), nameof(SkipWhenActive));
 			harmony.Patch(AccessTools.Method(typeof(FleckManager), nameof(FleckManager.FleckManagerDraw)), prefix: skip);
 			harmony.Patch(AccessTools.Method(typeof(WeatherManager), nameof(WeatherManager.DrawAllWeather)), prefix: skip);

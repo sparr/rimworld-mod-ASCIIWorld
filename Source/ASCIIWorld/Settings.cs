@@ -84,6 +84,7 @@ namespace ASCIIWorld
 		public bool pixelPerfectZoom = true;
 		public bool snapPawns = true;
 		public float creatureSizeThreshold = 1f;
+		public float blinkPeriod = 0.5f;
 
 		public override void ExposeData()
 		{
@@ -94,6 +95,7 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref pixelPerfectZoom, "pixelPerfectZoom", true);
 			Scribe_Values.Look(ref snapPawns, "snapPawns", true);
 			Scribe_Values.Look(ref creatureSizeThreshold, "creatureSizeThreshold", 1f);
+			Scribe_Values.Look(ref blinkPeriod, "blinkPeriod", 0.5f);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
 			{
 				display = display ?? new DisplayOptions();

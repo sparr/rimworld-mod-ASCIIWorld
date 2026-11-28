@@ -21,4 +21,5 @@
 	<ASCIIWorld_LoadPreset>Load</ASCIIWorld_LoadPreset>
 	<ASCIIWorld_DeletePreset>Delete</ASCIIWorld_DeletePreset>
 	<ASCIIWorld_FallbackReport>Log defs with no glyph rule</ASCIIWorld_FallbackReport>
+	<ASCIIWorld_BlinkPeriod>Status blink period: {0} seconds</ASCIIWorld_BlinkPeriod>
 </LanguageData>

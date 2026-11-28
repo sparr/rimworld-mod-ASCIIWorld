@@ -11,7 +11,7 @@ namespace ASCIIWorld
 	public static class GlyphDrawer
 	{
 		// Height of the glyph above its own background, well under one altitude layer (Altitudes.AltInc).
-		private const float GlyphLift = 0.004f;
+		public const float GlyphLift = 0.004f;
 
 		private static readonly Color32[] fgColors = new Color32[4];
 		private static readonly Color32[] bgColors = new Color32[4];
@@ -57,19 +57,19 @@ namespace ASCIIWorld
 			return false;
 		}
 
+		// Printed glyphs carry no statuses; Overlays draws those each frame on top.
 		public static void Print(Thing t, SectionLayer layer)
 		{
 			if (HiddenByEarlierItem(t) || Glyphs.For(t).Hidden)
 				return;
 			float y = AltitudeOf(t);
 			foreach (IntVec3 c in t.OccupiedRect())
-				PrintCell(layer, c.x + 0.5f, c.z + 0.5f, y, CellLooks.For(t, c));
+				PrintCell(layer, c.x + 0.5f, c.z + 0.5f, y, CellLooks.For(t, c, withStatuses: false));
 		}
 
 		public static void DrawDynamic(Thing t, Vector3 drawLoc)
 		{
-			Look look = Glyphs.For(t);
-			if (look.Hidden)
+			if (Glyphs.For(t).Hidden)
 				return;
 			GlyphAtlas atlas = Glyphs.Atlas;
 			// Pawns arrive here at their snapped DrawPos (PawnSnapping).
@@ -77,16 +77,19 @@ namespace ASCIIWorld
 			if (t.def.size.x > 1 || t.def.size.z > 1)
 			{
 				foreach (IntVec3 c in t.OccupiedRect())
-					DrawCell(atlas, new Vector3(c.x + 0.5f, at.y, c.z + 0.5f), look);
+					DrawCell(atlas, new Vector3(c.x + 0.5f, at.y, c.z + 0.5f), CellLooks.For(t, c, withStatuses: true));
 			}
 			else
 			{
-				DrawCell(atlas, at, look);
+				IntVec3 c = t.Spawned ? t.Position : at.ToIntVec3();
+				DrawCell(atlas, at, CellLooks.For(t, c, withStatuses: true));
 			}
 		}
 
-		private static void DrawCell(GlyphAtlas atlas, Vector3 at, Look look)
+		public static void DrawCell(GlyphAtlas atlas, Vector3 at, Look look)
 		{
+			if (look.Hidden)
+				return;
 			Graphics.DrawMesh(atlas.Mesh(Core.Cp437.Solid), at, Quaternion.identity, atlas.MaterialFor(look.Bg), 0);
 			at.y += GlyphLift;
 			at += atlas.OffsetFor(look.Code);

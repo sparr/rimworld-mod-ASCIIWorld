@@ -91,6 +91,7 @@ namespace ASCIIWorld.GameTests
 			steps.Add(("M2Setup", () => M2Setup(map), 3));
 			steps.Add(("LinkedWalls", () => CheckLinkedWalls(map), 0));
 			steps.Add(("BorderPattern", CheckBorderPattern, 0));
+			steps.Add(("Statuses", CheckStatuses, 0));
 			steps.Add(("DefaultAtlasCentered", () =>
 			{
 				// The default set's native tiles are centered in the atlas itself (tools/make_glyphs.py,
@@ -381,7 +382,7 @@ namespace ASCIIWorld.GameTests
 					failures.Add($"no wall at {col},{row}");
 					continue;
 				}
-				int code = CellLooks.For(wall, cell).Code;
+				int code = CellLooks.For(wall, cell, withStatuses: false).Code;
 				if (code != Glyphs.Code(glyph))
 					failures.Add($"{col},{row}: expected {glyph}, got {Core.Cp437.Chars[code]}");
 			}
@@ -393,10 +394,24 @@ namespace ASCIIWorld.GameTests
 			Thing solar = spawned["solar"];
 			CellRect r = solar.OccupiedRect();
 			Check.Equal(4, r.Width, "solar generator width");
-			string Row(int z) => new string(Enumerable.Range(0, 4).Select(x => Core.Cp437.Chars[CellLooks.For(solar, new IntVec3(r.minX + x, 0, r.minZ + z)).Code]).ToArray());
+			string Row(int z) => new string(Enumerable.Range(0, 4).Select(x => Core.Cp437.Chars[CellLooks.For(solar, new IntVec3(r.minX + x, 0, r.minZ + z), false).Code]).ToArray());
 			string drawn = string.Join("/", Enumerable.Range(0, 4).Reverse().Select(Row));
 			char g = Glyphs.SpecFor(solar.def).Glyph;
 			Check.Equal($"┌──┐/│{g}{g}│/│{g}{g}│/└──┘", drawn, "solar generator cells, top row first");
+		}
+
+		private static void CheckStatuses()
+		{
+			var c = (Pawn)spawned["colonist"];
+			var cs = CellLooks.StatusesOf(c).ToList();
+			Check.True(cs.Contains(Core.StatusKind.Selected) && cs.Contains(Core.StatusKind.Drafted), "colonist statuses: " + string.Join(",", cs));
+			var rs = CellLooks.StatusesOf(spawned["rifle"]).ToList();
+			Check.True(rs.Count == 0, "the forbidden rifle shows statuses (forbidden is not shown for now): " + string.Join(",", rs));
+			var hs = CellLooks.StatusesOf(spawned["husky"]).ToList();
+			Check.True(hs.Contains(Core.StatusKind.Downed), "husky statuses: " + string.Join(",", hs));
+			Check.True(!Overlays.SelectionBracketPrefix(c), "vanilla selection brackets are drawn");
+			Look plain = CellLooks.For(c, c.Position, withStatuses: false), shown = CellLooks.For(c, c.Position, withStatuses: true);
+			Check.True(shown.Bg.r == plain.Fg.r && shown.Bg.g == plain.Fg.g && shown.Bg.b == plain.Fg.b, "the selected colonist's colors are not inverted");
 		}
 
 		private static IntVec3 Cell(int col, int row) => new IntVec3(origin.x + col, 0, origin.z + (Terrain.Length - 1 - row));

@@ -1,15 +1,16 @@
 using System.Collections.Generic;
 using ASCIIWorld.Core;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace ASCIIWorld
 {
-	// The glyph a thing shows in one of its cells: linked walls and fences, and multi-cell
-	// patterns, on top of Glyphs.For.
+	// The glyph a thing shows in one of its cells: linked walls and fences, multi-cell patterns,
+	// and statuses on top of Glyphs.For.
 	public static class CellLooks
 	{
-		public static Look For(Thing t, IntVec3 cell)
+		public static Look For(Thing t, IntVec3 cell, bool withStatuses)
 		{
 			Look look = Glyphs.For(t);
 			if (look.Hidden)
@@ -22,6 +23,8 @@ namespace ASCIIWorld
 				else if (t.def.size.x > 1 || t.def.size.z > 1)
 					look.Code = PatternCode(t, cell, spec, look.Code);
 			}
+			if (withStatuses)
+				look = Apply(look, Statuses.Compute(StatusesOf(t), Time.realtimeSinceStartup, ASCIIWorldMod.Settings.blinkPeriod));
 			return look;
 		}
 
@@ -79,6 +82,65 @@ namespace ASCIIWorld
 			CellRect r = t.OccupiedRect();
 			char glyph = Cp437.Chars[code & 255];
 			return Glyphs.Code(Patterns.Char(spec.Pattern, r.Width, r.Height, cell.x - r.minX, cell.z - r.minZ, glyph, Glyphs.MapCp437));
+		}
+
+		// Overlay types drawn this frame, by thing (OverlayDrawer, read in Patches.DrawAllOverlaysPrefix).
+		public static readonly Dictionary<Thing, OverlayTypes> FrameOverlays = new Dictionary<Thing, OverlayTypes>();
+
+		private static readonly List<StatusKind> statuses = new List<StatusKind>();
+
+		public static List<StatusKind> StatusesOf(Thing t)
+		{
+			statuses.Clear();
+			if (Find.Selector != null && Find.Selector.IsSelected(t))
+				statuses.Add(StatusKind.Selected);
+			// Fire is not a status.
+			if (t is Pawn p)
+				PawnStatuses(p);
+			if (FrameOverlays.TryGetValue(t, out OverlayTypes o))
+			{
+				// Forbidden is not shown for now.
+				if ((o & (OverlayTypes.NeedsPower | OverlayTypes.PowerOff | OverlayTypes.SelfShutdown)) != 0)
+					statuses.Add(StatusKind.Unpowered);
+				if ((o & OverlayTypes.BrokenDown) != 0)
+					statuses.Add(StatusKind.BrokenDown);
+				if ((o & OverlayTypes.OutOfFuel) != 0)
+					statuses.Add(StatusKind.OutOfFuel);
+				if ((o & OverlayTypes.QuestionMark) != 0)
+					statuses.Add(StatusKind.Question);
+				if ((o & OverlayTypes.BurningWick) != 0)
+					statuses.Add(StatusKind.BurningWick);
+			}
+			return statuses;
+		}
+
+		private static void PawnStatuses(Pawn p)
+		{
+			if (p.Drafted)
+				statuses.Add(StatusKind.Drafted);
+			if (p.Downed)
+				statuses.Add(StatusKind.Downed);
+			if (p.Spawned && !p.Awake())
+				statuses.Add(StatusKind.Asleep);
+		}
+
+		public static Look Apply(Look look, StatusFrame f)
+		{
+			if (f.Glyph != '\0')
+				look.Code = Glyphs.Code(Glyphs.MapCp437 ? f.Glyph : f.Ascii);
+			if (f.Fg != null)
+				look.Fg = Glyphs.Literal(f.Fg.ansi, f.Fg.rgb);
+			if (f.Dim)
+				look.Fg = Glyphs.Sixteen ? Glyphs.Literal("DarkGray", "") : Glyphs.Dim(look.Fg, 0.55f);
+			if (f.Bg != null)
+				look.Bg = Glyphs.Literal(f.Bg.ansi, f.Bg.rgb, background: true);
+			if (f.Invert)
+			{
+				Color32 fg = look.Fg;
+				look.Fg = look.Bg;
+				look.Bg = fg;
+			}
+			return look;
 		}
 	}
 }

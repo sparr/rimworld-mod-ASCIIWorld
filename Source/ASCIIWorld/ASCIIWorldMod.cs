@@ -55,7 +55,7 @@ namespace ASCIIWorld
 		public override void DoSettingsWindowContents(Rect inRect)
 		{
 			DisplayOptions o = Settings.display;
-			Rect view = new Rect(0f, 0f, inRect.width - 20f, 900f);
+			Rect view = new Rect(0f, 0f, inRect.width - 20f, 1050f);
 			Widgets.BeginScrollView(inRect, ref scroll, view);
 			var l = new Listing_Standard();
 			l.Begin(view);
@@ -98,6 +98,13 @@ namespace ASCIIWorld
 			float threshold = Settings.creatureSizeThreshold;
 			l.Label("ASCIIWorld_SizeThreshold".Translate(threshold.ToString("0.00")));
 			threshold = Mathf.Round(l.Slider(threshold, 0.1f, 4f) * 20f) / 20f;
+			l.Label("ASCIIWorld_BlinkPeriod".Translate(Settings.blinkPeriod.ToString("0.00")));
+			float blink = Mathf.Round(l.Slider(Settings.blinkPeriod, 0.2f, 2f) * 20f) / 20f;
+			if (blink != Settings.blinkPeriod)
+			{
+				Settings.blinkPeriod = blink;
+				Instance.WriteSettings();
+			}
 			if (pixel != Settings.pixelPerfectZoom || snap != Settings.snapPawns || threshold != Settings.creatureSizeThreshold)
 			{
 				Settings.pixelPerfectZoom = pixel;
