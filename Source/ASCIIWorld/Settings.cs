@@ -85,6 +85,8 @@ namespace ASCIIWorld
 		public bool snapPawns = true;
 		public float creatureSizeThreshold = 1f;
 		public float blinkPeriod = 0.5f;
+		public bool cellCycling = true;
+		public float cycleInterval = 1f;
 
 		public override void ExposeData()
 		{
@@ -96,6 +98,8 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref snapPawns, "snapPawns", true);
 			Scribe_Values.Look(ref creatureSizeThreshold, "creatureSizeThreshold", 1f);
 			Scribe_Values.Look(ref blinkPeriod, "blinkPeriod", 0.5f);
+			Scribe_Values.Look(ref cellCycling, "cellCycling", true);
+			Scribe_Values.Look(ref cycleInterval, "cycleInterval", 1f);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
 			{
 				display = display ?? new DisplayOptions();

@@ -11,7 +11,7 @@ A RimWorld 1.7 and 1.6 mod that draws the map as a roguelike: one glyph per cell
   - `Glyphs.cs`: classification and color caches, the current atlas, and `For(Thing)`, which turns a thing and its state (faction, door open, crop stage, fire, projectile direction, blueprint, corpse) into a glyph and colors.
   - `GlyphAtlas.cs`, `GlyphDrawer.cs`: atlas textures and materials, printing into section meshes, per-frame drawing, `SectionLayer_GlyphTerrain`, and `SectionLayer_GlyphFog`.
   - `CellLooks.cs`: the glyph one cell of a thing shows: linked walls and fences, multi-cell patterns, and statuses (`Core/Statuses.cs` schedules them).
-  - `Overlays.cs`: drawn each frame in place of vanilla's `OverlayDrawer` icons: statuses on printed things.
+  - `Overlays.cs`: drawn each frame in place of vanilla's `OverlayDrawer` icons: statuses on printed things, and cell cycling.
   - `Patches.cs`: prefixes on every declared override of `Thing.Print` and `Thing.DynamicDrawPhaseAt` in every loaded assembly, found by reflection at startup, so other mods' thing classes are covered. Also hides the vanilla section layers listed in `SuppressedLayers`, flecks, weather, and silhouettes, and snaps the camera for pixel-perfect bitmap fonts. Every patch does nothing while the mod is switched off.
   - `Settings.cs`, `ASCIIWorldMod.cs`: options, presets, the settings window, and the experiment keys.
 - `Common/`: the load folder shared by both versions.

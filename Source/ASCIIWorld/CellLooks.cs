@@ -94,7 +94,7 @@ namespace ASCIIWorld
 			statuses.Clear();
 			if (Find.Selector != null && Find.Selector.IsSelected(t))
 				statuses.Add(StatusKind.Selected);
-			// Fire is not a status.
+			// Fire is not a status: it is its own glyph, cycling with what it burns (Overlays.Cycles).
 			if (t is Pawn p)
 				PawnStatuses(p);
 			if (FrameOverlays.TryGetValue(t, out OverlayTypes o))

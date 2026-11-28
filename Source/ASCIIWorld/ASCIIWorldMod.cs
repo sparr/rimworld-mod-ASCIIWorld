@@ -100,9 +100,15 @@ namespace ASCIIWorld
 			threshold = Mathf.Round(l.Slider(threshold, 0.1f, 4f) * 20f) / 20f;
 			l.Label("ASCIIWorld_BlinkPeriod".Translate(Settings.blinkPeriod.ToString("0.00")));
 			float blink = Mathf.Round(l.Slider(Settings.blinkPeriod, 0.2f, 2f) * 20f) / 20f;
-			if (blink != Settings.blinkPeriod)
+			bool cycling = Settings.cellCycling;
+			l.CheckboxLabeled("ASCIIWorld_CellCycling".Translate(), ref cycling, "ASCIIWorld_CellCyclingTip".Translate());
+			l.Label("ASCIIWorld_CycleInterval".Translate(Settings.cycleInterval.ToString("0.00")));
+			float interval = Mathf.Round(l.Slider(Settings.cycleInterval, 0.25f, 4f) * 20f) / 20f;
+			if (blink != Settings.blinkPeriod || cycling != Settings.cellCycling || interval != Settings.cycleInterval)
 			{
 				Settings.blinkPeriod = blink;
+				Settings.cellCycling = cycling;
+				Settings.cycleInterval = interval;
 				Instance.WriteSettings();
 			}
 			if (pixel != Settings.pixelPerfectZoom || snap != Settings.snapPawns || threshold != Settings.creatureSizeThreshold)

@@ -91,6 +91,7 @@ namespace ASCIIWorld.GameTests
 			steps.Add(("M2Setup", () => M2Setup(map), 3));
 			steps.Add(("LinkedWalls", () => CheckLinkedWalls(map), 0));
 			steps.Add(("BorderPattern", CheckBorderPattern, 0));
+			steps.Add(("CellCycling", () => CheckCycling(map), 0));
 			steps.Add(("Statuses", CheckStatuses, 0));
 			steps.Add(("DefaultAtlasCentered", () =>
 			{
@@ -234,6 +235,28 @@ namespace ASCIIWorld.GameTests
 				ASCIIWorldMod.Settings.snapPawns = true;
 				Check.True((unsnapped - smooth).sqrMagnitude < 1e-8f, $"with snapping off DrawPos {unsnapped} differs from the drawer's {smooth}");
 			}, 0));
+			// Last, since fire spreads: fire is its own glyph, cycling with what it burns.
+			steps.Add(("FireCyclesWithWhatItBurns", () =>
+			{
+				Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+				var c = (Pawn)spawned["colonist"];
+				Thing chair = spawned["chair"];
+				// Pawns carry attached fires; furniture burns by fire in its cell, as vanilla does.
+				FireUtility.TryAttachFire(c, 0.5f, null);
+				FireUtility.TryStartFireIn(chair.Position, map, 0.5f, null);
+				Check.True(c.IsBurning(), "the colonist did not catch fire");
+				Check.True(chair.IsBurning(), "the chair did not catch fire");
+				foreach (Thing t in new[] { c, chair })
+				{
+					var turns = Overlays.CycleCandidates(map, t.Position).ToList();
+					Check.True(turns.Count >= 2 && turns[0] is Fire && turns.Contains(t),
+						$"{t.def.defName}'s cell cycles through: " + string.Join(", ", turns.Select(x => x.def.defName)));
+					Check.True(!CellLooks.StatusesOf(t).Any(k => k.ToString().Contains("Burn")), $"{t.def.defName} shows a burning status");
+				}
+				Check.True(Overlays.Cycles(spawned["fire"]), "ground fire does not cycle");
+				foreach (Thing f in map.listerThings.ThingsOfDef(ThingDefOf.Fire).ToList())
+					f.Destroy();
+			}, 0));
 			steps.Add(("NoModLogProblemsInGame", () =>
 			{
 				var problems = Runner.ModLogProblems();
@@ -307,6 +330,7 @@ namespace ASCIIWorld.GameTests
 			Place(map, "Bed", "WoodLog", 2, 3, "bed", Rot4.South);
 			Place(map, "Table1x2c", "WoodLog", 5, 3, "table");
 			Place(map, "DiningChair", "WoodLog", 4, 3, "chair", Rot4.East);
+			Place(map, "Shelf", "WoodLog", 7, 2, "shelf");
 			Place(map, "Steel", null, 7, 2, "steel", count: 75);
 			Place(map, "Silver", null, 8, 2, "silver", count: 120);
 			Place(map, "MealSimple", null, 5, 4, "meal");
@@ -398,6 +422,17 @@ namespace ASCIIWorld.GameTests
 			string drawn = string.Join("/", Enumerable.Range(0, 4).Reverse().Select(Row));
 			char g = Glyphs.SpecFor(solar.def).Glyph;
 			Check.Equal($"┌──┐/│{g}{g}│/│{g}{g}│/└──┘", drawn, "solar generator cells, top row first");
+		}
+
+		private static void CheckCycling(Map map)
+		{
+			List<Thing> cell = Overlays.CycleCandidates(map, spawned["steel"].Position).ToList();
+			Check.True(spawned["shelf"].OccupiedRect().Contains(spawned["steel"].Position), "the steel is not on the shelf");
+			Check.Equal(3, cell.Count, "things cycling in the steel cell (" + string.Join(", ", spawned["steel"].Position.GetThingList(map).Select(t => $"{t.def.defName} at {t.Position}")) + $"; wood at {spawned["wood"].Position}, spawned {spawned["wood"].Spawned})");
+			Check.True(cell[0] == spawned["steel"] && cell[1] == spawned["wood"] && cell[2] == spawned["shelf"],
+				"turns: " + string.Join(", ", cell.Select(t => t.def.defName)) + " (expected the printed steel, the wood, then the shelf)");
+			Check.True(Overlays.CycleCandidates(map, Cell(4, 4)).Count == 0, "an empty floor cell cycles");
+			Check.True(!Overlays.Cycles(spawned["grass"]), "plants cycle");
 		}
 
 		private static void CheckStatuses()
