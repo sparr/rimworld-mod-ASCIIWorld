@@ -16,6 +16,7 @@ namespace ASCIIWorld.Core
 		public bool Hidden;
 		public bool Fallback;
 		public LinkStyle Link;
+		public PatternKind Pattern;
 		public string GlyphRule = "";
 		public string FgRule = "";
 		public string BgRule = "";
@@ -105,6 +106,7 @@ namespace ASCIIWorld.Core
 					haveGlyph = true;
 					spec.GlyphRule = r.name;
 					spec.Link = r.link;
+					spec.Pattern = r.pattern;
 					if (r.hidden)
 					{
 						spec.Hidden = true;

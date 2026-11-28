@@ -4,13 +4,13 @@ A RimWorld 1.7 and 1.6 mod that draws the map as a roguelike: one glyph per cell
 
 ## Layout
 
-- `Source/ASCIIWorld.Core/`: game-independent code (`netstandard2.0`): the code page 437 table, colors and palettes, `DefFacts` and the tags derived from them, glyph and color rules, the `Classifier`, the `ColorResolver`, and box drawing for links (`Links.cs`). Compiled into the mod assembly, and on its own for the unit tests.
+- `Source/ASCIIWorld.Core/`: game-independent code (`netstandard2.0`): the code page 437 table, colors and palettes, `DefFacts` and the tags derived from them, glyph and color rules, the `Classifier`, the `ColorResolver`, and box drawing for links and multi-cell patterns (`Links.cs`). Compiled into the mod assembly, and on its own for the unit tests.
 - `Source/ASCIIWorld/`: the game side. Multi-targets `net48` (1.6) and `net10.0` (1.7) against `Krafs.Rimworld.Ref`, with Harmony from the Harmony mod's Workshop folder (`HarmonyMod` property), and writes `1.6/Assemblies/` and `1.7/Assemblies/`. Both versions are targets: 1.7 is the native one, and every feature is built and tested on 1.6 too.
   - `Defs.cs`: `GlyphRuleDef`, `ColorRuleDef`, `PaletteDef`, `FontSetDef`. Rule Def fields match the Core rule classes field for field, because the unit tests read the same XML into the Core types.
   - `FactsBuilder.cs`: `DefFacts` from loaded defs. `Tests/ASCIIWorld.Tests/VanillaData.cs` builds the same facts from vanilla XML; change both together.
   - `Glyphs.cs`: classification and color caches, the current atlas, and `For(Thing)`, which turns a thing and its state (faction, door open, crop stage, fire, projectile direction, blueprint, corpse) into a glyph and colors.
   - `GlyphAtlas.cs`, `GlyphDrawer.cs`: atlas textures and materials, printing into section meshes, per-frame drawing, `SectionLayer_GlyphTerrain`, and `SectionLayer_GlyphFog`.
-  - `CellLooks.cs`: the glyph one cell of a thing shows: linked walls and fences.
+  - `CellLooks.cs`: the glyph one cell of a thing shows: linked walls and fences, and multi-cell patterns.
   - `Patches.cs`: prefixes on every declared override of `Thing.Print` and `Thing.DynamicDrawPhaseAt` in every loaded assembly, found by reflection at startup, so other mods' thing classes are covered. Also hides the vanilla section layers listed in `SuppressedLayers`, flecks, weather, and silhouettes, and snaps the camera for pixel-perfect bitmap fonts. Every patch does nothing while the mod is switched off.
   - `Settings.cs`, `ASCIIWorldMod.cs`: options, presets, the settings window, and the experiment keys.
 - `Common/`: the load folder shared by both versions.

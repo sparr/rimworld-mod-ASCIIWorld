@@ -37,4 +37,34 @@ namespace ASCIIWorld.Core
 		}
 	}
 
+	// Which glyph each cell of a multi-cell thing shows.
+	public enum PatternKind { Auto, Repeat, Border }
+
+	public static class Patterns
+	{
+		// The character for cell (x, z) of a w by h footprint, x east and z north, 0-based.
+		// Repeat: the glyph in every cell. Border: a single-line box around the footprint with the
+		// glyph inside. Auto: Border when both sides are at least 3 cells, Repeat otherwise.
+		public static char Char(PatternKind kind, int w, int h, int x, int z, char glyph, bool cp437)
+		{
+			if (kind == PatternKind.Auto)
+				kind = w >= 3 && h >= 3 ? PatternKind.Border : PatternKind.Repeat;
+			if (kind == PatternKind.Repeat || w < 2 || h < 2)
+				return glyph;
+			bool left = x == 0, right = x == w - 1, bottom = z == 0, top = z == h - 1;
+			if (!(left || right || bottom || top))
+				return glyph;
+			int mask = 0;
+			if (!top) mask |= LinkDir.North;
+			if (!bottom) mask |= LinkDir.South;
+			if (!left) mask |= LinkDir.West;
+			if (!right) mask |= LinkDir.East;
+			// A border cell links along the edge it is on, not inward.
+			if ((left || right) && !(top || bottom))
+				mask &= LinkDir.North | LinkDir.South;
+			if ((top || bottom) && !(left || right))
+				mask &= LinkDir.East | LinkDir.West;
+			return Links.Char(LinkStyle.Single, mask, cp437);
+		}
+	}
 }

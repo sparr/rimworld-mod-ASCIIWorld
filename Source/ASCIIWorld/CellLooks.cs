@@ -5,7 +5,8 @@ using Verse;
 
 namespace ASCIIWorld
 {
-	// The glyph a thing shows in one of its cells: linked walls and fences on top of Glyphs.For.
+	// The glyph a thing shows in one of its cells: linked walls and fences, and multi-cell
+	// patterns, on top of Glyphs.For.
 	public static class CellLooks
 	{
 		public static Look For(Thing t, IntVec3 cell)
@@ -14,8 +15,13 @@ namespace ASCIIWorld
 			if (look.Hidden)
 				return look;
 			GlyphSpec spec = SpecShown(t);
-			if (spec != null && spec.Link != LinkStyle.None && t.Spawned)
-				look.Code = Glyphs.Code(Links.Char(spec.Link, LinkMask(t, cell), Glyphs.MapCp437));
+			if (spec != null)
+			{
+				if (spec.Link != LinkStyle.None && t.Spawned)
+					look.Code = Glyphs.Code(Links.Char(spec.Link, LinkMask(t, cell), Glyphs.MapCp437));
+				else if (t.def.size.x > 1 || t.def.size.z > 1)
+					look.Code = PatternCode(t, cell, spec, look.Code);
+			}
 			return look;
 		}
 
@@ -66,6 +72,13 @@ namespace ASCIIWorld
 					return true;
 			}
 			return false;
+		}
+
+		private static int PatternCode(Thing t, IntVec3 cell, GlyphSpec spec, int code)
+		{
+			CellRect r = t.OccupiedRect();
+			char glyph = Cp437.Chars[code & 255];
+			return Glyphs.Code(Patterns.Char(spec.Pattern, r.Width, r.Height, cell.x - r.minX, cell.z - r.minZ, glyph, Glyphs.MapCp437));
 		}
 	}
 }

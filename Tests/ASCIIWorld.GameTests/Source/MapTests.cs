@@ -90,6 +90,7 @@ namespace ASCIIWorld.GameTests
 			steps.Add(("TerrainLayerPrinted", () => CheckTerrainLayer(map), 0));
 			steps.Add(("M2Setup", () => M2Setup(map), 3));
 			steps.Add(("LinkedWalls", () => CheckLinkedWalls(map), 0));
+			steps.Add(("BorderPattern", CheckBorderPattern, 0));
 			steps.Add(("DefaultAtlasCentered", () =>
 			{
 				// The default set's native tiles are centered in the atlas itself (tools/make_glyphs.py,
@@ -385,6 +386,17 @@ namespace ASCIIWorld.GameTests
 					failures.Add($"{col},{row}: expected {glyph}, got {Core.Cp437.Chars[code]}");
 			}
 			Check.True(failures.Count == 0, string.Join("; ", failures));
+		}
+
+		private static void CheckBorderPattern()
+		{
+			Thing solar = spawned["solar"];
+			CellRect r = solar.OccupiedRect();
+			Check.Equal(4, r.Width, "solar generator width");
+			string Row(int z) => new string(Enumerable.Range(0, 4).Select(x => Core.Cp437.Chars[CellLooks.For(solar, new IntVec3(r.minX + x, 0, r.minZ + z)).Code]).ToArray());
+			string drawn = string.Join("/", Enumerable.Range(0, 4).Reverse().Select(Row));
+			char g = Glyphs.SpecFor(solar.def).Glyph;
+			Check.Equal($"┌──┐/│{g}{g}│/│{g}{g}│/└──┘", drawn, "solar generator cells, top row first");
 		}
 
 		private static IntVec3 Cell(int col, int row) => new IntVec3(origin.x + col, 0, origin.z + (Terrain.Length - 1 - row));

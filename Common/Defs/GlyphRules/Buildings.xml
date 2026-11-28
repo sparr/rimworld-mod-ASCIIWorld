@@ -9,6 +9,9 @@ threshold (human size by default) and glyphLarge at or above it.
 
 link: Double or Single draws box drawing joined to neighbors this thing's graphic links
 with (vanilla linkFlags), and walls also join doors; glyph is then only the fallback.
+pattern: for things bigger than one cell, Repeat puts the glyph in every cell, Border draws
+a single-line box with the glyph inside, and Auto (the default) uses Border when both sides
+are at least 3 cells.
 -->
 <Defs>
 

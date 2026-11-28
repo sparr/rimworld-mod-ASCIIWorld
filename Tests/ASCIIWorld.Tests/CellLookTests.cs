@@ -41,3 +41,38 @@ public class LinkTests
 		Assert.Equal('+', Links.Char(LinkStyle.Single, LinkDir.North | LinkDir.East, false));
 	}
 }
+
+public class PatternTests
+{
+	private static string Draw(PatternKind kind, int w, int h, char glyph = 'Φ', bool cp437 = true)
+	{
+		var rows = new List<string>();
+		for (int z = h - 1; z >= 0; z--)
+		{
+			var row = "";
+			for (int x = 0; x < w; x++)
+				row += Patterns.Char(kind, w, h, x, z, glyph, cp437);
+			rows.Add(row);
+		}
+		return string.Join("\n", rows);
+	}
+
+	[Fact]
+	public void SmallFootprintsRepeat()
+	{
+		Assert.Equal("==", Draw(PatternKind.Auto, 2, 1, '='));
+		Assert.Equal("ππ\nππ", Draw(PatternKind.Auto, 2, 2, 'π'));
+		Assert.Equal("&&&", Draw(PatternKind.Auto, 3, 1, '&'));
+	}
+
+	[Fact]
+	public void LargeFootprintsGetABorder()
+	{
+		Assert.Equal("┌─┐\n│Φ│\n└─┘", Draw(PatternKind.Auto, 3, 3));
+		Assert.Equal("┌──┐\n│ΦΦ│\n│ΦΦ│\n└──┘", Draw(PatternKind.Auto, 4, 4));
+		Assert.Equal("+-+\n|Φ|\n+-+", Draw(PatternKind.Auto, 3, 3, cp437: false));
+	}
+
+	[Fact]
+	public void RepeatOverridesTheBorder() => Assert.Equal("ΦΦΦ\nΦΦΦ\nΦΦΦ", Draw(PatternKind.Repeat, 3, 3));
+}

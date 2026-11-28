@@ -19,6 +19,7 @@ namespace ASCIIWorld
 		public ColorSpec bg = new ColorSpec();
 		public bool hidden;
 		public LinkStyle link;
+		public PatternKind pattern;
 
 		public GlyphRule ToRule() => new GlyphRule
 		{
@@ -33,6 +34,7 @@ namespace ASCIIWorld
 			bg = bg ?? new ColorSpec(),
 			hidden = hidden,
 			link = link,
+			pattern = pattern,
 		};
 	}
 
