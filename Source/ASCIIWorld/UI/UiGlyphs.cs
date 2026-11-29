@@ -70,6 +70,17 @@ namespace ASCIIWorld.Interface
 			GUI.color = was;
 		}
 
+		// One square glyph by CP437 code, filling r.
+		public static void SquareCode(Rect r, int code, Color color)
+		{
+			if (!Ready)
+				return;
+			Color was = GUI.color;
+			GUI.color = color;
+			GUI.DrawTextureWithTexCoords(r, square, Uv(code));
+			GUI.color = was;
+		}
+
 		// A run of half-width text glyphs from (x, y), each half a cell wide and a cell tall.
 		public static void Text(float x, float y, string s, Color color)
 		{

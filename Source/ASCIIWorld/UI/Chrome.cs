@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
@@ -27,6 +28,8 @@ namespace ASCIIWorld.Interface
 				prefix: new HarmonyMethod(typeof(Chrome), nameof(GizmoPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(GenUI), nameof(GenUI.DrawTextureWithMaterial)),
 				prefix: new HarmonyMethod(typeof(Chrome), nameof(DrawTextureWithMaterialPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(WidgetsWork), "DrawWorkBoxBackground"),
+				prefix: new HarmonyMethod(typeof(Chrome), nameof(WorkBoxPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(TabRecord), nameof(TabRecord.Draw)),
 				prefix: new HarmonyMethod(typeof(Chrome), nameof(TabPrefix)),
 				transpiler: new HarmonyMethod(typeof(Chrome), nameof(TabTranspiler)));
@@ -56,10 +59,15 @@ namespace ASCIIWorld.Interface
 		{
 			Command cmd = drawingCommand;
 			drawingCommand = null;
-			if (!Theme.On || texture == null || !gizmoBackgrounds.Contains(texture))
+			if (!Theme.On || texture == null)
 				return true;
-			Gizmo(rect, material != null, HotkeyLabel(cmd));
-			return false;
+			if (gizmoBackgrounds.Contains(texture))
+			{
+				Gizmo(rect, material != null, HotkeyLabel(cmd));
+				return false;
+			}
+			// Gizmo icons and every other icon drawn fitted (Widgets.DrawTextureFitted).
+			return !Icons.TryDraw(rect, texture, dim: material != null);
 		}
 
 		private static string HotkeyLabel(Command cmd)
@@ -72,7 +80,7 @@ namespace ASCIIWorld.Interface
 
 		// A gizmo's background: a flat fill in a single-line frame, lighter under the mouse and
 		// darker while disabled. When the gizmo shows a hotkey, the frame's top edge opens for it.
-		private static void Gizmo(Rect rect, bool lowLight, string hotkey)
+		public static void Gizmo(Rect rect, bool lowLight, string hotkey)
 		{
 			Color tint = GUI.color;
 			bool over = !lowLight && Mouse.IsOver(rect);
@@ -84,6 +92,30 @@ namespace ASCIIWorld.Interface
 				gap = 5f + Text.CalcSize(hotkey).x + 1f;
 			UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, frame, gap);
 			GUI.color = tint;
+		}
+
+		// The Work tab's boxes: [ ] around vanilla's check or priority number, colored by the
+		// pawn's skill in the work (vanilla shades the box from dark to light), and light red
+		// where vanilla warns that a pawn with almost no skill is assigned.
+		public static bool WorkBoxPrefix(Rect rect, Pawn p, WorkTypeDef workDef)
+		{
+			if (!Theme.On)
+				return true;
+			float skill = p.skills.AverageOfRelevantSkillsFor(workDef);
+			Color c = skill < 4f ? Glyphs.Literal("Red", "B43C3C")
+				: skill <= 9f ? Glyphs.Literal("Brown", "B4823C")
+				: skill <= 14f ? Glyphs.Literal("LightGray", "B4B4B4")
+				: Glyphs.Literal("White", "FFFFFF");
+			if (workDef.relevantSkills.Any() && skill <= 2f && p.workSettings.WorkIsActive(workDef))
+				c = Glyphs.Literal("LightRed", "FF5050");
+			UiGlyphs.Fill(rect, Theme.ButtonBg);
+			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			float y = UiGlyphs.Pixel(rect.center.y - h / 2f);
+			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.x), y, w, h), '[', c);
+			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), y, w, h), ']', c);
+			if (p.Ideo != null && p.Ideo.IsWorkTypeConsideredDangerous(workDef))
+				UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), UiGlyphs.Pixel(rect.y - h / 4f), w / 2f, h / 2f), '!', Glyphs.Literal("Yellow", "F0DC50"));
+			return false;
 		}
 
 		// Tabs: a flat tab with [ and ] at its ends. The selected one takes the section's

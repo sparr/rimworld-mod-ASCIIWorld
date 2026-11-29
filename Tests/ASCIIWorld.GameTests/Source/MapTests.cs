@@ -339,7 +339,9 @@ namespace ASCIIWorld.GameTests
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			steps.Add(("TextWidgetsPatched", () =>
 			{
-				Check.True(Interface.TextWidgets.PatchedMethods > 10, $"{Interface.TextWidgets.PatchedMethods} Widgets methods draw through the texture hook");
+				System.Reflection.MethodInfo target = Interface.TextWidgets.DrawTextureTarget();
+				HarmonyLib.Patches hook = Harmony.GetPatchInfo(target);
+				Check.True(hook != null && hook.Prefixes.Any(p => p.PatchMethod.Name == nameof(Interface.TextWidgets.DrawTexturePrefix)), $"GUI.{target.Name} with {target.GetParameters().Length} parameters has no texture hook");
 				// The mod's own settings: checkboxes, sliders, buttons, and a text field.
 				Find.WindowStack.Add(new Dialog_ModSettings(ASCIIWorldMod.Instance));
 			}, 5));
@@ -371,6 +373,33 @@ namespace ASCIIWorld.GameTests
 				Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("History"), playSound: false);
 			}, 5));
 			steps.Add(("Screenshot_m4-chrome", () => Screenshot("m4-chrome"), 3));
+			steps.Add(("IconsAsGlyphs", () =>
+			{
+				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
+				foreach ((Type t, string name) in new[] { (typeof(Widgets), nameof(Widgets.ThingIcon)), (typeof(Widgets), nameof(Widgets.DefIcon)), (typeof(PortraitsCache), nameof(PortraitsCache.Get)) })
+				{
+					HarmonyLib.Patches info = Harmony.GetPatchInfo(AccessTools.Method(t, name, name == nameof(Widgets.ThingIcon) ? new[] { typeof(Rect), typeof(Thing), typeof(float), typeof(Rot4?), typeof(bool), typeof(float), typeof(bool) } : null));
+					Check.True(info != null && info.Owners.Contains("sparr.asciiworld"), $"{t.Name}.{name} is not patched");
+				}
+				// The Structure category: build designators show their things' map glyphs.
+				Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Architect"), playSound: false);
+			}, 5));
+			steps.Add((null, () =>
+			{
+				var arch = (MainTabWindow_Architect)Find.MainTabsRoot.OpenTab.TabWindow;
+				var panels = (List<ArchitectCategoryTab>)AccessTools.Field(typeof(MainTabWindow_Architect), "desPanelsCached").GetValue(arch);
+				arch.selectedDesPanel = panels.First(p => p.def.defName == "Structure");
+			}, 5));
+			steps.Add(("Screenshot_m4-icons-architect", () => Screenshot("m4-icons-architect"), 3));
+			steps.Add((null, () =>
+			{
+				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
+				Find.Selector.ClearSelection();
+				Find.Selector.Select(spawned["colonist"], playSound: false, forceDesignatorDeselect: false);
+			}, 3));
+			steps.Add(("BioTabOpens", () => Check.True(InspectPaneUtility.OpenTab(typeof(ITab_Pawn_Character)) != null, "the Bio tab did not open"), 5));
+			steps.Add(("Screenshot_m4-icons-bio", () => Screenshot("m4-icons-bio"), 3));
+			steps.Add((null, () => Spikes.Note("textures drawn without a glyph: " + string.Join(" ", Interface.Icons.Unmapped.OrderBy(n => n))), 0));
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
 			steps.Add(("SpikeLatLong", () =>

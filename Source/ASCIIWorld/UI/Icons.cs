@@ -1,0 +1,219 @@
+using System.Collections.Generic;
+using ASCIIWorld.Core;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace ASCIIWorld.Interface
+{
+	// One icon from Common/Defs/UiIcons.xml: a texture at a vanilla path, drawn as a glyph
+	// instead. One character draws as a square glyph; more than one, as a run of text glyphs.
+	public class UiIcon
+	{
+		public string tex;
+		public string glyph = "";
+		public string ascii = "";
+		public ColorSpec fg = new ColorSpec();
+		// Text glyphs even for one character, to match neighbors drawn as text.
+		public bool text;
+	}
+
+	public class UiIconDef : Def
+	{
+		public List<UiIcon> icons = new List<UiIcon>();
+	}
+
+	// Vanilla's icons as glyphs: things and terrain show the glyph they have on the map, pawn
+	// portraits show the pawn's glyph, and the textures in UiIconDefs show their glyphs. Icons
+	// with no glyph keep vanilla's texture.
+	public static class Icons
+	{
+		private struct Entry
+		{
+			public string Text;
+			public Look Look;
+		}
+
+		private static readonly Dictionary<Texture, Entry> byTexture = new Dictionary<Texture, Entry>();
+		private static readonly Dictionary<Texture, Pawn> portraits = new Dictionary<Texture, Pawn>();
+		private static int builtFor = -1;
+		private static bool builtLineDrawing;
+
+		public static int Count => byTexture.Count;
+
+		// Named textures that reached the hook with no glyph, for the test report.
+		public static readonly HashSet<string> Unmapped = new HashSet<string>();
+
+		public static void Apply(Harmony harmony)
+		{
+			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.ThingIcon), new[] { typeof(Rect), typeof(Thing), typeof(float), typeof(Rot4?), typeof(bool), typeof(float), typeof(bool) }),
+				prefix: new HarmonyMethod(typeof(Icons), nameof(ThingIconPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.ThingIcon), new[] { typeof(Rect), typeof(ThingDef), typeof(ThingDef), typeof(ThingStyleDef), typeof(float), typeof(Color?), typeof(int?), typeof(float) }),
+				prefix: new HarmonyMethod(typeof(Icons), nameof(ThingDefIconPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DefIcon)),
+				prefix: new HarmonyMethod(typeof(Icons), nameof(DefIconPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(PortraitsCache), nameof(PortraitsCache.Get)),
+				postfix: new HarmonyMethod(typeof(Icons), nameof(PortraitPostfix)));
+		}
+
+		private static void EnsureBuilt()
+		{
+			if (builtFor == Glyphs.Generation && builtLineDrawing == UiGlyphs.LineDrawing)
+				return;
+			builtFor = Glyphs.Generation;
+			builtLineDrawing = UiGlyphs.LineDrawing;
+			byTexture.Clear();
+			foreach (ThingDef d in DefDatabase<ThingDef>.AllDefsListForReading)
+			{
+				if (d.uiIcon == null || d.uiIcon == BaseContent.BadTex || byTexture.ContainsKey(d.uiIcon))
+					continue;
+				Look l = Glyphs.ForDef(d, d.MadeFromStuff ? GenStuff.DefaultStuffFor(d) : null);
+				if (!l.Hidden)
+					byTexture[d.uiIcon] = new Entry { Look = l };
+			}
+			foreach (TerrainDef d in DefDatabase<TerrainDef>.AllDefsListForReading)
+			{
+				if (d.uiIcon == null || byTexture.ContainsKey(d.uiIcon))
+					continue;
+				Look l = Glyphs.ForTerrain(d);
+				if (!l.Hidden)
+					byTexture[d.uiIcon] = new Entry { Look = l };
+			}
+			// The authored icons win over a thing's icon at the same texture.
+			foreach (UiIconDef def in DefDatabase<UiIconDef>.AllDefsListForReading)
+			{
+				foreach (UiIcon icon in def.icons)
+				{
+					Texture2D tex = ContentFinder<Texture2D>.Get(icon.tex, reportFailure: false);
+					if (tex == null)
+						continue;
+					string s = !UiGlyphs.LineDrawing && !icon.ascii.NullOrEmpty() ? icon.ascii : icon.glyph;
+					if (s.NullOrEmpty())
+						continue;
+					byTexture[tex] = new Entry
+					{
+						Text = s.Length > 1 || icon.text ? s : null,
+						Look = new Look { Code = Glyphs.Code(s[0]), Fg = Glyphs.Resolve(icon.fg, null, null, false), Bg = Glyphs.BackgroundColor },
+					};
+				}
+			}
+		}
+
+		public static void PortraitPostfix(Pawn pawn, RenderTexture __result)
+		{
+			if (__result != null && pawn != null)
+				portraits[__result] = pawn;
+		}
+
+		// Draws tex's glyph in r, or returns false for a texture with none.
+		public static bool TryDraw(Rect r, Texture tex, bool dim = false)
+		{
+			if (tex == null || !Theme.On)
+				return false;
+			if (portraits.TryGetValue(tex, out Pawn p))
+			{
+				if (p.Destroyed && !p.Dead)
+				{
+					portraits.Remove(tex);
+					return false;
+				}
+				// Portraits stand in rects taller than the box they belong to (the colonist bar's
+				// extends above its box), so the glyph goes in the bottom square.
+				float side = Mathf.Min(r.width, r.height);
+				Draw(new Rect(r.center.x - side / 2f, r.yMax - side, side, side), Glyphs.ForPawn(p), dim);
+				return true;
+			}
+			EnsureBuilt();
+			if (!byTexture.TryGetValue(tex, out Entry e))
+			{
+				if (Unmapped.Count < 500 && !tex.name.NullOrEmpty() && !tex.name.StartsWith("SolidColorTex"))
+					Unmapped.Add(tex.name);
+				return false;
+			}
+			if (e.Text != null)
+				DrawText(r, e.Text, e.Look.Fg, dim);
+			else
+				Draw(r, e.Look, dim);
+			return true;
+		}
+
+		// The largest whole number of cells that fits r with room to spare, or r itself when it is
+		// smaller than a cell, centered in r.
+		private static Rect GlyphRect(Rect r)
+		{
+			float cell = UiGlyphs.CellSize;
+			float side = Mathf.Min(r.width, r.height);
+			float size = side >= cell ? cell * Mathf.Max(1f, Mathf.Floor(side * 0.7f / cell)) : side;
+			return new Rect(UiGlyphs.Pixel(r.center.x - size / 2f), UiGlyphs.Pixel(r.center.y - size / 2f), size, size);
+		}
+
+		private static Color Tinted(Color32 c, bool dim)
+		{
+			Color col = c;
+			if (dim)
+				col = Color.Lerp(col, Color.gray, 0.6f) * 0.7f;
+			col.a = GUI.color.a;
+			return col;
+		}
+
+		public static void Draw(Rect r, Look look, bool dim = false)
+		{
+			Rect g = GlyphRect(r);
+			Color32 bg = look.Bg, ground = Glyphs.BackgroundColor;
+			if (bg.r != ground.r || bg.g != ground.g || bg.b != ground.b)
+				UiGlyphs.Fill(g, Tinted(bg, dim));
+			UiGlyphs.SquareCode(g, look.Code, Tinted(look.Fg, dim));
+		}
+
+		private static void DrawText(Rect r, string s, Color32 fg, bool dim)
+		{
+			float cell = UiGlyphs.CellSize;
+			float scale = Mathf.Max(1f, Mathf.Floor(Mathf.Min(r.height * 0.7f / cell, r.width * 0.8f / (s.Length * cell / 2f))));
+			float w = cell / 2f * scale, h = cell * scale;
+			if (s.Length * w > r.width || h > r.height)
+			{
+				float fit = Mathf.Min(r.width / (s.Length * w), r.height / h);
+				w *= fit;
+				h *= fit;
+			}
+			float x = UiGlyphs.Pixel(r.center.x - s.Length * w / 2f), y = UiGlyphs.Pixel(r.center.y - h / 2f);
+			Color c = Tinted(fg, dim);
+			for (int i = 0; i < s.Length; i++)
+				UiGlyphs.TextGlyph(new Rect(x + i * w, y, w, h), s[i], c);
+		}
+
+		public static bool ThingIconPrefix(Rect rect, Thing thing, bool grayscale)
+		{
+			if (!Theme.On || thing == null)
+				return true;
+			Look l = Glyphs.For(thing.GetInnerIfMinified());
+			if (l.Hidden)
+				return true;
+			Draw(rect, l, grayscale);
+			return false;
+		}
+
+		public static bool ThingDefIconPrefix(Rect rect, ThingDef thingDef, ThingDef stuffDef)
+		{
+			if (!Theme.On || thingDef == null)
+				return true;
+			Look l = Glyphs.ForDef(thingDef, stuffDef ?? (thingDef.MadeFromStuff ? GenStuff.DefaultStuffFor(thingDef) : null));
+			if (l.Hidden)
+				return true;
+			Draw(rect, l);
+			return false;
+		}
+
+		public static bool DefIconPrefix(Rect rect, Def def)
+		{
+			if (!Theme.On || !(def is TerrainDef t))
+				return true;
+			Look l = Glyphs.ForTerrain(t);
+			if (l.Hidden)
+				return true;
+			Draw(rect, l);
+			return false;
+		}
+	}
+}

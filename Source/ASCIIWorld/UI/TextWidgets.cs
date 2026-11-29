@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Reflection.Emit;
 using HarmonyLib;
 using UnityEngine;
+using RimWorld;
 using Verse;
 
 namespace ASCIIWorld.Interface
@@ -14,42 +14,31 @@ namespace ASCIIWorld.Interface
 	// and scroll bars. Vanilla keeps all of their behavior; only the drawing changes.
 	public static class TextWidgets
 	{
-		// Every GUI.DrawTexture(Rect, Texture) call in Verse.Widgets goes through Draw, which draws
-		// the textures listed here as glyphs and passes every other texture to vanilla.
 		private static readonly Dictionary<Texture, Action<Rect>> painters = new Dictionary<Texture, Action<Rect>>();
 		private static Texture2D sliderRail;
 
-		private static readonly MethodInfo guiDrawTexture = AccessTools.Method(typeof(GUI), nameof(GUI.DrawTexture), new[] { typeof(Rect), typeof(Texture) });
-
-		public static int PatchedMethods;
+		// The method every GUI.DrawTexture overload ends in: UnityStubs' DrawTextureImpl on 1.7,
+		// and on 1.6 Unity's internal overload with the most parameters. Both are too large to
+		// be inlined into the overloads that call them, so one prefix sees every call, from the
+		// game and from other mods.
+		public static MethodInfo DrawTextureTarget()
+		{
+			MethodInfo impl = AccessTools.Method(typeof(GUI), "DrawTextureImpl");
+			if (impl != null)
+				return impl;
+			return typeof(GUI).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+				.Where(m => m.Name == nameof(GUI.DrawTexture))
+				.OrderByDescending(m => m.GetParameters().Length)
+				.First();
+		}
 
 		public static void Apply(Harmony harmony)
 		{
-			var transpiler = new HarmonyMethod(typeof(TextWidgets), nameof(Transpiler));
-			foreach (MethodInfo m in typeof(Widgets).GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
-			{
-				if (m.IsGenericMethodDefinition || m.GetMethodBody() == null)
-					continue;
-				if (!PatchProcessor.GetCurrentInstructions(m).Any(i => i.Calls(guiDrawTexture)))
-					continue;
-				harmony.Patch(m, transpiler: transpiler);
-				PatchedMethods++;
-			}
+			harmony.Patch(DrawTextureTarget(), prefix: new HarmonyMethod(typeof(TextWidgets), nameof(DrawTexturePrefix)));
 			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawAtlas), new[] { typeof(Rect), typeof(Texture2D) }),
 				prefix: new HarmonyMethod(typeof(TextWidgets), nameof(DrawAtlasPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.FillableBar), new[] { typeof(Rect), typeof(float), typeof(Texture2D), typeof(Texture2D), typeof(bool) }),
 				prefix: new HarmonyMethod(typeof(TextWidgets), nameof(FillableBarPrefix)));
-		}
-
-		public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-		{
-			MethodInfo draw = AccessTools.Method(typeof(TextWidgets), nameof(Draw));
-			foreach (CodeInstruction i in instructions)
-			{
-				if (i.Calls(guiDrawTexture))
-					i.operand = draw;
-				yield return i;
-			}
 		}
 
 		private static void EnsurePainters()
@@ -57,8 +46,31 @@ namespace ASCIIWorld.Interface
 			if (painters.Count > 0)
 				return;
 			Texture2D Field(string name) => (Texture2D)AccessTools.Field(typeof(Widgets), name).GetValue(null);
-			painters[Widgets.CheckboxOnTex] = r => Boxed(r, '[', 'x', ']', Glyphs.Literal("LightGreen", "64DC64"));
-			painters[Widgets.CheckboxOffTex] = r => Boxed(r, '[', ' ', ']', Color.clear);
+			painters[Widgets.CheckboxOnTex] = r =>
+			{
+				if (Small(r))
+					Centered(r, UiGlyphs.LineDrawing ? '√' : 'v', 1, Glyphs.Literal("LightGreen", "64DC64") * GUI.color);
+				else
+					Boxed(r, '[', 'x', ']', Glyphs.Literal("LightGreen", "64DC64"));
+			};
+			painters[Widgets.CheckboxOffTex] = r =>
+			{
+				if (Small(r))
+					Centered(r, 'x', 1, Glyphs.Literal("Red", "B43C3C") * GUI.color);
+				else
+					Boxed(r, '[', ' ', ']', Color.clear);
+			};
+			// The soft dark backdrop behind labels on the map and gizmos: flat.
+			Texture2D grayTextBg = ContentFinder<Texture2D>.Get("UI/Overlays/GrayTextBG", reportFailure: false);
+			if (grayTextBg != null)
+				painters[grayTextBg] = r =>
+				{
+					Color bg = Glyphs.BackgroundColor;
+					bg.a = 0.75f * GUI.color.a;
+					UiGlyphs.Fill(r, bg);
+				};
+			// The colonist bar's background, the same texture as a gizmo's.
+			painters[ColonistBar.BGTex] = r => Chrome.Gizmo(r, false, null);
 			painters[Widgets.CheckboxPartialTex] = r => Boxed(r, '[', '-', ']', Glyphs.Literal("Yellow", "E6D25A"));
 			painters[Widgets.RadioButOnTex] = r => Boxed(r, '(', '*', ')', Glyphs.Literal("LightGreen", "64DC64"));
 			painters[Field("RadioButOffTex")] = r => Boxed(r, '(', ' ', ')', Color.clear);
@@ -67,20 +79,23 @@ namespace ASCIIWorld.Interface
 			sliderRail = Field("SliderRailAtlas");
 		}
 
-		// Unity allows GUI drawing only inside OnGUI; Verse.Widgets is only called there.
-		public static void Draw(Rect position, Texture image)
+		// Draws the textures listed here, and the icons in Icons, as glyphs; every other texture
+		// goes on to vanilla. GUI.DrawTexture runs only inside OnGUI, as these draws need.
+		public static bool DrawTexturePrefix(Rect position, Texture image)
 		{
-			if (Theme.On && image != null)
+			if (image == null || !Theme.On)
+				return true;
+			EnsurePainters();
+			if (painters.TryGetValue(image, out Action<Rect> paint))
 			{
-				EnsurePainters();
-				if (painters.TryGetValue(image, out Action<Rect> paint))
-				{
-					paint(position);
-					return;
-				}
+				paint(position);
+				return false;
 			}
-			GUI.DrawTexture(position, image);
+			return !Icons.TryDraw(position, image);
 		}
+
+		// Too small for three text glyphs at half size, as the marks on WidgetRow's toggle icons.
+		private static bool Small(Rect r) => r.width < 1.5f * UiGlyphs.CellSize * 0.75f;
 
 		// Three text glyphs centered in r, like [x]: the outer two in the bracket color, the middle
 		// one in mark's color.
