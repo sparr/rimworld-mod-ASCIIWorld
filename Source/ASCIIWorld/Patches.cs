@@ -99,6 +99,15 @@ namespace ASCIIWorld
 			foreach (Type[] args in new[] { new[] { typeof(Thing), typeof(string) }, new[] { typeof(Thing), typeof(string), typeof(Color) } })
 				harmony.Patch(AccessTools.Method(typeof(GenMapUI), nameof(GenMapUI.DrawThingLabel), args),
 					prefix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.ThingLabelPrefix)));
+			// The interface theme for vanilla's windows (UI/Theme.cs).
+			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawWindowBackground), new[] { typeof(Rect) }),
+				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.WindowBackgroundPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawWindowBackground), new[] { typeof(Rect), typeof(Color) }),
+				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.WindowBackgroundTintedPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawMenuSection)),
+				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.MenuSectionPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawButtonGraphic)),
+				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.ButtonGraphicPrefix)));
 			harmony.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentZoom)),
 				postfix: new HarmonyMethod(typeof(PixelPerfectCamera), nameof(PixelPerfectCamera.CurrentZoomPostfix)));
 			harmony.Patch(AccessTools.Method(typeof(CameraDriver), nameof(CameraDriver.CameraDriverOnGUI)),
@@ -143,7 +152,7 @@ namespace ASCIIWorld
 
 		public static bool PrintPrefix(Thing __instance, SectionLayer __0)
 		{
-			if (!Glyphs.Active)
+			if (!GlyphsState.Active)
 				return true;
 			try
 			{
@@ -158,7 +167,7 @@ namespace ASCIIWorld
 
 		public static bool DynamicDrawPrefix(Thing __instance, DrawPhase __0, Vector3 __1)
 		{
-			if (!Glyphs.Active)
+			if (!GlyphsState.Active)
 				return true;
 			if (__0 != DrawPhase.Draw)
 				return false;
@@ -177,7 +186,7 @@ namespace ASCIIWorld
 
 		public static bool DrawLayerPrefix(MapDrawLayer __instance)
 		{
-			if (!Glyphs.Active)
+			if (!GlyphsState.Active)
 				return true;
 			Type t = __instance.GetType();
 			for (int i = 0; i < suppressed.Count; i++)
@@ -186,13 +195,13 @@ namespace ASCIIWorld
 			return true;
 		}
 
-		public static bool SkipWhenActive() => !Glyphs.Active;
+		public static bool SkipWhenActive() => !GlyphsState.Active;
 
 		public static void MapMeshDirtyPrefix(ref ulong __1) => Lighting.MapMeshDirtyPrefix(ref __1);
 
 		public static bool NoSilhouette(ref bool __result)
 		{
-			if (!Glyphs.Active)
+			if (!GlyphsState.Active)
 				return true;
 			__result = false;
 			return false;
@@ -208,7 +217,7 @@ namespace ASCIIWorld
 		[ThreadStatic]
 		private static int tickDepth;
 
-		public static bool Snapping => Glyphs.Active && ASCIIWorldMod.Settings.snapPawns && tickDepth == 0;
+		public static bool Snapping => GlyphsState.Active && ASCIIWorldMod.Settings.snapPawns && tickDepth == 0;
 
 		public static void TickPrefix() => tickDepth++;
 
@@ -255,7 +264,7 @@ namespace ASCIIWorld
 			}
 		}
 
-		public static bool Hidden => Glyphs.Active && !ASCIIWorldMod.Settings.showMapLabels;
+		public static bool Hidden => GlyphsState.Active && !ASCIIWorldMod.Settings.showMapLabels;
 
 		[ThreadStatic]
 		private static bool inMapOverlay;
@@ -274,13 +283,13 @@ namespace ASCIIWorld
 
 		public static void Prefix(Thing thing, ref float worldOffsetZ)
 		{
-			if (Glyphs.Active && thing is Pawn && worldOffsetZ == VanillaOffset)
+			if (GlyphsState.Active && thing is Pawn && worldOffsetZ == VanillaOffset)
 				worldOffsetZ = Offset;
 		}
 
 		public static void Postfix(Thing thing, float worldOffsetZ, ref Vector2 __result)
 		{
-			if (Glyphs.Active && thing is Pawn pawn && worldOffsetZ == Offset && !pawn.RaceProps.Humanlike)
+			if (GlyphsState.Active && thing is Pawn pawn && worldOffsetZ == Offset && !pawn.RaceProps.Humanlike)
 				__result.y += 4f;
 		}
 	}
@@ -311,7 +320,7 @@ namespace ASCIIWorld
 		}
 
 		public static bool Active =>
-			Glyphs.Active && ASCIIWorldMod.Settings.pixelPerfectZoom && Glyphs.Atlas != null && Glyphs.Atlas.Bitmap &&
+			GlyphsState.Active && ASCIIWorldMod.Settings.pixelPerfectZoom && Glyphs.Atlas != null && Glyphs.Atlas.Bitmap &&
 			Current.ProgramState == ProgramState.Playing && !WorldRendererUtility.WorldSelected && Screen.height > 0;
 
 		// Zoom levels: atlas texels per screen pixel of 1, 2, 3, ... zooming in, and 1/2, 1/4, ...

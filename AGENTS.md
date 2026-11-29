@@ -14,6 +14,8 @@ A RimWorld 1.7 and 1.6 mod that draws the map as a roguelike: one glyph per cell
   - `Overlays.cs`: drawn each frame in place of vanilla's `OverlayDrawer` icons: statuses on printed things, and cell cycling.
   - `Lighting.cs`: `SectionLayer_GlyphLighting` (vanilla's lighting overlay, flat per cell) in truecolor, and dark-cell bands in 16-color mode.
   - `Effects.cs`: explosions and weather as overlay glyphs.
+  - `UI/UiGlyphs.cs`, `UI/Theme.cs` (namespace `ASCIIWorld.Interface`, since `ASCIIWorld.UI` would hide Verse's `UI`): the interface toolkit's glyphs and frames, and the theme for vanilla's windows, sections, and buttons.
+  - `GlyphsState`: windows are drawn on the loading screen, before `Glyphs` may initialize. Code that can run then checks `GlyphsState.Active`, never `Glyphs.Active`, whose static constructor would otherwise run with no defs loaded.
   - `UiFonts.cs`: vanilla's UI text in the interface font set's fonts, from `Common/AssetBundles/asciiworld_fonts_<platform>`, or on 1.7 from the TTFs in `Common/Fonts/<set>/ui/`.
   - `Patches.cs`: prefixes on every declared override of `Thing.Print` and `Thing.DynamicDrawPhaseAt` in every loaded assembly, found by reflection at startup, so other mods' thing classes are covered. Also hides the vanilla section layers listed in `SuppressedLayers`, flecks, weather, and silhouettes, and snaps the camera for pixel-perfect bitmap fonts. Every patch does nothing while the mod is switched off.
   - `Settings.cs`, `ASCIIWorldMod.cs`: options, presets, the settings window, and the experiment keys.

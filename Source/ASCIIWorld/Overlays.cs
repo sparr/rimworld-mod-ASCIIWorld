@@ -26,7 +26,7 @@ namespace ASCIIWorld
 
 		public static bool DrawAllOverlaysPrefix(OverlayDrawer __instance)
 		{
-			if (!Glyphs.Active)
+			if (!GlyphsState.Active)
 				return true;
 			Map map = Find.CurrentMap;
 			CellLooks.FrameOverlays.Clear();
@@ -142,6 +142,6 @@ namespace ASCIIWorld
 		}
 
 		// Selection shows as inverted colors (StatusKind.Selected), so vanilla's brackets are not drawn.
-		public static bool SelectionBracketPrefix(object obj) => !(Glyphs.Active && obj is Thing);
+		public static bool SelectionBracketPrefix(object obj) => !(GlyphsState.Active && obj is Thing);
 	}
 }

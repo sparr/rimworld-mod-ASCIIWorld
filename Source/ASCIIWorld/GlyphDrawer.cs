@@ -128,12 +128,12 @@ namespace ASCIIWorld
 			return look;
 		}
 
-		public override bool Visible => Glyphs.Active;
+		public override bool Visible => GlyphsState.Active;
 
 		public override void Regenerate()
 		{
 			ClearSubMeshes(MeshParts.All);
-			if (!Glyphs.Active)
+			if (!GlyphsState.Active)
 				return;
 			TerrainGrid grid = Map.terrainGrid;
 			float y = AltitudeLayer.Terrain.AltitudeFor();
@@ -166,12 +166,12 @@ namespace ASCIIWorld
 			relevantChangeTypes = MapMeshFlagDefOf.FogOfWar;
 		}
 
-		public override bool Visible => Glyphs.Active && DebugViewSettings.drawFog;
+		public override bool Visible => GlyphsState.Active && DebugViewSettings.drawFog;
 
 		public override void Regenerate()
 		{
 			ClearSubMeshes(MeshParts.All);
-			if (!Glyphs.Active)
+			if (!GlyphsState.Active)
 				return;
 			GlyphAtlas atlas = Glyphs.Atlas;
 			colors[0] = colors[1] = colors[2] = colors[3] = Glyphs.BackgroundColor;

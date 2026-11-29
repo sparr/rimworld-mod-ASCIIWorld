@@ -25,7 +25,7 @@ namespace ASCIIWorld
 				vanilla = (Font[])fonts.Clone();
 			Font[] use = vanilla;
 			DisplayOptions o = ASCIIWorldMod.Settings?.display;
-			if (Glyphs.Active && o != null && o.replaceVanillaText && o.InterfaceFontSetDef?.uiFonts != null)
+			if (GlyphsState.Active && o != null && o.replaceVanillaText && o.InterfaceFontSetDef?.uiFonts != null)
 			{
 				UiFontRefs refs = o.InterfaceFontSetDef.uiFonts;
 				FontSetDef set = o.InterfaceFontSetDef;

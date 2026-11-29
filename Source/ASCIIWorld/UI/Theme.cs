@@ -1,0 +1,68 @@
+using UnityEngine;
+using Verse;
+
+namespace ASCIIWorld.Interface
+{
+	// Step 1 of the interface rework for vanilla's own windows: box-drawn frames on window
+	// backgrounds and menu sections, and flat [ ] buttons. Vanilla still draws the contents.
+	public static class Theme
+	{
+		// GlyphsState first: windows are drawn on the loading screen, before Glyphs may initialize.
+		public static bool On => GlyphsState.Active && ASCIIWorldMod.Settings.themeWindows && UiGlyphs.Ready;
+
+		public static Color WindowBg => Glyphs.BackgroundColor;
+		public static Color WindowFrame => Glyphs.Literal("LightGray", "A8A8A8");
+		public static Color SectionBg => Glyphs.Sixteen ? (Color)Glyphs.BackgroundColor : new Color(0.07f, 0.07f, 0.07f, 1f);
+		public static Color SectionFrame => Glyphs.Literal("DarkGray", "6E6E6E");
+		public static Color ButtonBg => Glyphs.Sixteen ? (Color)Glyphs.BackgroundColor : new Color(0.1f, 0.1f, 0.1f, 1f);
+		public static Color ButtonOver => Glyphs.Literal("Blue", "283C78");
+		public static Color ButtonDown => Glyphs.Literal("Cyan", "2C7C8C");
+		public static Color ButtonBracket => Glyphs.Literal("LightGray", "A8A8A8");
+
+		public static bool WindowBackgroundPrefix(Rect rect)
+		{
+			if (!On)
+				return true;
+			UiGlyphs.Fill(rect, WindowBg);
+			UiGlyphs.Frame(rect, UiGlyphs.Lines.Double, WindowFrame);
+			return false;
+		}
+
+		public static bool WindowBackgroundTintedPrefix(Rect rect, Color colorFactor)
+		{
+			if (!On)
+				return true;
+			UiGlyphs.Fill(rect, WindowBg * colorFactor);
+			UiGlyphs.Frame(rect, UiGlyphs.Lines.Double, WindowFrame * colorFactor);
+			return false;
+		}
+
+		public static bool MenuSectionPrefix(Rect rect)
+		{
+			if (!On)
+				return true;
+			UiGlyphs.Fill(rect, SectionBg);
+			UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, SectionFrame);
+			return false;
+		}
+
+		// A flat button: its background color by state, with [ and ] at its ends.
+		public static bool ButtonGraphicPrefix(Rect rect)
+		{
+			if (!On)
+				return true;
+			Color bg = ButtonBg;
+			if (Mouse.IsOver(rect))
+				bg = Input.GetMouseButton(0) ? ButtonDown : ButtonOver;
+			UiGlyphs.Fill(rect, bg);
+			float s = UiGlyphs.CellSize;
+			if (rect.width >= 2f * s && rect.height >= s * 0.75f)
+			{
+				float y = rect.center.y - s / 2f;
+				UiGlyphs.Text(rect.x + 2f, y, "[", ButtonBracket);
+				UiGlyphs.Text(rect.xMax - s / 2f - 2f, y, "]", ButtonBracket);
+			}
+			return false;
+		}
+	}
+}

@@ -313,6 +313,30 @@ namespace ASCIIWorld.GameTests
 				Spikes.Note("UI fonts loaded from: " + UiFonts.LastSource);
 			}, 5));
 			steps.Add(("Screenshot_m4-ui-font", () => Screenshot("m4-ui-font"), 3));
+			steps.Add(("ThemeReplacesVanillaFrames", () =>
+			{
+				Check.True(Interface.Theme.On, "the window theme is off");
+				// The prefixes draw, which Unity allows only inside OnGUI, so check that they are attached.
+				foreach ((System.Reflection.MethodBase m, string prefix) in new (System.Reflection.MethodBase, string)[]
+				{
+					(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawWindowBackground), new[] { typeof(Rect) }), nameof(Interface.Theme.WindowBackgroundPrefix)),
+					(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawMenuSection)), nameof(Interface.Theme.MenuSectionPrefix)),
+					(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawButtonGraphic)), nameof(Interface.Theme.ButtonGraphicPrefix)),
+				})
+				{
+					HarmonyLib.Patches info = Harmony.GetPatchInfo(m);
+					Check.True(info != null && info.Prefixes.Any(p => p.PatchMethod.Name == prefix), $"{m.Name} has no {prefix}");
+				}
+				Find.WindowStack.Add(new Dialog_MessageBox("A message box in the text style, with two buttons below, a frame around it, and vanilla's own text inside.", "Accept", null, "Cancel", null, "ASCIIWorld"));
+			}, 5));
+			steps.Add(("Screenshot_m4-theme-dialog", () => Screenshot("m4-theme-dialog"), 3));
+			steps.Add((null, () =>
+			{
+				Find.WindowStack.TryRemove(typeof(Dialog_MessageBox), doCloseSound: false);
+				Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Work"), playSound: false);
+			}, 5));
+			steps.Add(("Screenshot_m4-theme-work", () => Screenshot("m4-theme-work"), 3));
+			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
 			steps.Add(("SpikeLatLong", () =>
 			{

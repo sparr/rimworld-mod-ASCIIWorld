@@ -9,6 +9,17 @@ using Verse;
 
 namespace ASCIIWorld
 {
+	// Set once Glyphs has initialized. Code that can run before the game's StaticConstructorOnStartup
+	// phase (such as UI drawn on the loading screen) checks this instead of touching Glyphs, whose
+	// static constructor would otherwise run then, with no defs loaded.
+	public static class GlyphsState
+	{
+		public static bool Initialized;
+
+		// Glyphs.Active, without initializing Glyphs early.
+		public static bool Active => Initialized && Glyphs.Active;
+	}
+
 	// What to draw for one thing or cell: a glyph code and two colors.
 	public struct Look
 	{
@@ -44,6 +55,9 @@ namespace ASCIIWorld
 			try
 			{
 				Rebuild();
+				GlyphsState.Initialized = true;
+				// Rebuild's UiFonts.Apply ran before Initialized was set, so apply them now.
+				UiFonts.Apply();
 			}
 			catch (Exception e)
 			{

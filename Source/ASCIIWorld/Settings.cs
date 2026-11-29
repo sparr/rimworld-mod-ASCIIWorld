@@ -57,15 +57,13 @@ namespace ASCIIWorld
 			DefDatabase<PaletteDef>.GetNamedSilentFail(palette) ?? DefDatabase<PaletteDef>.AllDefsListForReading.FirstOrDefault();
 
 		// The variant actually drawn: the set's native square font when "per set" is on and it has one.
-		public SquareVariant EffectiveSquareVariant
+		public SquareVariant EffectiveSquareVariant => EffectiveSquareVariantFor(FontSetDef);
+
+		public SquareVariant EffectiveSquareVariantFor(FontSetDef set)
 		{
-			get
-			{
-				FontSetDef set = FontSetDef;
-				if (squareVariantPerSet && set != null && set.squares.Any(s => s.variant == SquareVariant.Native))
-					return SquareVariant.Native;
-				return squareVariant;
-			}
+			if (squareVariantPerSet && set != null && set.squares.Any(s => s.variant == SquareVariant.Native))
+				return SquareVariant.Native;
+			return squareVariant;
 		}
 
 		public ColorOptions ColorOptions() => new ColorOptions
@@ -94,6 +92,7 @@ namespace ASCIIWorld
 		public float blinkPeriod = 0.5f;
 		public bool cellCycling = true;
 		public float cycleInterval = 1f;
+		public bool themeWindows = true; // vanilla windows, sections, and buttons in the text style
 		public bool showMapLabels; // names under pawns, and stack counts and quality under things; off by default for a text-only map
 
 		public override void ExposeData()
@@ -109,6 +108,7 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref cellCycling, "cellCycling", true);
 			Scribe_Values.Look(ref cycleInterval, "cycleInterval", 1f);
 			Scribe_Values.Look(ref showMapLabels, "showMapLabels", false);
+			Scribe_Values.Look(ref themeWindows, "themeWindows", true);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
 			{
 				display = display ?? new DisplayOptions();

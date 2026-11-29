@@ -17,7 +17,7 @@ namespace ASCIIWorld
 	// color on the background, as roguelikes show remembered tiles; lit cells keep their colors.
 	public static class Lighting
 	{
-		public static bool Banded => Glyphs.Active && Glyphs.Sixteen;
+		public static bool Banded => GlyphsState.Active && Glyphs.Sixteen;
 
 		public static bool IsDark(Map map, IntVec3 c) => c.InBounds(map) && map.glowGrid.PsychGlowAt(c) == PsychGlow.Dark;
 
@@ -73,12 +73,12 @@ namespace ASCIIWorld
 			relevantChangeTypes = (ulong)MapMeshFlagDefOf.Roofs | (ulong)MapMeshFlagDefOf.GroundGlow;
 		}
 
-		public override bool Visible => Glyphs.Active && !Glyphs.Sixteen && DebugViewSettings.drawLightingOverlay;
+		public override bool Visible => GlyphsState.Active && !Glyphs.Sixteen && DebugViewSettings.drawLightingOverlay;
 
 		public override void Regenerate()
 		{
 			ClearSubMeshes(MeshParts.All);
-			if (!Glyphs.Active || Glyphs.Sixteen)
+			if (!GlyphsState.Active || Glyphs.Sixteen)
 				return;
 			Map map = Map;
 			float y = AltitudeLayer.LightingOverlay.AltitudeFor();
