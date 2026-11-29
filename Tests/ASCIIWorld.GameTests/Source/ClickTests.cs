@@ -393,6 +393,34 @@ namespace ASCIIWorld.GameTests
 				Find.WindowStack.TryRemove(typeof(FloatMenu), doCloseSound: false);
 				InputDriver.Move(Neutral);
 			}, 2));
+
+			// A forbid drag over the scene: the things it would forbid and the dragged
+			// rectangle's edge as cell backgrounds (DragHighlights), in a screenshot mid-drag.
+			Vector2 CellUI(IntVec3 c) => c.ToVector3Shifted().MapToUIPosition();
+			IntVec3 from = IntVec3.Invalid, to = IntVec3.Invalid;
+			steps.Add((null, () =>
+			{
+				IntVec3 at = spawned["colonist"].Position;
+				from = at + new IntVec3(-5, 0, -3);
+				to = at + new IntVec3(5, 0, 3);
+				// Nothing selected, so the inspect pane does not cover the mouseover readout.
+				Find.Selector.ClearSelection();
+				// Both ends on screen, wherever earlier steps or other mods left the camera.
+				Find.CameraDriver.SetRootPosAndSize(at.ToVector3Shifted(), 7f);
+				Find.DesignatorManager.Select(DesignatorUtility.FindAllowedDesignator<Designator_Forbid>());
+			}, 4));
+			steps.Add((null, () => InputDriver.Move(CellUI(from)), 3));
+			steps.Add((null, () => InputDriver.Button(CellUI(from), true), 3));
+			steps.Add((null, () => InputDriver.Move(CellUI(to)), 4));
+			steps.Add(("DragShowsCells", () =>
+				Check.True(Find.DesignatorManager.Dragger.Dragging, $"the forbid drag did not start; pump error {InputDriver.PumpError ?? "none"}"), 0));
+			steps.Add(("Screenshot_m6-drag-forbid", () => MapTests.Screenshot("m6-drag-forbid"), 3));
+			steps.Add((null, () => InputDriver.Button(CellUI(to), false), 3));
+			steps.Add((null, () =>
+			{
+				Find.DesignatorManager.Deselect();
+				InputDriver.Move(Neutral);
+			}, 2));
 		}
 	}
 }

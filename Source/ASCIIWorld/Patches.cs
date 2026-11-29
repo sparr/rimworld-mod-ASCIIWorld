@@ -128,6 +128,7 @@ namespace ASCIIWorld
 			Interface.MessageLog.Apply(harmony);
 			Interface.Menus.Apply(harmony);
 			FlatWorld.Apply(harmony);
+			DragHighlights.Apply(harmony);
 			Interface.EdgeDeadZones.Apply(harmony);
 			Interface.ResearchList.Apply(harmony);
 			harmony.Patch(AccessTools.Method(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI)),

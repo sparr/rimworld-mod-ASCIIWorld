@@ -69,6 +69,8 @@ namespace ASCIIWorld.Interface
 		// one fits.
 		public static bool DrawBoxPrefix(Rect rect)
 		{
+			if (DragHighlights.SuppressBox)
+				return false;
 			if (!On || rect.width < UiGlyphs.CellSize || rect.height < 2f * UiGlyphs.CellSize)
 				return true;
 			UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, GUI.color);
