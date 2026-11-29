@@ -143,6 +143,9 @@ namespace ASCIIWorld.Interface
 			var backdrop = new HarmonyMethod(typeof(GridText), nameof(TranspilerOverMap));
 			var resource = new HarmonyMethod(typeof(GridText), nameof(TranspilerResource));
 			MethodBase resourceSimple = AccessTools.Method(typeof(ResourceReadout), nameof(ResourceReadout.DrawResourceSimple));
+			var readout = new HarmonyMethod(typeof(GridText), nameof(TranspilerReadout));
+			harmony.Patch(AccessTools.Method(typeof(MouseoverReadout), nameof(MouseoverReadout.MouseoverReadoutOnGUI)), transpiler: readout);
+			harmony.Patch(AccessTools.Method(typeof(MouseoverReadout), "DrawGas"), transpiler: readout);
 			MethodBase dateOnGUI = AccessTools.Method(typeof(DateReadout), nameof(DateReadout.DateOnGUI));
 			foreach (MethodBase m in Targets())
 				if (m != null && m != dateOnGUI)
@@ -161,6 +164,9 @@ namespace ASCIIWorld.Interface
 
 		public static IEnumerable<CodeInstruction> TranspilerResource(IEnumerable<CodeInstruction> instructions) =>
 			Reroute(instructions, nameof(LabelResource));
+
+		public static IEnumerable<CodeInstruction> TranspilerReadout(IEnumerable<CodeInstruction> instructions) =>
+			Reroute(instructions, nameof(LabelReadout));
 
 		private static IEnumerable<CodeInstruction> Reroute(IEnumerable<CodeInstruction> instructions, string method)
 		{
@@ -185,6 +191,26 @@ namespace ASCIIWorld.Interface
 		public static void Label(Rect rect, string label) => Draw(rect, label, false);
 
 		public static void LabelOverMap(Rect rect, string label) => Draw(rect, label, true);
+
+		// The mouseover readout at the bottom left: vanilla stacks its lines 19 units apart,
+		// upward from 65 units above the screen's bottom; here they stack on consecutive grid
+		// rows, each over a solid backdrop, at full brightness.
+		public static void LabelReadout(Rect rect, string label)
+		{
+			if (!On)
+			{
+				Widgets.Label(rect, label);
+				return;
+			}
+			int line = Mathf.RoundToInt((UI.screenHeight - 65f - rect.y) / 19f);
+			float h = UiGlyphs.CellSize;
+			rect.y = UiGlyphs.SnapY(UI.screenHeight - 65f) - line * h;
+			rect.height = h;
+			Color was = GUI.color;
+			GUI.color = new Color(was.r, was.g, was.b, 1f);
+			Draw(rect, label, true);
+			GUI.color = was;
+		}
 
 		// The resource readout's counts: its rows are 24 units apart inside a group of their
 		// height, so a count snapped to the grid lands below its icon and is clipped. They keep
