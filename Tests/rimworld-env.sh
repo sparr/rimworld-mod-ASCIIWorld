@@ -144,15 +144,23 @@ rw_launch() {
 	local wrap=()
 	[ "$timeout" -gt 0 ] && wrap=(timeout "$timeout")
 
-	local before after status=0 pid
+	local before after status=0 pid unit
 	rw_steam_ok=0
 	before=$(rw_steam_lines)
-	(cd "$copy" && exec systemd-run --user --scope -q -p MemoryMax="$RW_MEMORY_MAX" -- \
+	# A named scope: when the game restarts itself (after the mod list changes), it starts
+	# its replacement and exits, and the replacement stays in this scope.
+	unit="rimworld-$$-$RANDOM"
+	(cd "$copy" && exec systemd-run --user --scope -q --unit="$unit" -p MemoryMax="$RW_MEMORY_MAX" -- \
 		nice -n 19 env -i "${gameenv[@]}" "${wrap[@]}" "$exe" "${args[@]}") \
 		> "$run/stdout.txt" 2>&1 &
 	pid=$!
 	echo "game pid $pid, output in $run"
 	wait "$pid" || status=$?
+	if systemctl --user is-active --quiet "$unit.scope"; then
+		echo "the game restarted itself; waiting for the replacement to exit"
+		while systemctl --user is-active --quiet "$unit.scope"; do sleep 2; done
+		status=0
+	fi
 	after=$(rw_steam_lines)
 
 	if [ -n "$rw_xvfb_pid" ]; then kill "$rw_xvfb_pid" 2>/dev/null || true; rw_xvfb_pid=; fi
