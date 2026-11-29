@@ -93,7 +93,6 @@ namespace ASCIIWorld
 				}, destructive: true));
 
 			Section(l, "ASCIIWorld_SectionDisplay");
-			l.Label(o.Describe());
 			Button(l, "ASCIIWorld_FontSet".Translate(), o.fontSet, DefDatabase<FontSetDef>.AllDefsListForReading.Select(d => (d.LabelCap.ToString(), d.defName)), v => o.fontSet = v);
 			Toggle(l, "ASCIIWorld_NativeSquare", () => o.squareVariantPerSet, v => o.squareVariantPerSet = v, apply: true);
 			Button(l, "ASCIIWorld_SquareVariant".Translate(), o.squareVariant, EnumOptions<SquareVariant>().Where(p => p.Item2 != SquareVariant.Native), v => o.squareVariant = v);
