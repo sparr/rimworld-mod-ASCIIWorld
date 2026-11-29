@@ -580,6 +580,19 @@ namespace ASCIIWorld.GameTests
 				Check.True(l.Code == Glyphs.Code(Glyphs.MapCp437 ? '▓' : '#'), $"a 60% progress bar shows code {l.Code}");
 			}, 2));
 			steps.Add(("Screenshot_m9-marks", () => Screenshot("m9-marks"), 3));
+			// Removing the mod from a save: a saved game names no ASCIIWorld class or def, so it
+			// loads without the mod. (The header's mod list names it, as for any mod, and the
+			// test mod's own classes are not ASCIIWorld's.)
+			steps.Add((null, () => GameDataSaveLoader.SaveGame("asciiworld-removal"), 10));
+			steps.Add(("SaveHoldsNothingOfTheMod", () =>
+			{
+				string text = System.IO.File.ReadAllText(GenFilePaths.FilePathForSavedGame("asciiworld-removal"));
+				var found = System.Text.RegularExpressions.Regex.Matches(text, @"Class=""ASCIIWorld[^""]*""|>ASCIIWorld[^<]*<")
+					.Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value)
+					.Where(v => !v.StartsWith(">ASCIIWorld<") && !v.StartsWith(">ASCIIWorld GameTests<") && !v.StartsWith("Class=\"ASCIIWorld.GameTests."))
+					.Distinct().Take(5).ToList();
+				Check.True(found.Count == 0, "the save names: " + string.Join(", ", found));
+			}, 0));
 			// Spikes, last because the world spike leaves the map.
 			steps.Add((null, () =>
 			{

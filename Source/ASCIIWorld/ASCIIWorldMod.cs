@@ -243,12 +243,4 @@ namespace ASCIIWorld
 			Messages.Message($"ASCIIWorld: {changed} ({Settings.display.Describe()})", MessageTypeDefOf.SilentInput, historical: false);
 		}
 	}
-
-	// Polls the experiment keys during play.
-	public class ExperimentKeys : GameComponent
-	{
-		public ExperimentKeys(Game game) { }
-
-		public override void GameComponentOnGUI() => ASCIIWorldMod.HandleKeys();
-	}
 }

@@ -230,7 +230,12 @@ namespace ASCIIWorld
 		public static void UIRootOnGUIPrefix()
 		{
 			if (GlyphsState.Initialized)
+			{
 				Interface.TextWidgets.UpdateSkin();
+				// The experiment keys, in play and on the main menu. Polled here rather than from a
+				// GameComponent, which saves would record, so removing the mod leaves saves clean.
+				ASCIIWorldMod.HandleKeys();
+			}
 			PixelPerfectCamera.DrawMargins();
 		}
 
