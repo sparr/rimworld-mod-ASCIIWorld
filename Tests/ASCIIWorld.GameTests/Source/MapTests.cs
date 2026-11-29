@@ -421,6 +421,7 @@ namespace ASCIIWorld.GameTests
 			steps.Add((null, () =>
 			{
 				Find.WindowStack.TryRemove(typeof(Dialog_MessageBox), doCloseSound: false);
+				Current.Game.playSettings.useWorkPriorities = true;
 				Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Work"), playSound: false);
 			}, 5));
 			steps.Add(("Screenshot_m4-theme-work", () => Screenshot("m4-theme-work"), 3));

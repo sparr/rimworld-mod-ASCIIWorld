@@ -30,6 +30,10 @@ namespace ASCIIWorld.Interface
 				prefix: new HarmonyMethod(typeof(Chrome), nameof(DrawTextureWithMaterialPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(WidgetsWork), "DrawWorkBoxBackground"),
 				prefix: new HarmonyMethod(typeof(Chrome), nameof(WorkBoxPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(MainTabWindow_Work), nameof(MainTabWindow_Work.DoWindowContents)),
+				transpiler: new HarmonyMethod(typeof(Chrome), nameof(WorkHeaderTranspiler)));
+			harmony.Patch(AccessTools.Method(typeof(MainTabWindow_Work), "DoManualPrioritiesCheckbox"),
+				transpiler: new HarmonyMethod(typeof(Chrome), nameof(WorkHeaderTranspiler)));
 			harmony.Patch(AccessTools.Method(typeof(TabRecord), nameof(TabRecord.Draw)),
 				prefix: new HarmonyMethod(typeof(Chrome), nameof(TabPrefix)),
 				transpiler: new HarmonyMethod(typeof(Chrome), nameof(TabTranspiler)));
@@ -116,6 +120,49 @@ namespace ASCIIWorld.Interface
 			if (p.Ideo != null && p.Ideo.IsWorkTypeConsideredDangerous(workDef))
 				UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), UiGlyphs.Pixel(rect.y - h / 4f), w / 2f, h / 2f), '!', Glyphs.Literal("Yellow", "F0DC50"));
 			return false;
+		}
+
+		// The Work tab's header. With manual priorities on, the line the column order hints
+		// ("<= higher priority", "lower priority =>") take holds the priority description
+		// instead, which vanilla puts under the checkbox, where it is cut off.
+		public static IEnumerable<CodeInstruction> WorkHeaderTranspiler(IEnumerable<CodeInstruction> instructions)
+		{
+			MethodInfo label = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) });
+			MethodInfo tagged = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) });
+			MethodInfo ours = AccessTools.Method(typeof(Chrome), nameof(WorkHeaderLabel));
+			MethodInfo oursTagged = AccessTools.Method(typeof(Chrome), nameof(WorkHeaderLabelTagged));
+			foreach (CodeInstruction i in instructions)
+			{
+				if (i.Calls(label))
+					i.operand = ours;
+				else if (i.Calls(tagged))
+					i.operand = oursTagged;
+				yield return i;
+			}
+		}
+
+		public static void WorkHeaderLabelTagged(Rect rect, TaggedString text) => WorkHeaderLabel(rect, text.Resolve());
+
+		public static void WorkHeaderLabel(Rect rect, string text)
+		{
+			if (!Theme.On || !Current.Game.playSettings.useWorkPriorities)
+			{
+				Widgets.Label(rect, text);
+				return;
+			}
+			if (text == "PriorityOneDoneFirst".Translate().Resolve())
+				return;
+			if (text.StartsWith("<= "))
+			{
+				GameFont font = Text.Font;
+				TextAnchor anchor = Text.Anchor;
+				Text.Font = GameFont.Small;
+				Text.Anchor = TextAnchor.UpperLeft;
+				Widgets.Label(new Rect(160f, rect.y, 700f, 30f), "PriorityOneDoneFirst".Translate().Replace("\n", " "));
+				Text.Font = font;
+				Text.Anchor = anchor;
+			}
+			// The lower priority hint is left out with it.
 		}
 
 		// Tabs: a flat tab with [ and ] at its ends. The selected one takes the section's
