@@ -126,7 +126,8 @@ namespace ASCIIWorld.Interface
 				UiGlyphs.TextGlyph(new Rect(x + i * w, y, w, h), c, color);
 		}
 
-		// The slider's rail, a line of ─ along its middle, and the subtle buttons (Chrome).
+		// The slider's rail, a line of ─ along its middle; the subtle buttons (Chrome); tooltips;
+		// and float menu options.
 		public static bool DrawAtlasPrefix(Rect rect, Texture2D atlas)
 		{
 			if (!Theme.On)
@@ -135,6 +136,23 @@ namespace ASCIIWorld.Interface
 			if (Chrome.IsSubtleButton(atlas))
 			{
 				Chrome.SubtleButton(rect);
+				return false;
+			}
+			if (atlas == ActiveTip.TooltipBGAtlas)
+			{
+				UiGlyphs.Fill(rect, Theme.WindowBg);
+				UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, Theme.WindowFrame);
+				return false;
+			}
+			if (atlas == TexUI.FloatMenuOptionBG)
+			{
+				// Drawn over vanilla's fill, before the label: flat, by state. Vanilla dims the
+				// text color of disabled options, which is set by now.
+				Color c = GUI.color;
+				bool disabled = c.r < 0.95f || c.g < 0.95f;
+				Color bg = disabled ? Theme.WindowBg : Mouse.IsOver(rect) ? Theme.ButtonOver : Theme.ButtonBg;
+				bg.a = c.a;
+				UiGlyphs.Fill(rect, bg);
 				return false;
 			}
 			if (atlas != sliderRail)

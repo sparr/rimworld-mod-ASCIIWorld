@@ -399,6 +399,23 @@ namespace ASCIIWorld.GameTests
 			}, 3));
 			steps.Add(("BioTabOpens", () => Check.True(InspectPaneUtility.OpenTab(typeof(ITab_Pawn_Character)) != null, "the Bio tab did not open"), 5));
 			steps.Add(("Screenshot_m4-icons-bio", () => Screenshot("m4-icons-bio"), 3));
+			steps.Add(("MenusAndLetters", () =>
+			{
+				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
+				Find.LetterStack.ReceiveLetter("Visitors", "A letter in the text style.", LetterDefOf.NeutralEvent);
+				Find.LetterStack.ReceiveLetter("Raid", "A threat letter in the text style.", LetterDefOf.ThreatBig);
+				var options = new List<FloatMenuOption>
+				{
+					new FloatMenuOption("An option", () => { }),
+					new FloatMenuOption("Build a wall", () => { }, ThingDefOf.Wall),
+					new FloatMenuOption("A disabled option", null),
+				};
+				Find.WindowStack.Add(new FloatMenu(options, "A float menu"));
+				// Letters fade and drop in over their first second.
+				WaitUntilRealtime = Time.realtimeSinceStartup + 1.5f;
+			}, 5));
+			steps.Add(("Screenshot_m4-menus", () => Screenshot("m4-menus"), 3));
+			steps.Add((null, () => Find.WindowStack.TryRemove(typeof(FloatMenu), doCloseSound: false), 3));
 			steps.Add((null, () => Spikes.Note("textures drawn without a glyph: " + string.Join(" ", Interface.Icons.Unmapped.OrderBy(n => n))), 0));
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
