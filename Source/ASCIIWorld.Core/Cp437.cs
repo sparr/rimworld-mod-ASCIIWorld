@@ -37,5 +37,8 @@ namespace ASCIIWorld.Core
 		public static bool IsAscii(char c) => c >= 0x20 && c < 0x7F;
 
 		public static int CodeOrQuestion(char c) => codes.TryGetValue(c, out int code) ? code : '?';
+
+		// The character for a code, '?' outside the table.
+		public static char Char(int code) => code > 0 && code < Chars.Length ? Chars[code] : '?';
 	}
 }

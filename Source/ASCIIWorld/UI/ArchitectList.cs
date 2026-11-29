@@ -98,7 +98,7 @@ namespace ASCIIWorld.Interface
 			int rows = Mathf.Min(items.Count, maxRows), cols = Mathf.CeilToInt(items.Count / (float)rows);
 			int keyWidth = Mathf.Max(1, items.Max(d => KeyLabel(d).Length));
 			int labelWidth = items.Max(d => d.LabelCap.Length);
-			float colWidth = (keyWidth + 1 + labelWidth + 2) * w;
+			float colWidth = (keyWidth + 1 + 2 + labelWidth + 2) * w;
 			// To the right of the architect window, which ends at 200 (a whole number of text cells).
 			var panel = new Rect(Mathf.Ceil(Window.windowRect.xMax / w) * w, bottom - (rows + 2) * cell, cols * colWidth + 2f * w, (rows + 2) * cell);
 			UiGlyphs.Fill(panel, Theme.WindowBg);
@@ -131,7 +131,19 @@ namespace ASCIIWorld.Interface
 				Color keyColor = disabled || !match ? Glyphs.Literal("DarkGray", "6E6E6E") : Glyphs.Literal("Yellow", "F0DC50");
 				Color labelColor = disabled || !match ? Glyphs.Literal("DarkGray", "6E6E6E") : Glyphs.Literal("White", "FFFFFF");
 				UiGlyphs.Text(r.x + (keyWidth - key.Length) * w, r.y, key, keyColor);
-				UiGlyphs.Text(r.x + (keyWidth + 1) * w, r.y, d.LabelCap, labelColor);
+				// The thing a build designator places, in its map glyph and colors.
+				if (d is Designator_Build b && b.PlacingDef != null)
+				{
+					Look look = b.PlacingDef is ThingDef td ? Glyphs.ForDef(td, b.StuffDef ?? (td.MadeFromStuff ? GenStuff.DefaultStuffFor(td) : null))
+						: b.PlacingDef is TerrainDef ter ? Glyphs.ForTerrain(ter) : default;
+					if (!look.Hidden && look.Code != 0)
+					{
+						var g = new Rect(r.x + (keyWidth + 1) * w, r.y, w, cell);
+						UiGlyphs.Fill(g, look.Bg);
+						UiGlyphs.TextGlyph(g, Core.Cp437.Char(look.Code), disabled || !match ? (Color)Glyphs.Literal("DarkGray", "6E6E6E") : (Color)look.Fg);
+					}
+				}
+				UiGlyphs.Text(r.x + (keyWidth + 3) * w, r.y, d.LabelCap, labelColor);
 				if (!d.tutorTag.NullOrEmpty())
 					UIHighlighter.HighlightOpportunity(r, d.tutorTag);
 				if (over)
