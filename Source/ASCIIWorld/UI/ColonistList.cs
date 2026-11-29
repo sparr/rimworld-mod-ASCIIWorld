@@ -186,6 +186,7 @@ namespace ASCIIWorld.Interface
 			if (!On)
 				return true;
 			float cell = Cell, w = cell / 2f;
+			EdgeDeadZones.Add(rect);
 			bool selected = colonist.Dead ? Find.Selector.IsSelected(colonist.Corpse) : Find.Selector.IsSelected(colonist);
 			Color bg = selected ? Theme.ButtonDown : Mouse.IsOver(rect) ? Theme.ButtonOver : highlight ? Glyphs.Literal("Blue", "283C78") : (Color)Glyphs.BackgroundColor;
 			UiGlyphs.Fill(rect, bg);

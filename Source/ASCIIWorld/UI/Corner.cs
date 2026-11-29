@@ -91,6 +91,7 @@ namespace ASCIIWorld.Interface
 			if (lastTop < 0f)
 				lastTop = bottom - 10f * cell;
 			UiGlyphs.Fill(new Rect(left, lastTop, right - left, bottom - lastTop), Glyphs.BackgroundColor);
+			EdgeDeadZones.Add(new Rect(left, lastTop, UI.screenWidth - left, bottom - lastTop));
 
 			// Play settings, from the bottom up in rows of buttons ToggleSize cells square.
 			cellIndex = 0;

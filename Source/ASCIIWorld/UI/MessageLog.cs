@@ -96,6 +96,7 @@ namespace ASCIIWorld.Interface
 			int lines = Mathf.Min(VisibleLines, history.Count);
 			scroll = Mathf.Clamp(scroll, 0, Mathf.Max(0, history.Count - lines));
 			var panel = new Rect(x0, y0, chars * w, lines * cell);
+			EdgeDeadZones.Add(panel);
 			if (Mouse.IsOver(panel) && Event.current.type == EventType.ScrollWheel)
 			{
 				scroll = Mathf.Clamp(scroll + (Event.current.delta.y < 0f ? 1 : -1), 0, Mathf.Max(0, history.Count - lines));

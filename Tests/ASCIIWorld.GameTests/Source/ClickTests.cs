@@ -266,6 +266,28 @@ namespace ASCIIWorld.GameTests
 				return null;
 			}, () => Check.True(other != null && Find.Selector.IsSelected(other) && Find.Selector.NumSelected == 1, $"selected: {string.Join(", ", Find.Selector.SelectedObjects)}"));
 
+			// Edge scrolling: the mouse over the top colonist line, at the screen's top edge, is
+			// over the interface, not in the map's scroll-up band.
+			steps.Add((null, () =>
+			{
+				List<Vector2> locs = Find.ColonistBar.DrawLocs;
+				if (locs.Count > 0)
+				{
+					// Near the line's top, the part that overlaps the band wherever the grid puts it.
+					var line = new Rect(locs[0], Find.ColonistBar.Size);
+					InputDriver.Move(new Vector2(line.center.x, Mathf.Clamp(line.y + 2f, 1f, line.yMax - 1f)));
+				}
+			}, 4));
+			steps.Add(("TopColonistLineIsNoScrollZone", () =>
+			{
+				Check.True(Find.ColonistBar.DrawLocs.Count > 0, "no colonist lines");
+				Check.True(UI.MousePositionOnUIInverted.y < 20f, $"the top colonist line is at {UI.MousePositionOnUIInverted.y}, not in the scroll-up band");
+				Check.True(Interface.EdgeDeadZones.Contains(UI.MousePositionOnUIInverted), "the top colonist line is not a dead zone");
+				AccessTools.Method(typeof(CameraDriver), "CalculateCurInputDollyVect").Invoke(Find.CameraDriver, null);
+				Check.True((bool)AccessTools.Field(typeof(CameraDriver), "mouseCoveredByUI").GetValue(Find.CameraDriver), "the camera does not see the mouse as over the interface");
+				Check.True(!Interface.EdgeDeadZones.Contains(Neutral), "the middle of the map is a dead zone");
+			}, 1));
+
 			// The corner: a play setting toggles, and a time speed applies.
 			bool zonesBefore = false;
 			steps.Add((null, () => zonesBefore = Find.PlaySettings.showZones, 0));
