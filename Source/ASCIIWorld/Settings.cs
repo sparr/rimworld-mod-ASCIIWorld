@@ -112,6 +112,15 @@ namespace ASCIIWorld
 		public WorldCentering worldCentering = WorldCentering.PrimeMeridian;
 		public bool showMapLabels; // names under pawns, and stack counts and quality under things; off by default for a text-only map
 
+		// Every setting back to its default, except the saved presets.
+		public void ResetToDefaults()
+		{
+			var fresh = new ASCIIWorldSettings();
+			foreach (System.Reflection.FieldInfo f in typeof(ASCIIWorldSettings).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+				if (f.Name != nameof(presets))
+					f.SetValue(this, f.GetValue(fresh));
+		}
+
 		public override void ExposeData()
 		{
 			base.ExposeData();

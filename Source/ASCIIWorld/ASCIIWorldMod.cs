@@ -52,150 +52,59 @@ namespace ASCIIWorld
 		private static IEnumerable<(string, T)> EnumOptions<T>() where T : struct, Enum =>
 			((T[])Enum.GetValues(typeof(T))).Select(v => (v.ToString(), v));
 
+		// A checkbox for one setting, saved when it changes; apply also rebuilds the glyphs.
+		private static void Toggle(Listing_Standard l, string key, Func<bool> get, Action<bool> set, bool apply = false)
+		{
+			bool v = get();
+			string tip = (key + "Tip").CanTranslate() ? (key + "Tip").Translate().ToString() : null;
+			l.CheckboxLabeled(key.Translate(), ref v, tip);
+			if (v == get())
+				return;
+			set(v);
+			if (apply)
+				Changed();
+			else
+				Instance.WriteSettings();
+		}
+
+		private static void Section(Listing_Standard l, string key)
+		{
+			l.Gap(6f);
+			Text.Font = GameFont.Medium;
+			l.Label(key.Translate());
+			Text.Font = GameFont.Small;
+			l.GapLine(4f);
+		}
+
 		public override void DoSettingsWindowContents(Rect inRect)
 		{
 			DisplayOptions o = Settings.display;
-			Rect view = new Rect(0f, 0f, inRect.width - 20f, 1050f);
+			Rect view = new Rect(0f, 0f, inRect.width - 20f, 1000f);
 			Widgets.BeginScrollView(inRect, ref scroll, view);
-			var l = new Listing_Standard();
+			var l = new Listing_Standard { ColumnWidth = (view.width - 34f) / 2f };
 			l.Begin(view);
 
-			bool enabled = Settings.enabled;
-			l.CheckboxLabeled("ASCIIWorld_Enabled".Translate(), ref enabled);
-			if (enabled != Settings.enabled)
-			{
-				Settings.enabled = enabled;
-				Changed();
-			}
-			l.GapLine();
-			l.Label("ASCIIWorld_Display".Translate() + ": " + o.Describe());
+			Toggle(l, "ASCIIWorld_Enabled", () => Settings.enabled, v => Settings.enabled = v, apply: true);
+			if (l.ButtonText("ASCIIWorld_ResetDefaults".Translate()))
+				Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("ASCIIWorld_ResetDefaultsConfirm".Translate(), () =>
+				{
+					Settings.ResetToDefaults();
+					Changed();
+				}, destructive: true));
+
+			Section(l, "ASCIIWorld_SectionDisplay");
+			l.Label(o.Describe());
 			Button(l, "ASCIIWorld_FontSet".Translate(), o.fontSet, DefDatabase<FontSetDef>.AllDefsListForReading.Select(d => (d.LabelCap.ToString(), d.defName)), v => o.fontSet = v);
-			bool perSet = o.squareVariantPerSet;
-			l.CheckboxLabeled("ASCIIWorld_NativeSquare".Translate(), ref perSet, "ASCIIWorld_NativeSquareTip".Translate());
-			if (perSet != o.squareVariantPerSet)
-			{
-				o.squareVariantPerSet = perSet;
-				Changed();
-			}
+			Toggle(l, "ASCIIWorld_NativeSquare", () => o.squareVariantPerSet, v => o.squareVariantPerSet = v, apply: true);
 			Button(l, "ASCIIWorld_SquareVariant".Translate(), o.squareVariant, EnumOptions<SquareVariant>().Where(p => p.Item2 != SquareVariant.Native), v => o.squareVariant = v);
 			Button(l, "ASCIIWorld_PaletteMode".Translate(), o.paletteMode, new[] { ("Truecolor", PaletteMode.Truecolor), ("16-color", PaletteMode.Sixteen) }, v => o.paletteMode = v);
 			Button(l, "ASCIIWorld_Palette".Translate(), o.palette, DefDatabase<PaletteDef>.AllDefsListForReading.Select(d => (d.LabelCap.ToString(), d.defName)), v => o.palette = v);
 			Button(l, "ASCIIWorld_Background".Translate(), o.background, EnumOptions<BackgroundMode>(), v => o.background = v);
 			Button(l, "ASCIIWorld_TruecolorSource".Translate(), o.truecolorSource, EnumOptions<TruecolorSource>(), v => o.truecolorSource = v);
-			bool bright = o.brightForegrounds;
-			l.CheckboxLabeled("ASCIIWorld_BrightForegrounds".Translate(), ref bright);
-			if (bright != o.brightForegrounds)
-			{
-				o.brightForegrounds = bright;
-				Changed();
-			}
+			Toggle(l, "ASCIIWorld_BrightForegrounds", () => o.brightForegrounds, v => o.brightForegrounds = v, apply: true);
 			Button(l, "ASCIIWorld_Cp437".Translate(), o.cp437, EnumOptions<Cp437Level>(), v => o.cp437 = v);
 
-			l.GapLine();
-			bool pixel = Settings.pixelPerfectZoom, snap = Settings.snapPawns;
-			l.CheckboxLabeled("ASCIIWorld_PixelPerfect".Translate(), ref pixel, "ASCIIWorld_PixelPerfectTip".Translate());
-			l.CheckboxLabeled("ASCIIWorld_SnapPawns".Translate(), ref snap);
-			float threshold = Settings.creatureSizeThreshold;
-			l.Label("ASCIIWorld_SizeThreshold".Translate(threshold.ToString("0.00")));
-			threshold = Mathf.Round(l.Slider(threshold, 0.1f, 4f) * 20f) / 20f;
-			l.Label("ASCIIWorld_BlinkPeriod".Translate(Settings.blinkPeriod.ToString("0.00")));
-			float blink = Mathf.Round(l.Slider(Settings.blinkPeriod, 0.2f, 2f) * 20f) / 20f;
-			bool theme = Settings.themeWindows;
-			l.CheckboxLabeled("ASCIIWorld_ThemeWindows".Translate(), ref theme, "ASCIIWorld_ThemeWindowsTip".Translate());
-			if (theme != Settings.themeWindows)
-			{
-				Settings.themeWindows = theme;
-				Instance.WriteSettings();
-			}
-			bool snapWin = Settings.snapWindows;
-			l.CheckboxLabeled("ASCIIWorld_SnapWindows".Translate(), ref snapWin, "ASCIIWorld_SnapWindowsTip".Translate());
-			if (snapWin != Settings.snapWindows)
-			{
-				Settings.snapWindows = snapWin;
-				Instance.WriteSettings();
-			}
-			bool status = Settings.statusLine;
-			l.CheckboxLabeled("ASCIIWorld_StatusLine".Translate(), ref status, "ASCIIWorld_StatusLineTip".Translate());
-			if (status != Settings.statusLine)
-			{
-				Settings.statusLine = status;
-				Instance.WriteSettings();
-			}
-			bool archList = Settings.architectList;
-			l.CheckboxLabeled("ASCIIWorld_ArchitectList".Translate(), ref archList, "ASCIIWorld_ArchitectListTip".Translate());
-			if (archList != Settings.architectList)
-			{
-				Settings.architectList = archList;
-				Instance.WriteSettings();
-			}
-			bool cmdBar = Settings.commandBar;
-			l.CheckboxLabeled("ASCIIWorld_CommandBar".Translate(), ref cmdBar, "ASCIIWorld_CommandBarTip".Translate());
-			if (cmdBar != Settings.commandBar)
-			{
-				Settings.commandBar = cmdBar;
-				Instance.WriteSettings();
-			}
-			bool colList = Settings.colonistList;
-			l.CheckboxLabeled("ASCIIWorld_ColonistList".Translate(), ref colList, "ASCIIWorld_ColonistListTip".Translate());
-			if (colList != Settings.colonistList)
-			{
-				Settings.colonistList = colList;
-				Instance.WriteSettings();
-			}
-			bool msgLog = Settings.messageLog;
-			l.CheckboxLabeled("ASCIIWorld_MessageLog".Translate(), ref msgLog, "ASCIIWorld_MessageLogTip".Translate());
-			if (msgLog != Settings.messageLog)
-			{
-				Settings.messageLog = msgLog;
-				Instance.WriteSettings();
-			}
-			bool panel = Settings.sidePanel, lettered = Settings.letteredMenus;
-			l.CheckboxLabeled("ASCIIWorld_SidePanel".Translate(), ref panel, "ASCIIWorld_SidePanelTip".Translate());
-			l.CheckboxLabeled("ASCIIWorld_LetteredMenus".Translate(), ref lettered, "ASCIIWorld_LetteredMenusTip".Translate());
-			if (panel != Settings.sidePanel || lettered != Settings.letteredMenus)
-			{
-				Settings.sidePanel = panel;
-				Settings.letteredMenus = lettered;
-				Instance.WriteSettings();
-			}
-			Button(l, "ASCIIWorld_WorldView".Translate(), Settings.worldView, EnumOptions<WorldViewMode>(), v => Settings.worldView = v);
-			Button(l, "ASCIIWorld_WorldProjection".Translate(), Settings.worldProjection, EnumOptions<Projection>(), v => Settings.worldProjection = v);
-			Button(l, "ASCIIWorld_WorldCentering".Translate(), Settings.worldCentering, EnumOptions<WorldCentering>(), v => Settings.worldCentering = v);
-			bool resList = Settings.researchList;
-			l.CheckboxLabeled("ASCIIWorld_ResearchList".Translate(), ref resList, "ASCIIWorld_ResearchListTip".Translate());
-			if (resList != Settings.researchList)
-			{
-				Settings.researchList = resList;
-				Instance.WriteSettings();
-			}
-			bool labels = Settings.showMapLabels;
-			l.CheckboxLabeled("ASCIIWorld_ShowMapLabels".Translate(), ref labels, "ASCIIWorld_ShowMapLabelsTip".Translate());
-			if (labels != Settings.showMapLabels)
-			{
-				Settings.showMapLabels = labels;
-				Instance.WriteSettings();
-			}
-			bool cycling = Settings.cellCycling;
-			l.CheckboxLabeled("ASCIIWorld_CellCycling".Translate(), ref cycling, "ASCIIWorld_CellCyclingTip".Translate());
-			l.Label("ASCIIWorld_CycleInterval".Translate(Settings.cycleInterval.ToString("0.00")));
-			float interval = Mathf.Round(l.Slider(Settings.cycleInterval, 0.25f, 4f) * 20f) / 20f;
-			if (blink != Settings.blinkPeriod || cycling != Settings.cellCycling || interval != Settings.cycleInterval)
-			{
-				Settings.blinkPeriod = blink;
-				Settings.cellCycling = cycling;
-				Settings.cycleInterval = interval;
-				Instance.WriteSettings();
-			}
-			if (pixel != Settings.pixelPerfectZoom || snap != Settings.snapPawns || threshold != Settings.creatureSizeThreshold)
-			{
-				Settings.pixelPerfectZoom = pixel;
-				Settings.snapPawns = snap;
-				Settings.creatureSizeThreshold = threshold;
-				Changed();
-			}
-
-			l.GapLine();
-			l.Label("ASCIIWorld_Presets".Translate());
+			Section(l, "ASCIIWorld_Presets");
 			Rect save = l.GetRect(Text.LineHeight + 6f);
 			newPresetName = Widgets.TextField(save.LeftPart(0.7f), newPresetName);
 			if (Widgets.ButtonText(save.RightPart(0.28f), "ASCIIWorld_SavePreset".Translate()) && !newPresetName.NullOrEmpty())
@@ -220,12 +129,55 @@ namespace ASCIIWorld
 					Instance.WriteSettings();
 				}
 			}
-			l.GapLine();
+
+			Section(l, "ASCIIWorld_SectionMap");
+			Toggle(l, "ASCIIWorld_PixelPerfect", () => Settings.pixelPerfectZoom, v => Settings.pixelPerfectZoom = v, apply: true);
+			Toggle(l, "ASCIIWorld_SnapPawns", () => Settings.snapPawns, v => Settings.snapPawns = v, apply: true);
+			Toggle(l, "ASCIIWorld_ShowMapLabels", () => Settings.showMapLabels, v => Settings.showMapLabels = v);
+			Toggle(l, "ASCIIWorld_CellCycling", () => Settings.cellCycling, v => Settings.cellCycling = v);
+			l.Label("ASCIIWorld_SizeThreshold".Translate(Settings.creatureSizeThreshold.ToString("0.00")));
+			float threshold = Mathf.Round(l.Slider(Settings.creatureSizeThreshold, 0.1f, 4f) * 20f) / 20f;
+			l.Label("ASCIIWorld_BlinkPeriod".Translate(Settings.blinkPeriod.ToString("0.00")));
+			float blink = Mathf.Round(l.Slider(Settings.blinkPeriod, 0.2f, 2f) * 20f) / 20f;
+			l.Label("ASCIIWorld_CycleInterval".Translate(Settings.cycleInterval.ToString("0.00")));
+			float interval = Mathf.Round(l.Slider(Settings.cycleInterval, 0.25f, 4f) * 20f) / 20f;
+			if (blink != Settings.blinkPeriod || interval != Settings.cycleInterval)
+			{
+				Settings.blinkPeriod = blink;
+				Settings.cycleInterval = interval;
+				Instance.WriteSettings();
+			}
+			if (threshold != Settings.creatureSizeThreshold)
+			{
+				Settings.creatureSizeThreshold = threshold;
+				Changed();
+			}
+
+			l.NewColumn();
+			Section(l, "ASCIIWorld_SectionInterface");
+			Toggle(l, "ASCIIWorld_ThemeWindows", () => Settings.themeWindows, v => Settings.themeWindows = v);
+			Toggle(l, "ASCIIWorld_SnapWindows", () => Settings.snapWindows, v => Settings.snapWindows = v);
+			Toggle(l, "ASCIIWorld_StatusLine", () => Settings.statusLine, v => Settings.statusLine = v);
+			Toggle(l, "ASCIIWorld_MessageLog", () => Settings.messageLog, v => Settings.messageLog = v);
+			Toggle(l, "ASCIIWorld_ColonistList", () => Settings.colonistList, v => Settings.colonistList = v);
+			Toggle(l, "ASCIIWorld_CommandBar", () => Settings.commandBar, v => Settings.commandBar = v);
+			Toggle(l, "ASCIIWorld_SidePanel", () => Settings.sidePanel, v => Settings.sidePanel = v);
+			Toggle(l, "ASCIIWorld_ArchitectList", () => Settings.architectList, v => Settings.architectList = v);
+			Toggle(l, "ASCIIWorld_ResearchList", () => Settings.researchList, v => Settings.researchList = v);
+			Toggle(l, "ASCIIWorld_LetteredMenus", () => Settings.letteredMenus, v => Settings.letteredMenus = v);
+
+			Section(l, "ASCIIWorld_SectionWorld");
+			Button(l, "ASCIIWorld_WorldView".Translate(), Settings.worldView, EnumOptions<WorldViewMode>(), v => Settings.worldView = v);
+			Button(l, "ASCIIWorld_WorldProjection".Translate(), Settings.worldProjection, EnumOptions<Projection>(), v => Settings.worldProjection = v);
+			Button(l, "ASCIIWorld_WorldCentering".Translate(), Settings.worldCentering, EnumOptions<WorldCentering>(), v => Settings.worldCentering = v);
+
+			Section(l, "ASCIIWorld_SectionTools");
 			if (l.ButtonText("ASCIIWorld_FallbackReport".Translate()))
 				Log.Message(Glyphs.FallbackReport());
 			l.End();
 			Widgets.EndScrollView();
 		}
+
 
 		[DebugAction("ASCIIWorld", "Glyph fallback report", allowedGameStates = AllowedGameStates.Entry | AllowedGameStates.Playing)]
 		public static void DebugFallbackReport() => Log.Message(Glyphs.FallbackReport());

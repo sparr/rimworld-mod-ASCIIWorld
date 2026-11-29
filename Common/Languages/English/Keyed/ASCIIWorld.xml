@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 	<ASCIIWorld_Enabled>Draw the map in glyphs</ASCIIWorld_Enabled>
-	<ASCIIWorld_Display>Display</ASCIIWorld_Display>
 	<ASCIIWorld_FontSet>Font set</ASCIIWorld_FontSet>
 	<ASCIIWorld_NativeSquare>Use the font set's own square font when it has one</ASCIIWorld_NativeSquare>
 	<ASCIIWorld_NativeSquareTip>When off, or when the set has no square font, square glyphs are made from the set's text font as chosen below.</ASCIIWorld_NativeSquareTip>
@@ -46,6 +45,13 @@
 	<ASCIIWorld_WorldCentering>Flat world map central meridian</ASCIIWorld_WorldCentering>
 	<ASCIIWorld_ResearchList>Show research as a text list</ASCIIWorld_ResearchList>
 	<ASCIIWorld_ResearchListTip>The research tab's projects as a list grouped by tech level, with each project's status and progress, instead of the tree.</ASCIIWorld_ResearchListTip>
+	<ASCIIWorld_ResetDefaults>Reset to defaults</ASCIIWorld_ResetDefaults>
+	<ASCIIWorld_ResetDefaultsConfirm>Reset every ASCIIWorld setting to its default? Saved presets are kept.</ASCIIWorld_ResetDefaultsConfirm>
+	<ASCIIWorld_SectionDisplay>Display</ASCIIWorld_SectionDisplay>
+	<ASCIIWorld_SectionMap>Map</ASCIIWorld_SectionMap>
+	<ASCIIWorld_SectionInterface>Interface</ASCIIWorld_SectionInterface>
+	<ASCIIWorld_SectionWorld>World map</ASCIIWorld_SectionWorld>
+	<ASCIIWorld_SectionTools>Tools</ASCIIWorld_SectionTools>
 	<ASCIIWorld_ShowMapLabels>Show labels under pawns and things</ASCIIWorld_ShowMapLabels>
 	<ASCIIWorld_ShowMapLabelsTip>Pawn names, and stack counts and quality under items. Off hides them on the map; the colonist bar and other windows keep theirs.</ASCIIWorld_ShowMapLabelsTip>
 	<ASCIIWorld_ThemeWindows>Draw windows and buttons in the text style</ASCIIWorld_ThemeWindows>
