@@ -87,6 +87,22 @@ namespace ASCIIWorld.Interface
 				if (!l.Hidden)
 					byTexture[d.uiIcon] = new Entry { Look = l };
 			}
+			// Faction icons: @ in the color vanilla tints them with, as settlements are on the
+			// world map.
+			foreach (FactionDef f in DefDatabase<FactionDef>.AllDefsListForReading)
+			{
+				Texture2D icon;
+				try
+				{
+					icon = f.FactionIcon;
+				}
+				catch
+				{
+					continue;
+				}
+				if (icon != null && icon != BaseContent.BadTex && !byTexture.ContainsKey(icon))
+					byTexture[icon] = new Entry { Glyph = '@', Tint = true, Look = new Look { Code = Glyphs.Code('@'), Fg = Glyphs.Literal("White", "FFFFFF"), Bg = Glyphs.BackgroundColor } };
+			}
 			// The authored icons win over a thing's icon at the same texture.
 			foreach (UiIconDef def in DefDatabase<UiIconDef>.AllDefsListForReading)
 			{
