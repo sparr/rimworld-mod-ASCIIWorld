@@ -83,6 +83,13 @@ namespace ASCIIWorld.GameTests
 				Check.Equal("AssetBundle", UiFonts.LastSource, "1.6 UI font source");
 #endif
 			});
+			Runner.Run("4a", "GlyphExtensionWins", () =>
+			{
+				GlyphSpec beer = Glyphs.SpecFor(DefDatabase<ThingDef>.GetNamed("Beer"));
+				Check.Equal('Ω', beer.Glyph, "beer's glyph, from Patches/GlyphExtension.xml");
+				Check.Equal('O', beer.Ascii, "beer's ASCII glyph");
+				Check.Equal("GlyphExtension", beer.FgRule, "the rule beer's color comes from");
+			});
 			Runner.Run("4a", "NoModLogProblemsAtStartup", () =>
 			{
 				var problems = Runner.ModLogProblems();

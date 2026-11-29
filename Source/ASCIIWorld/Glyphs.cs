@@ -108,6 +108,10 @@ namespace ASCIIWorld
 			if (!specs.TryGetValue(def, out GlyphSpec s))
 			{
 				s = classifier.Classify(FactsFor(def));
+				// A def's own GlyphExtension wins over the rules.
+				GlyphExtension ext = def.GetModExtension<GlyphExtension>();
+				if (ext != null)
+					s = ext.Apply(s);
 				specs[def] = s;
 			}
 			return s;

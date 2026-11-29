@@ -38,6 +38,82 @@ namespace ASCIIWorld
 		};
 	}
 
+	// A def's glyph set by the def itself, for other mods (or patches written for them):
+	//   <modExtensions>
+	//     <li Class="ASCIIWorld.GlyphExtension">
+	//       <glyph>Ω</glyph><ascii>O</ascii>
+	//       <fg><ansi>LightMagenta</ansi><rgb>E678E6</rgb></fg>
+	//     </li>
+	//   </modExtensions>
+	// Every field is optional; the ones given win over the glyph rules, and the rest come from
+	// the rules as usual. docs/MODDING.md describes the fields.
+	public class GlyphExtension : DefModExtension
+	{
+		public string glyph;
+		public string ascii;
+		public string glyphLarge;
+		public string asciiLarge;
+		public ColorSpec fg;
+		public ColorSpec bg;
+		public bool? hidden;
+		public LinkStyle? link;
+		public PatternKind? pattern;
+
+		public override IEnumerable<string> ConfigErrors()
+		{
+			foreach (string e in base.ConfigErrors())
+				yield return e;
+			foreach ((string name, string value) in new[] { ("glyph", glyph), ("glyphLarge", glyphLarge) })
+				if (value != null && (value.Length != 1 || !Cp437.Contains(value[0])))
+					yield return $"GlyphExtension {name} \"{value}\" is not one code page 437 character";
+			foreach ((string name, string value) in new[] { ("ascii", ascii), ("asciiLarge", asciiLarge) })
+				if (value != null && (value.Length != 1 || !Cp437.IsAscii(value[0])))
+					yield return $"GlyphExtension {name} \"{value}\" is not one ASCII character";
+		}
+
+		// The rules' spec with this extension's fields over it.
+		public GlyphSpec Apply(GlyphSpec s)
+		{
+			var r = new GlyphSpec
+			{
+				Glyph = s.Glyph, Ascii = s.Ascii, GlyphLarge = s.GlyphLarge, AsciiLarge = s.AsciiLarge,
+				Fg = s.Fg, Bg = s.Bg, Hidden = s.Hidden, Fallback = s.Fallback, Link = s.Link, Pattern = s.Pattern,
+				GlyphRule = s.GlyphRule, FgRule = s.FgRule, BgRule = s.BgRule,
+			};
+			if (!glyph.NullOrEmpty())
+			{
+				r.Glyph = glyph[0];
+				r.Ascii = !ascii.NullOrEmpty() ? ascii[0] : Cp437.IsAscii(glyph[0]) ? glyph[0] : s.Ascii;
+				r.Fallback = false;
+				r.GlyphRule = "GlyphExtension";
+			}
+			else if (!ascii.NullOrEmpty())
+				r.Ascii = ascii[0];
+			if (!glyphLarge.NullOrEmpty())
+			{
+				r.GlyphLarge = glyphLarge[0];
+				r.AsciiLarge = !asciiLarge.NullOrEmpty() ? asciiLarge[0] : Cp437.IsAscii(glyphLarge[0]) ? glyphLarge[0] : r.Ascii;
+			}
+			if (fg != null)
+			{
+				r.Fg = fg;
+				r.FgRule = "GlyphExtension";
+			}
+			if (bg != null)
+			{
+				r.Bg = bg;
+				r.BgRule = "GlyphExtension";
+			}
+			if (hidden.HasValue)
+				r.Hidden = hidden.Value;
+			if (link.HasValue)
+				r.Link = link.Value;
+			if (pattern.HasValue)
+				r.Pattern = pattern.Value;
+			return r;
+		}
+	}
+
 	public class ColorRuleDef : Def
 	{
 		public int priority;

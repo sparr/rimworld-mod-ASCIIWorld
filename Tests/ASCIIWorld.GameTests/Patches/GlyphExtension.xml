@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A GlyphExtension on a vanilla def, as another mod or a patch for one would add it:
+     StartupTests checks that beer shows it in place of its glyph rule. -->
+<Patch>
+	<Operation Class="PatchOperationAddModExtension">
+		<xpath>Defs/ThingDef[defName="Beer"]</xpath>
+		<value>
+			<li Class="ASCIIWorld.GlyphExtension">
+				<glyph>Ω</glyph>
+				<ascii>O</ascii>
+				<fg><ansi>LightMagenta</ansi><rgb>E678E6</rgb></fg>
+			</li>
+		</value>
+	</Operation>
+</Patch>
