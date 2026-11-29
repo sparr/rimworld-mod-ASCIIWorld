@@ -6,6 +6,7 @@ using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.Steam;
 
 namespace ASCIIWorld.Interface
 {
@@ -146,6 +147,10 @@ namespace ASCIIWorld.Interface
 			var readout = new HarmonyMethod(typeof(GridText), nameof(TranspilerReadout));
 			harmony.Patch(AccessTools.Method(typeof(MouseoverReadout), nameof(MouseoverReadout.MouseoverReadoutOnGUI)), transpiler: readout);
 			harmony.Patch(AccessTools.Method(typeof(MouseoverReadout), "DrawGas"), transpiler: readout);
+			harmony.Patch(AccessTools.Method(typeof(ResourceReadout), nameof(ResourceReadout.ResourceReadoutOnGUI)),
+				prefix: new HarmonyMethod(typeof(GridText), nameof(ResourceReadoutPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(VersionControl), nameof(VersionControl.DrawInfoInCorner)),
+				prefix: new HarmonyMethod(typeof(GridText), nameof(InfoInCornerPrefix)));
 			MethodBase dateOnGUI = AccessTools.Method(typeof(DateReadout), nameof(DateReadout.DateOnGUI));
 			foreach (MethodBase m in Targets())
 				if (m != null && m != dateOnGUI)
@@ -154,6 +159,7 @@ namespace ASCIIWorld.Interface
 			// its date strings before the languages have loaded and logs an error for each. Vanilla
 			// fills them again after loading, so the patch waits until then.
 			LongEventHandler.ExecuteWhenFinished(() => harmony.Patch(dateOnGUI, transpiler: backdrop));
+			ownHarmony = harmony;
 		}
 
 		public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
@@ -161,6 +167,9 @@ namespace ASCIIWorld.Interface
 
 		public static IEnumerable<CodeInstruction> TranspilerOverMap(IEnumerable<CodeInstruction> instructions) =>
 			Reroute(instructions, nameof(LabelOverMap));
+
+		public static IEnumerable<CodeInstruction> TranspilerCorner(IEnumerable<CodeInstruction> instructions) =>
+			Reroute(instructions, nameof(LabelCorner));
 
 		public static IEnumerable<CodeInstruction> TranspilerResource(IEnumerable<CodeInstruction> instructions) =>
 			Reroute(instructions, nameof(LabelResource));
@@ -192,9 +201,30 @@ namespace ASCIIWorld.Interface
 
 		public static void LabelOverMap(Rect rect, string label) => Draw(rect, label, true);
 
+		// Labels other mods add to the corner's version text: from the screen's left edge when
+		// they are within a cell of it.
+		public static void LabelCorner(Rect rect, string label)
+		{
+			if (!On)
+			{
+				Widgets.Label(rect, label);
+				return;
+			}
+			if (rect.x < UiGlyphs.CellSize)
+				rect.x = 0f;
+			// Translucent text (vanilla's corner text is at half alpha) as an opaque dimmer color,
+			// so that the backdrop hides the map.
+			Color was = GUI.color;
+			Color opaque = Color.Lerp((Color)Glyphs.BackgroundColor, was, was.a);
+			opaque.a = 1f;
+			GUI.color = opaque;
+			Draw(rect, label, true);
+			GUI.color = was;
+		}
+
 		// The mouseover readout at the bottom left: vanilla stacks its lines 19 units apart,
-		// upward from 65 units above the screen's bottom; here they stack on consecutive grid
-		// rows, each over a solid backdrop, at full brightness.
+		// upward from 65 units above the screen's bottom and 15 from its left; here they stack
+		// on consecutive grid rows from the corner, each over a solid backdrop, at full brightness.
 		public static void LabelReadout(Rect rect, string label)
 		{
 			if (!On)
@@ -204,7 +234,9 @@ namespace ASCIIWorld.Interface
 			}
 			int line = Mathf.RoundToInt((UI.screenHeight - 65f - rect.y) / 19f);
 			float h = UiGlyphs.CellSize;
-			rect.y = UiGlyphs.SnapY(UI.screenHeight - 65f) - line * h;
+			// In the screen's bottom left corner: the first line rests on the main-button bar.
+			rect.x = 0f;
+			rect.y = UI.screenHeight - 35f - (line + 1) * h;
 			rect.height = h;
 			Color was = GUI.color;
 			GUI.color = new Color(was.r, was.g, was.b, 1f);
@@ -216,6 +248,125 @@ namespace ASCIIWorld.Interface
 		// height, so a count snapped to the grid lands below its icon and is clipped. They keep
 		// vanilla's vertical place, beside the icon.
 		public static void LabelResource(Rect rect, string label) => Draw(rect, label, true, multiline: true);
+
+		private static int resourceScroll;
+		private static readonly MethodInfo versionExtraInfo = AccessTools.Method(typeof(VersionControl), "GetVersionExtraInfo");
+
+		// The resource readout (vanilla's uncategorized one): a row per resource in the screen's
+		// top left corner, its map glyph and count over a solid background. The categorized
+		// readout keeps vanilla's layout, with its counts on the grid (LabelResource).
+		public static bool ResourceReadoutPrefix()
+		{
+			if (!On || Prefs.ResourceReadoutCategorized || Event.current.type == EventType.Layout || Current.ProgramState != ProgramState.Playing
+				|| Find.MainTabsRoot.OpenTab == MainButtonDefOf.Menu || Find.CurrentMap == null)
+				return true;
+			float h = UiGlyphs.CellSize, w = h / 2f;
+			var rows = new List<(ThingDef def, string count)>();
+			int longest = 1;
+			foreach (KeyValuePair<ThingDef, int> a in Find.CurrentMap.resourceCounter.AllCountedAmounts)
+			{
+				if (a.Value <= 0 && !a.Key.resourceReadoutAlwaysShow)
+					continue;
+				string count = a.Value.ToStringCached();
+				longest = Mathf.Max(longest, count.Length);
+				rows.Add((a.Key, count));
+			}
+			if (rows.Count == 0)
+				return false;
+			float y0 = UiGlyphs.OriginY;
+			int fit = Mathf.Max(1, Mathf.FloorToInt((UI.screenHeight - 200f - y0) / h));
+			int shown = Mathf.Min(fit, rows.Count);
+			float width = h + w + longest * w + w;
+			var panel = new Rect(0f, y0, width, shown * h);
+			EdgeDeadZones.Add(panel);
+			if (Mouse.IsOver(panel) && Event.current.type == EventType.ScrollWheel)
+			{
+				resourceScroll += Event.current.delta.y > 0f ? 1 : -1;
+				Event.current.Use();
+			}
+			resourceScroll = Mathf.Clamp(resourceScroll, 0, rows.Count - shown);
+			Text.Font = GameFont.Small;
+			for (int k = 0; k < shown; k++)
+			{
+				(ThingDef def, string count) = rows[resourceScroll + k];
+				var r = new Rect(0f, y0 + k * h, width, h);
+				UiGlyphs.FillToEdges(r, Glyphs.BackgroundColor);
+				Widgets.ThingIcon(new Rect(0f, r.y, h, h), def);
+				UiGlyphs.Text(h + w, r.y, count, Color.white);
+				if (Mouse.IsOver(r))
+					TooltipHandler.TipRegion(r, def.LabelCap + ": " + def.description.CapitalizeFirst());
+			}
+			return false;
+		}
+
+		// The version and build date vanilla shows in the top left corner of the main menu and
+		// the escape menu, on the grid from the corner over a solid background, dimmed as vanilla
+		// dims them.
+		private static Harmony ownHarmony;
+		private static bool cornerPostfixesPatched;
+
+		// Lines other mods add under the version in the corner (Harmony's own version, say):
+		// their labels on the grid over a backdrop, as the version's are. Mods patch the corner
+		// after this mod's patches are applied, so this waits for its first draw.
+		private static void PatchCornerPostfixes()
+		{
+			cornerPostfixesPatched = true;
+			MethodBase corner = AccessTools.Method(typeof(VersionControl), nameof(VersionControl.DrawInfoInCorner));
+			HarmonyLib.Patches info = Harmony.GetPatchInfo(corner);
+			if (info == null || ownHarmony == null)
+				return;
+			var backdrop = new HarmonyMethod(typeof(GridText), nameof(TranspilerCorner));
+			foreach (Patch p in info.Postfixes)
+			{
+				if (p.owner == ownHarmony.Id)
+					continue;
+				try
+				{
+					ownHarmony.Patch(p.PatchMethod, transpiler: backdrop);
+				}
+				catch (System.Exception e)
+				{
+					Log.Warning($"[ASCIIWorld] corner text of {p.owner} not on the grid: {e.Message}");
+				}
+			}
+		}
+
+		public static bool InfoInCornerPrefix()
+		{
+			if (!Theme.On)
+				return true;
+			if (!cornerPostfixesPatched)
+				PatchCornerPostfixes();
+			string text = "VersionIndicator".Translate(VersionControl.CurrentVersionString);
+			string extra = versionExtraInfo?.Invoke(null, null) as string;
+			if (!extra.NullOrEmpty())
+				text += " (" + extra + ")";
+			text += "\n" + "CompiledOn".Translate(VersionControl.CurrentBuildDate.ToString("MMM d yyyy"));
+			if (SteamManager.Initialized)
+				text += "\n" + "LoggedIntoSteamAs".Translate(SteamUtility.SteamPersonaName);
+			float h = UiGlyphs.CellSize, w = h / 2f, y = UiGlyphs.OriginY;
+			Text.Font = GameFont.Small;
+			Color dim = Color.Lerp((Color)Glyphs.BackgroundColor, Color.white, 0.6f);
+			foreach (string line in text.Split('\n'))
+			{
+				if (AllCp437(line))
+				{
+					UiGlyphs.FillToEdges(new Rect(0f, y, (line.Length + 1) * w, h), Glyphs.BackgroundColor);
+					UiGlyphs.Text(0f, y, line, dim);
+				}
+				else
+				{
+					float width = Text.CalcSize(line).x + w;
+					UiGlyphs.FillToEdges(new Rect(0f, y, width, h), Glyphs.BackgroundColor);
+					GUI.color = dim;
+					Widgets.Label(new Rect(0f, y, width, h), line);
+					GUI.color = Color.white;
+				}
+				y += h;
+			}
+			Current.Root.gameObject.GetComponent<LatestVersionGetter>()?.DrawAt(new Rect(0f, y, 330f, 999f));
+			return false;
+		}
 
 		// One row of text glyphs ending at x = right, at y, over a backdrop unless the caller
 		// has filled the row itself. Text outside CP437

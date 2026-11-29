@@ -43,6 +43,8 @@ namespace ASCIIWorld.Interface
 		// button is down, so that a drag moves freely and snaps when it is let go.
 		// GenUI.DrawMouseAttachment's immediate window ID, as WindowStack stores it (negated).
 		private const int MouseAttachmentId = -34003428;
+		// LearningReadout's immediate window, likewise.
+		private const int LearningReadoutId = -76136312;
 
 		public static void WindowOnGUIPrefix(Window __instance)
 		{
@@ -51,6 +53,14 @@ namespace ASCIIWorld.Interface
 			// The icon and label following the mouse (GenUI.DrawMouseAttachment) follow it smoothly.
 			if (__instance.ID == MouseAttachmentId)
 				return;
+			// The learning helper, vanilla's 8 units in from the top right corner: in the corner.
+			// Its text snaps to the grid's rows inside it.
+			if (__instance.ID == LearningReadoutId)
+			{
+				Rect lr = __instance.windowRect;
+				__instance.windowRect = new Rect(UI.screenWidth - lr.width, 0f, lr.width, lr.height);
+				return;
+			}
 			Rect r = __instance.windowRect;
 			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
 			// Immediate windows (the learning helper, info boxes) are re-placed by vanilla every

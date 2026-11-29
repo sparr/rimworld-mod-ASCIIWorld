@@ -76,7 +76,8 @@ namespace ASCIIWorld.Interface
 				return;
 			Color was = GUI.color;
 			GUI.color = color;
-			GUI.DrawTextureWithTexCoords(r, square, Uv(Cp437.CodeOrQuestion(c)));
+			if (!DrawEnlarged(r, square, Cp437.CodeOrQuestion(c), color))
+				GUI.DrawTextureWithTexCoords(r, square, Uv(Cp437.CodeOrQuestion(c)));
 			GUI.color = was;
 		}
 
@@ -87,7 +88,8 @@ namespace ASCIIWorld.Interface
 				return;
 			Color was = GUI.color;
 			GUI.color = color;
-			GUI.DrawTextureWithTexCoords(r, square, Uv(code));
+			if (!DrawEnlarged(r, square, code, color))
+				GUI.DrawTextureWithTexCoords(r, square, Uv(code));
 			GUI.color = was;
 		}
 
@@ -112,6 +114,21 @@ namespace ASCIIWorld.Interface
 			GUI.color = was;
 		}
 
+		// Fills r, and the background out to any screen edge less than a cell away, so that
+		// panels on the grid along an edge leave no strip of the map between them and the edge
+		// (the grid's rows meet the main-button bar, so the top row rarely starts at 0).
+		public static void FillToEdges(Rect r, Color color)
+		{
+			float c = CellSize;
+			float left = r.x > 0f && r.x < c ? 0f : r.x;
+			float top = r.y > 0f && r.y < c ? 0f : r.y;
+			float right = UI.screenWidth - r.xMax is float dr && dr > 0f && dr < c ? UI.screenWidth : r.xMax;
+			float bottom = UI.screenHeight - r.yMax is float db && db > 0f && db < c ? UI.screenHeight : r.yMax;
+			if (left != r.x || top != r.y || right != r.xMax || bottom != r.yMax)
+				Fill(Rect.MinMaxRect(left, top, right, bottom), Glyphs.BackgroundColor);
+			Fill(r, color);
+		}
+
 		public enum Lines { Single, Double }
 
 		// The nearest UI coordinate on a whole screen pixel. Runs of glyphs with their edges on
@@ -125,8 +142,72 @@ namespace ASCIIWorld.Interface
 				return;
 			Color was = GUI.color;
 			GUI.color = color;
-			GUI.DrawTextureWithTexCoords(r, text, Uv(Cp437.CodeOrQuestion(c)));
+			if (!DrawEnlarged(r, text, Cp437.CodeOrQuestion(c), color))
+				GUI.DrawTextureWithTexCoords(r, text, Uv(Cp437.CodeOrQuestion(c)));
 			GUI.color = was;
+		}
+
+		private static readonly System.Collections.Generic.Dictionary<(Texture2D, int), System.Collections.Generic.List<RectInt>> inkRuns =
+			new System.Collections.Generic.Dictionary<(Texture2D, int), System.Collections.Generic.List<RectInt>>();
+		private static readonly System.Collections.Generic.Dictionary<Texture2D, Color32[]> atlasPixels =
+			new System.Collections.Generic.Dictionary<Texture2D, Color32[]>();
+
+		// A bitmap glyph drawn larger than its atlas cell, as solid rectangles: one per run of
+		// ink texels in a row, with edges on whole pixels. 1.7's interface drawing samples every
+		// texture bilinearly whatever its filter mode, which blurs an enlarged glyph and lets
+		// the neighboring cells' ink bleed into its edges. False when the glyph is not enlarged.
+		private static bool DrawEnlarged(Rect r, Texture2D tex, int code, Color color)
+		{
+			if (tex == null || !(loadedFor?.Bitmap ?? false))
+				return false;
+			int cw = tex.width / 16, ch = tex.height / 16;
+			if (r.width * Prefs.UIScale <= cw * 1.01f && r.height * Prefs.UIScale <= ch * 1.01f)
+				return false;
+			if (!inkRuns.TryGetValue((tex, code), out var runs))
+			{
+				if (!atlasPixels.TryGetValue(tex, out Color32[] px))
+				{
+					try
+					{
+						px = tex.GetPixels32();
+					}
+					catch (System.Exception)
+					{
+						px = null;
+					}
+					atlasPixels[tex] = px;
+				}
+				runs = new System.Collections.Generic.List<RectInt>();
+				if (px != null)
+				{
+					for (int y = 0; y < ch; y++)
+					{
+						int row = ((15 - (code >> 4)) * ch + (ch - 1 - y)) * tex.width + (code & 15) * cw;
+						int start = -1;
+						for (int x = 0; x <= cw; x++)
+						{
+							bool ink = x < cw && px[row + x].a >= 128;
+							if (ink && start < 0)
+								start = x;
+							else if (!ink && start >= 0)
+							{
+								runs.Add(new RectInt(start, y, x - start, 1));
+								start = -1;
+							}
+						}
+					}
+				}
+				inkRuns[(tex, code)] = runs;
+			}
+			float sx = r.width / cw, sy = r.height / ch;
+			foreach (RectInt run in runs)
+			{
+				float x0 = Pixel(r.x + run.x * sx), x1 = Pixel(r.x + run.xMax * sx);
+				float y0 = Pixel(r.y + run.y * sy), y1 = Pixel(r.y + (run.y + 1) * sy);
+				if (x1 > x0 && y1 > y0)
+					Fill(new Rect(x0, y0, x1 - x0, y1 - y0), color);
+			}
+			return true;
 		}
 
 		private static readonly System.Collections.Generic.Dictionary<(Texture2D, char, char), Vector4> inkMargins =

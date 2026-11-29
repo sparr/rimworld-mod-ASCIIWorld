@@ -79,7 +79,9 @@ namespace ASCIIWorld.Interface
 		{
 			if (!On || Current.ProgramState != ProgramState.Playing)
 				return true;
-			if (history.Count == 0)
+			// The escape menu shows the game's version in the same corner, as vanilla hides the
+			// resource readout there for.
+			if (history.Count == 0 || Find.MainTabsRoot.OpenTab == MainButtonDefOf.Menu)
 				return false;
 			float cell = Cell, w = cell / 2f;
 			float x0 = Mathf.Ceil(Messages.MessagesTopLeftStandard.x / w) * w;
@@ -114,7 +116,7 @@ namespace ASCIIWorld.Interface
 				if (Event.current.type == EventType.Repaint)
 					Lines.Add(((object)e.Message ?? e.Letter, r));
 				bool over = Mouse.IsOver(r);
-				UiGlyphs.Fill(r, over ? Theme.ButtonOver : (Color)Glyphs.BackgroundColor);
+				UiGlyphs.FillToEdges(r, over ? Theme.ButtonOver : (Color)Glyphs.BackgroundColor);
 				float age = Time.realtimeSinceStartup - e.RealTime;
 				if (age < 0.6f)
 					UiGlyphs.Fill(r, new Color(0.94f, 0.86f, 0.31f, 0.5f * (1f - age / 0.6f)));

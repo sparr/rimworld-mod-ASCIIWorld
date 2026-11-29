@@ -145,7 +145,7 @@ namespace ASCIIWorld.Interface
 					label = c.LabelCap;
 				break;
 			}
-			UiGlyphs.Fill(r, Glyphs.BackgroundColor);
+			UiGlyphs.FillToEdges(r, Glyphs.BackgroundColor);
 			char line = UiGlyphs.LineDrawing ? '─' : '-';
 			string text = label.Length > RowChars - 6 ? label.Substring(0, RowChars - 6) : label;
 			string head = new string(line, 2) + " " + text + " ";
@@ -189,7 +189,7 @@ namespace ASCIIWorld.Interface
 			EdgeDeadZones.Add(rect);
 			bool selected = colonist.Dead ? Find.Selector.IsSelected(colonist.Corpse) : Find.Selector.IsSelected(colonist);
 			Color bg = selected ? Theme.ButtonDown : Mouse.IsOver(rect) ? Theme.ButtonOver : highlight ? Glyphs.Literal("Blue", "283C78") : (Color)Glyphs.BackgroundColor;
-			UiGlyphs.Fill(rect, bg);
+			UiGlyphs.FillToEdges(rect, bg);
 			float x = rect.x;
 			// The pawn's glyph, as on the map.
 			Look look = Glyphs.ForPawn(colonist);
