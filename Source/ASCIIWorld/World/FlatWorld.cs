@@ -403,28 +403,74 @@ namespace ASCIIWorld
 			return false;
 		}
 
-		// One glyph per cell through IMGUI, about 3 ms of CPU a frame for a 1920 by 1080 screen
-		// (one mesh for the whole terrain drew wrong colors and no glyphs in Waylith's IMGUI pass).
+		// The terrain in cached chunk textures (WorldChunks), one draw per visible chunk; cells
+		// of chunks not built yet draw one by one. The selected and hovered tiles are then drawn
+		// over the chunks in every cell that shows them.
 		private static void DrawTerrainCells(PlanetLayer layer, int selectedId, int mouseId)
 		{
 			UiGlyphs.Fill(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight), Glyphs.BackgroundColor);
-			Color32 ground = Glyphs.BackgroundColor;
+			WorldView v = View;
+			float cell = Cell;
+			int pixelsPerCell = Mathf.RoundToInt(cell * Prefs.UIScale);
+			var key = (v.Projection, v.CentralMeridian, v.DegreesPerCell, layer, Glyphs.Generation, UiGlyphs.SquareAtlas, pixelsPerCell);
+			(long x0, long y0) = v.PlaneCell(0, 0);
+			(long left, long top) = v.PlaneCell(-col0, -row0);
+			(long right, long bottom) = v.PlaneCell(cols - col0 - 1, rows - row0);
+			(long cxFirst, long cyTop) = WorldChunks.ChunkOf(left, top);
+			(long cxLast, long cyBottom) = WorldChunks.ChunkOf(right, bottom);
+			Color was = GUI.color;
+			GUI.color = Color.white;
+			for (long cy = cyTop; cy >= cyBottom; cy--)
+				for (long cx = cxFirst; cx <= cxLast; cx++)
+				{
+					Texture2D tex = WorldChunks.Get(key, (cx, cy), pixelsPerCell, (px, py) =>
+					{
+						int t = TileIn((int)(px - x0), (int)(y0 - py));
+						return t < 0 ? (Look?)null : WorldGlyphs.For(layer, t);
+					});
+					int dc = (int)(cx * WorldChunks.Size - x0), dr = (int)(y0 - (cy * WorldChunks.Size + WorldChunks.Size - 1));
+					if (tex != null)
+					{
+						Rect r = CellRect(dc, dr);
+						GUI.DrawTexture(new Rect(r.x, r.y, WorldChunks.Size * cell, WorldChunks.Size * cell), tex);
+					}
+					else
+					{
+						GUI.color = was;
+						for (int row = 0; row < WorldChunks.Size; row++)
+							for (int col = 0; col < WorldChunks.Size; col++)
+								DrawCell(layer, dc + col, dr + row, null);
+						GUI.color = Color.white;
+					}
+				}
+			GUI.color = was;
+			if (selectedId < 0 && mouseId < 0)
+				return;
 			for (int dr = -row0; dr <= rows - row0; dr++)
 				for (int dc = -col0; dc < cols - col0; dc++)
 				{
 					int t = TileIn(dc, dr);
-					if (t < 0)
-						continue;
-					Rect r = CellRect(dc, dr);
-					Look look = WorldGlyphs.For(layer, t);
-					if (t == selectedId)
-						UiGlyphs.Fill(r, Theme.ButtonDown);
-					else if (t == mouseId)
-						UiGlyphs.Fill(r, Theme.ButtonOver);
-					else if (look.Bg.r != ground.r || look.Bg.g != ground.g || look.Bg.b != ground.b)
-						UiGlyphs.Fill(r, look.Bg);
-					UiGlyphs.SquareCode(r, look.Code, look.Fg);
+					if (t >= 0 && (t == selectedId || t == mouseId))
+						DrawCell(layer, dc, dr, t == selectedId ? Theme.ButtonDown : Theme.ButtonOver);
 				}
+		}
+
+		// One cell drawn through IMGUI, over bg when given.
+		private static void DrawCell(PlanetLayer layer, int dc, int dr, Color? bg)
+		{
+			if (!OnScreen(dc, dr))
+				return;
+			int t = TileIn(dc, dr);
+			if (t < 0)
+				return;
+			Rect r = CellRect(dc, dr);
+			Look look = WorldGlyphs.For(layer, t);
+			Color32 ground = Glyphs.BackgroundColor;
+			if (bg.HasValue)
+				UiGlyphs.Fill(r, bg.Value);
+			else if (look.Bg.r != ground.r || look.Bg.g != ground.g || look.Bg.b != ground.b)
+				UiGlyphs.Fill(r, look.Bg);
+			UiGlyphs.SquareCode(r, look.Code, look.Fg);
 		}
 
 		private static void Trail(WorldPath path, PlanetLayer layer, Color color)
