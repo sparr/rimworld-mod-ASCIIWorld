@@ -70,6 +70,10 @@ namespace ASCIIWorld.Interface
 					UiGlyphs.Fill(r, bg);
 				};
 			MainMenu.Register(painters);
+			// The chosen storyteller's highlight: a frame.
+			Texture2D storytellerHighlight = ContentFinder<Texture2D>.Get("UI/HeroArt/Storytellers/Highlight", reportFailure: false);
+			if (storytellerHighlight != null)
+				painters[storytellerHighlight] = r => UiGlyphs.Frame(r, UiGlyphs.Lines.Double, Glyphs.Literal("White", "FFFFFF"));
 			// Schedule hours: the assignment's color with its initial, as the plan's one letter
 			// per hour. Wide rects (the assignment selector's buttons) keep only the color, since
 			// vanilla labels them.

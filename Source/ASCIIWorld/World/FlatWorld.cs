@@ -27,7 +27,8 @@ namespace ASCIIWorld
 
 		public static bool Active =>
 			GlyphsState.Active && ASCIIWorldMod.Settings.worldView == WorldViewMode.Flat
-			&& Current.ProgramState == ProgramState.Playing && WorldRendererUtility.WorldSelected && UiGlyphs.Ready;
+			&& (Current.ProgramState == ProgramState.Playing || Current.ProgramState == ProgramState.Entry && Find.World != null)
+			&& WorldRendererUtility.WorldSelected && UiGlyphs.Ready;
 
 		public static void Apply(Harmony harmony)
 		{

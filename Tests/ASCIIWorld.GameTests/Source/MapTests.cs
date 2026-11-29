@@ -6,6 +6,7 @@ using System.Reflection;
 using ASCIIWorld.Core;
 using HarmonyLib;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -95,6 +96,11 @@ namespace ASCIIWorld.GameTests
 
 		public static void MenuPostfix()
 		{
+			if (phase == 3 && Event.current.type == EventType.Repaint)
+			{
+				Flow();
+				return;
+			}
 			if (phase != 0 || Event.current.type != EventType.Repaint || LongEventHandler.AnyEventNowOrWaiting)
 				return;
 			foreach (Window w in Find.WindowStack.Windows.ToList())
@@ -140,7 +146,115 @@ namespace ASCIIWorld.GameTests
 			}
 			else if (phase == 2 && frames > 10)
 			{
-				Runner.Finish("startup tests, the main menu, and the loading screen");
+				phase = 3;
+				frames = 0;
+			}
+		}
+
+		// The start of a new colony: each page in turn, through vanilla's own
+		// next-page checks, with a screenshot of each; the world is generated on the way, and
+		// the site page shows the flat world map.
+		private static readonly MethodInfo canDoNext = AccessTools.Method(typeof(Page), "CanDoNext");
+		private static readonly MethodInfo doNext = AccessTools.Method(typeof(Page), "DoNext");
+		private static int flowStep;
+		private static Type waitingFor;
+
+		private static void Next()
+		{
+			Page page = Find.WindowStack.WindowOfType<Page>();
+			if (page != null && (bool)canDoNext.Invoke(page, null))
+				doNext.Invoke(page, null);
+		}
+
+		private static void Flow()
+		{
+			frames++;
+			if (waitingFor != null)
+			{
+				if (LongEventHandler.AnyEventNowOrWaiting || Find.WindowStack.WindowOfType<Page>()?.GetType() != waitingFor)
+				{
+					// A confirmation on the way, such as settling near another faction's settlement
+					// (which depends on the random site): confirm, as a player choosing it would.
+					if (!LongEventHandler.AnyEventNowOrWaiting && Find.WindowStack.WindowOfType<Dialog_MessageBox>() is Dialog_MessageBox box)
+					{
+						box.buttonAAction?.Invoke();
+						box.Close(doCloseSound: false);
+					}
+					if (frames > 3000)
+					{
+						var why = new System.Text.StringBuilder();
+						PlanetTile site = Find.WorldInterface?.SelectedTile ?? PlanetTile.Invalid;
+						bool valid = site.Valid && TileFinder.IsValidTileForNewSettlement(site, why);
+						Runner.Run("4a", "NewColonyFlow", () => throw new TestFailure($"never reached {waitingFor.Name}; at {Find.WindowStack.WindowOfType<Page>()?.GetType().Name ?? "no page"}; selected tile {site}, valid {valid} {why}"));
+						Runner.Finish("startup tests, the main menu, and part of the new colony flow");
+					}
+					return;
+				}
+				waitingFor = null;
+				frames = 0;
+			}
+			if (frames < 40)
+				return;
+			frames = 0;
+			switch (flowStep++)
+			{
+				case 0:
+					Find.WindowStack.Add(new Page_SelectScenario());
+					waitingFor = typeof(Page_SelectScenario);
+					break;
+				case 1:
+					MapTests.Screenshot("m6-start-scenario");
+					break;
+				case 2:
+					Next();
+					waitingFor = typeof(Page_SelectStoryteller);
+					break;
+				case 3:
+				{
+					// What a player picks before the page lets them on: a difficulty and a save mode.
+					Page page = Find.WindowStack.WindowOfType<Page_SelectStoryteller>();
+					AccessTools.Field(typeof(Page_SelectStoryteller), "difficulty").SetValue(page, DifficultyDefOf.Rough);
+					AccessTools.Field(typeof(Page_SelectStoryteller), "difficultyValues").SetValue(page, new Difficulty(DifficultyDefOf.Rough));
+					Find.GameInitData.permadeathChosen = true;
+					Find.GameInitData.permadeath = false;
+					MapTests.Screenshot("m6-start-storyteller");
+					break;
+				}
+				case 4:
+					Next();
+					waitingFor = typeof(Page_CreateWorldParams);
+					break;
+				case 5:
+					MapTests.Screenshot("m6-start-world");
+					break;
+				case 6:
+					Next();
+					waitingFor = typeof(Page_SelectStartingSite);
+					break;
+				case 7:
+					// As the page's "Select random site" button does, until vanilla accepts the tile.
+					for (int i = 0; i < 50; i++)
+					{
+						Find.WorldInterface.SelectedTile = TileFinder.RandomStartingTile();
+						if (TileFinder.IsValidTileForNewSettlement(Find.WorldInterface.SelectedTile, new System.Text.StringBuilder()))
+							break;
+					}
+					Find.WorldCameraDriver.JumpTo(Find.WorldGrid.GetTileCenter(Find.WorldInterface.SelectedTile));
+					Runner.Run("4a", "StartSiteUsesTheFlatMap", () => Check.True(FlatWorld.Active, "the site selection does not show the flat world map"));
+					break;
+				case 8:
+					MapTests.Screenshot("m6-start-site");
+					break;
+				case 9:
+					Next();
+					waitingFor = typeof(Page_ConfigureStartingPawns);
+					break;
+				case 10:
+					MapTests.Screenshot("m6-start-pawns");
+					break;
+				default:
+					Runner.Finish("startup tests, the main menu, the loading screen, and the new colony flow");
+					break;
 			}
 		}
 	}

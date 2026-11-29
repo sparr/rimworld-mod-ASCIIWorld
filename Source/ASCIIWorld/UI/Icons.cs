@@ -103,6 +103,19 @@ namespace ASCIIWorld.Interface
 				if (icon != null && icon != BaseContent.BadTex && !byTexture.ContainsKey(icon))
 					byTexture[icon] = new Entry { Glyph = '@', Tint = true, Look = new Look { Code = Glyphs.Code('@'), Fg = Glyphs.Literal("White", "FFFFFF"), Bg = Glyphs.BackgroundColor } };
 			}
+			// Storytellers: their initial, in a color for each of vanilla's three.
+			foreach (StorytellerDef st in DefDatabase<StorytellerDef>.AllDefsListForReading)
+			{
+				string label = st.LabelCap.RawText ?? st.defName;
+				char initial = label.Length > 0 ? label[0] : '?';
+				Color32 color = st.defName == "Cassandra" ? Glyphs.Literal("LightRed", "FF6450")
+					: st.defName == "Phoebe" ? Glyphs.Literal("LightGreen", "64DC64")
+					: st.defName == "Randy" ? Glyphs.Literal("Yellow", "F0DC50")
+					: Glyphs.Literal("White", "FFFFFF");
+				foreach (Texture2D tex in new[] { st.portraitTinyTex, st.portraitLargeTex })
+					if (tex != null && !byTexture.ContainsKey(tex))
+						byTexture[tex] = new Entry { Glyph = initial, Look = new Look { Code = Glyphs.Code(initial), Fg = color, Bg = Glyphs.BackgroundColor } };
+			}
 			// The authored icons win over a thing's icon at the same texture.
 			foreach (UiIconDef def in DefDatabase<UiIconDef>.AllDefsListForReading)
 			{

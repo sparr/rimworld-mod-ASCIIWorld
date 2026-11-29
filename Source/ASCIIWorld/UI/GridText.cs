@@ -52,6 +52,9 @@ namespace ASCIIWorld.Interface
 			typeof(ITab_Pawn_Health), typeof(HealthCardUtility), typeof(ITab_Pawn_Gear), typeof(ITab_Pawn_Needs), typeof(NeedsCardUtility),
 			typeof(Need), typeof(ITab_Pawn_Social), typeof(SocialCardUtility), typeof(ITab_Pawn_Log), typeof(ITab_Pawn_Log_Utility),
 			typeof(ITab_Pawn_Training), typeof(ITab_Pawn_Guest), typeof(ITab_Pawn_Prisoner), typeof(ITab_Pawn_Visitor),
+			// The start-of-game pages (step 11).
+			typeof(Page), typeof(Page_SelectScenario), typeof(ScenarioUI), typeof(Page_SelectStoryteller), typeof(StorytellerUI),
+			typeof(Page_CreateWorldParams), typeof(Page_SelectStartingSite), typeof(Page_ConfigureStartingPawns),
 		};
 
 		private static readonly MethodInfo widgetsLabelTagged = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) });
