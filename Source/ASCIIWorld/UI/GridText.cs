@@ -93,9 +93,10 @@ namespace ASCIIWorld.Interface
 
 		public static void LabelOverMap(Rect rect, string label) => Draw(rect, label, true);
 
-		// One row of text glyphs ending at x = right, at y, over a backdrop. Text outside CP437
+		// One row of text glyphs ending at x = right, at y, over a backdrop unless the caller
+		// has filled the row itself. Text outside CP437
 		// is drawn in the game's font instead.
-		public static void Row(float right, float y, string label, Color color)
+		public static void Row(float right, float y, string label, Color color, bool backdrop = true)
 		{
 			if (label.NullOrEmpty())
 				return;
@@ -110,9 +111,12 @@ namespace ASCIIWorld.Interface
 				return;
 			}
 			float x = right - plain.Length * w;
-			Color bg = Glyphs.BackgroundColor;
-			bg.a = color.a;
-			UiGlyphs.Fill(new Rect(x, y, plain.Length * w, h), bg);
+			if (backdrop)
+			{
+				Color bg = Glyphs.BackgroundColor;
+				bg.a = color.a;
+				UiGlyphs.Fill(new Rect(x, y, plain.Length * w, h), bg);
+			}
 			UiGlyphs.Text(x, y, plain, color);
 		}
 

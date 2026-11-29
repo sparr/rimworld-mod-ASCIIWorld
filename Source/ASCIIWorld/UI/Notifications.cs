@@ -75,12 +75,39 @@ namespace ASCIIWorld.Interface
 		private static void Row(Letter letter, float y)
 		{
 			float cell = Cell, w = cell / 2f, right = Right;
+			var home = new Rect(right - LetterColumns * cell, y, LetterColumns * cell, cell);
+			bool over = Mouse.IsOver(home);
+			LetterDef def = letter.def;
+			float age = Time.time - letter.arrivalTime;
+			// Vanilla's bounce for letters that ask for it (threats): every 5 seconds after the
+			// first 15, the letter swings out left and back over one second. Here the row moves
+			// in whole text cells.
+			if (def != null && def.bounce && !over && age > 15f && age % 5f < 1f)
+			{
+				float k = 2f * (age % 1f) - 1f;
+				right -= Mathf.Round(UI.screenWidth * 0.06f * (1f - k * k) / w) * w;
+			}
 			var row = new Rect(right - LetterColumns * cell, y, LetterColumns * cell, cell);
 			if (Event.current.type == EventType.Repaint)
-				LetterRows.Add((letter, row));
-			bool over = Mouse.IsOver(row);
-			UiGlyphs.Fill(row, over ? Theme.ButtonOver : (Color)Glyphs.BackgroundColor);
-			Color color = letter.def?.color ?? Color.white;
+				LetterRows.Add((letter, home));
+			Color ground = over ? Theme.ButtonOver : (Color)Glyphs.BackgroundColor;
+			// Vanilla's flash for letters with a flash interval (threats): one second in each
+			// interval, starting a second after arrival, vanilla flashes the screen's edge in the
+			// letter's flash color. Here the letter's row flashes it.
+			if (def != null && def.flashInterval > 0f)
+			{
+				float t = age - 1f;
+				if (t > 0f && t % def.flashInterval < 1f)
+				{
+					Color flash = def.flashColor;
+					flash.a = 1f;
+					ground = Color.Lerp(ground, flash, Pulser.PulseBrightness(1f, 1f, t) * 0.7f);
+				}
+			}
+			if (row.x != home.x)
+				UiGlyphs.Fill(home, Glyphs.BackgroundColor);
+			UiGlyphs.Fill(row, ground);
+			Color color = def?.color ?? Color.white;
 			color.a = 1f;
 			// A block of the letter's color, two cells wide, with its glyph.
 			var block = new Rect(right - 2f * cell, y, 2f * cell, cell);
@@ -90,7 +117,7 @@ namespace ASCIIWorld.Interface
 			int room = (int)((row.width - block.width) / w) - 2;
 			if (label.Length > room)
 				label = label.Substring(0, Mathf.Max(0, room - 2)) + "..";
-			GridText.Row(block.x - w, y, label, Color.white);
+			GridText.Row(block.x - w, y, label, Color.white, backdrop: false);
 			if (!over)
 				return;
 			Find.LetterStack.Notify_LetterMouseover(letter);
