@@ -34,7 +34,7 @@ The built DLLs and atlases are committed, so the repository is a working mod fol
 
 ## Paths on this machine
 
-`test.sh`, `play.sh`, and the builds take machine-specific paths from the environment or from `local.env` in the mod root (gitignored; start from `local.env.example`): `RIMWORLD_DECOMPILED` (extracted game data, for the unit tests), `RIMWORLD_COPIES` (runnable game copies), and `RIMWORLD_WORKSHOP` (Steam's Workshop content for RimWorld, for the Harmony mod the build references). None has a default; each script says which it needs.
+`test.sh`, `play.sh`, and the builds take machine-specific paths from the environment or from `local.env` in the mod root (gitignored; start from `local.env.example`): `RIMWORLD_DECOMPILED` (extracted game data, for the unit tests), `RIMWORLD_COPIES` (runnable game copies), and `RIMWORLD_WORKSHOP` (Steam's Workshop content for RimWorld, for the Harmony mod the build references, and the compatibility run's mods). None has a default; each script says which it needs.
 
 ## Building
 
@@ -47,6 +47,7 @@ The built DLLs and atlases are committed, so the repository is a working mod fol
     ./test.sh 1.6        # one version
     SKIP_GAME=1 ./test.sh
     HEADLESS=1 ./test.sh 1.7
+    COMPAT=1 ./test.sh  # also the map tests with the mods in Tests/compat-mods.txt loaded
 
 1. Stage 2, `Tests/ASCIIWorld.Tests`: xUnit tests of Core. They also load every vanilla def from `$RIMWORLD_DECOMPILED/<version>/data/` (with `ParentName` inheritance and class ancestry from `api/Assembly-CSharp.types.json`) and fail if any def falls back to its label's initial, or lacks an authored 16-color index. `ReportTests` writes `Tests/out/classification-<version>.txt`, every vanilla def with its glyph, colors, and the rules that chose them.
 2. Stage 4, `Tests/ASCIIWorld.GameTests`: a test mod, run in the game copy from `$RIMWORLD_COPIES/<version>/` with `-quicktest`. It does nothing unless the game is started with `-asciiworldtest=<report path>`. It checks the loaded state (4a), then builds a fixed scene in the colony, checks the glyph chosen for each thing in it, and takes a screenshot under each of several display options into `Tests/out/<version>/screenshots/` (4b). Then it clicks the reworked interface (4c, `ClickTests.cs`): synthetic mouse and key input goes into UnityStubs' `InputRuntime` from a coroutine waiting on `WaitForEndOfFrame`, which resumes just before Waylith dispatches the frame's input, so the clicks travel the game's own input path; each click is checked against the game's state (drafted, selected, toggled, time speed, open dialog). On 1.6, which runs on a private Xvfb display, the same input goes to the game's window as X events through `xdotool` (pointer moves relative to the window, buttons and keys through XTEST). A startup check fails if anything logged an error while the game loaded. The panels record the rects they drew in their last repaint for the tests to aim at. It writes a JSON report and quits. A second, short run of each version without `-quicktest` stops at the main menu, closes the first-launch dialog, and takes its screenshot, then one of the loading screen during a long event it queues, then steps through a new colony's pages (generating a world) with a screenshot of each (report in `Tests/out/<version>/menu/`).

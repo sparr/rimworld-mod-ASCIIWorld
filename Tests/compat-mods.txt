@@ -1,0 +1,14 @@
+# Mods for COMPAT=1 runs of test.sh: the in-game tests again, with these loaded. One Steam Workshop item ID per line, then its packageId, in load order;
+# they load after Harmony and before ASCIIWorld. test.sh finds each in $RIMWORLD_WORKSHOP. Chosen for drawing in places ASCIIWorld
+# replaces (time controls, main buttons, minimap, quality colors, bills, research), and
+# for the framework many mods depend on.
+2023507013 OskarPotocki.VanillaFactionsExpanded.Core
+1504723424 sarg.smartspeed
+1446523594 Dubwise.DubsMintMenus
+1662119905 dubwise.dubsmintminimap
+730936602 brrainz.achtung
+3513846773 DawnsGlow.qualcolor
+3520130671 Andromeda.NiceBillTab
+3566639513 Leo.CleanResearchSort
+3524716849 keyz182.KeyzAllowUtilities
+3555423377 ChaoticEnrico.FollowTarget

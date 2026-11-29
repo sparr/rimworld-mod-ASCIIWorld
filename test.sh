@@ -11,7 +11,10 @@
 #   RIMWORLD_COPIES      runnable game copies, one dir per version, with steam_appid.txt
 #                        removed; needed for stage 4 (see Tests/rimworld-env.sh)
 #   RIMWORLD_WORKSHOP    Steam's Workshop content for RimWorld (steamapps/workshop/content/
-#                        294100), for the Harmony mod (2009463077)
+#                        294100), for the Harmony mod (2009463077) and the COMPAT mods
+#   COMPAT=1             also run the map tests with the mods in Tests/compat-mods.txt
+#                        loaded, reported apart (Tests/out/<version>/compat/); their
+#                        failures are listed but do not fail the run
 #   TEST_OUT             run output (default: Tests/out)
 #   GAME_TIMEOUT         seconds before a game run is killed (default: 600)
 #   SKIP_GAME=1          skip stage 4
@@ -100,7 +103,36 @@ check_report() {
 	EOF
 }
 
+# The map tests with other mods loaded (Tests/compat-mods.txt), between Harmony and
+# ASCIIWorld; failed checks are listed for the compatibility notes, not treated as failures,
+# but a run that writes no report fails.
+run_compat() {
+	local v=$1 copy run status=0 mods=("brrainz.harmony=$HARMONY") id pkg
+	while read -r id pkg; do
+		[[ -z $id || $id == \#* ]] && continue
+		[ -d "$RIMWORLD_WORKSHOP/$id" ] || { echo "compat: $id ($pkg) is not in $RIMWORLD_WORKSHOP; skipped"; continue; }
+		mods+=("$pkg=$RIMWORLD_WORKSHOP/$id")
+	done < "$ROOT/Tests/compat-mods.txt"
+	mods+=("sparr.asciiworld=$ROOT" "sparr.asciiworld.gametests=$ROOT/Tests/ASCIIWorld.GameTests")
+	copy=$(rw_copy "$v")
+	run=$OUT/$(basename "$copy")/compat
+	echo "== stage 4, with other mods: $(basename "$copy") (${#mods[@]} mods)"
+	rm -rf "$run"
+	rw_prepare "$copy" "$run" "${mods[@]}"
+	rw_launch "$copy" "$run" offscreen "$GAME_TIMEOUT" \
+		-quicktest -savedatafolder="$run/data" -asciiworldtest="$run/report.json" || status=$?
+	rw_cleanup
+	[ "$rw_steam_ok" = 1 ] || return 1
+	if [ ! -f "$run/report.json" ]; then
+		echo "FAIL compat: no report (game exit status $status); see $run/Player.log"
+		return 1
+	fi
+	check_report "$run/report.json" || echo "compat: failures above, with other mods loaded"
+	return 0
+}
+
 for v in "${VERSIONS[@]}"; do
 	run_game "$v"
+	[ "${COMPAT:-0}" = 1 ] && run_compat "$v"
 done
 echo "== all tests passed"
