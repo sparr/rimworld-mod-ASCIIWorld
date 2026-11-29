@@ -55,6 +55,15 @@ namespace ASCIIWorld.Interface
 			// The start-of-game pages (step 11).
 			typeof(Page), typeof(Page_SelectScenario), typeof(ScenarioUI), typeof(Page_SelectStoryteller), typeof(StorytellerUI),
 			typeof(Page_CreateWorldParams), typeof(Page_SelectStartingSite), typeof(Page_ConfigureStartingPawns),
+			// The other main tabs (step 9).
+			typeof(MainTabWindow_Quests), typeof(MainTabWindow_Factions), typeof(FactionUIUtility), typeof(MainTabWindow_History),
+			typeof(MainTabWindow_Menu),
+			// Dialogs (step 10), and the widgets they share.
+			typeof(Dialog_Trade), typeof(TradeUI), typeof(TransferableUIUtility), typeof(TransferableOneWayWidget),
+			typeof(Dialog_FormCaravan), typeof(RimWorld.Planet.CaravanUIUtility), typeof(Dialog_LoadTransporters),
+			typeof(Dialog_BillConfig), typeof(BillStack), typeof(Bill), typeof(ThingFilterUI), typeof(Listing_TreeThingFilter),
+			typeof(ITab_Bills), typeof(ITab_Storage), typeof(Dialog_MessageBox), typeof(Dialog_NodeTree), typeof(Dialog_InfoCard),
+			typeof(StatsReportUtility), typeof(Listing_Standard),
 		};
 
 		private static readonly MethodInfo widgetsLabelTagged = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) });
@@ -274,7 +283,24 @@ namespace ASCIIWorld.Interface
 		// The label's text as lines of colored runs, wrapped at word boundaries to width
 		// characters when multiline (single-line labels must fit), or null when it cannot be
 		// drawn in text glyphs (characters outside CP437, or too long for one line).
+		// Layouts by label, width, and mode: a dialog draws hundreds of labels a frame, and most do
+		// not change between frames.
+		private static readonly Dictionary<(string, int, bool), List<List<(string, Color)>>> layouts =
+			new Dictionary<(string, int, bool), List<List<(string, Color)>>>();
+
 		private static List<List<(string, Color)>> Layout(string label, int width, bool multiline)
+		{
+			var key = (label, width, multiline);
+			if (layouts.TryGetValue(key, out var cached))
+				return cached;
+			if (layouts.Count > 5000)
+				layouts.Clear();
+			cached = LayoutUncached(label, width, multiline);
+			layouts[key] = cached;
+			return cached;
+		}
+
+		private static List<List<(string, Color)>> LayoutUncached(string label, int width, bool multiline)
 		{
 			// Colored runs from <color> tags; other tags (<b>, <i>, <size>) are dropped.
 			var runs = new List<(string, Color)>();

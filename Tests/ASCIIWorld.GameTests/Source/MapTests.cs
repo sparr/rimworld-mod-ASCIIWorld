@@ -670,6 +670,7 @@ namespace ASCIIWorld.GameTests
 			}, 4));
 			steps.Add((null, () => Spikes.Note("textures drawn without a glyph: " + string.Join(" ", Interface.Icons.Unmapped.OrderBy(n => n))), 0));
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
+			ScreenTests.Add(steps, spawned, () => Find.CurrentMap);
 			ClickTests.Add(steps, spawned);
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
 			steps.Add(("SpikeLatLong", () =>
