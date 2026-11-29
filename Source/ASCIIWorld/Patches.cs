@@ -108,6 +108,8 @@ namespace ASCIIWorld
 				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.MenuSectionPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawButtonGraphic)),
 				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.ButtonGraphicPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawWindowBackgroundTutor)),
+				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.WindowBackgroundTutorPrefix)));
 			Interface.TextWidgets.Apply(harmony);
 			Interface.Chrome.Apply(harmony);
 			Interface.Icons.Apply(harmony);

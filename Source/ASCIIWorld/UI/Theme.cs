@@ -37,6 +37,16 @@ namespace ASCIIWorld.Interface
 			return false;
 		}
 
+		// The learning helper's and other tutor windows.
+		public static bool WindowBackgroundTutorPrefix(Rect rect)
+		{
+			if (!On)
+				return true;
+			UiGlyphs.Fill(rect, WindowBg);
+			UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, Glyphs.Literal("Brown", "B4823C"));
+			return false;
+		}
+
 		public static bool MenuSectionPrefix(Rect rect)
 		{
 			if (!On)
