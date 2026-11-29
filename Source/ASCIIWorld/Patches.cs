@@ -110,6 +110,8 @@ namespace ASCIIWorld
 				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.ButtonGraphicPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(Window), nameof(Window.WindowOnGUI)),
 				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.WindowOnGUIPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawBox)),
+				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.DrawBoxPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(Widgets), "ButtonTextWorker"),
 				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.ButtonTextWorkerPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawWindowBackgroundTutor)),

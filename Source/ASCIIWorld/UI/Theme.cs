@@ -58,6 +58,16 @@ namespace ASCIIWorld.Interface
 				__instance.windowRect = snapped;
 		}
 
+		// Vanilla's outline boxes (highlights, selection, borders) as a single-line frame when
+		// one fits.
+		public static bool DrawBoxPrefix(Rect rect)
+		{
+			if (!On || rect.width < UiGlyphs.CellSize || rect.height < 2f * UiGlyphs.CellSize)
+				return true;
+			UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, GUI.color);
+			return false;
+		}
+
 		// The learning helper's and other tutor windows.
 		public static bool WindowBackgroundTutorPrefix(Rect rect)
 		{
