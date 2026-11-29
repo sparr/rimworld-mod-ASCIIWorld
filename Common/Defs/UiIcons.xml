@@ -186,6 +186,8 @@ Things and terrain need no entry here: their icons show their map glyphs.
 			<li><tex>UI/Widgets/FillChangeArrowLeft</tex><glyph>◄</glyph><ascii>&lt;</ascii><text>true</text><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
 			<li><tex>UI/Widgets/FillChangeArrowRight</tex><glyph>►</glyph><ascii>&gt;</ascii><text>true</text><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
 			<li><tex>UI/Misc/BarInstantMarker</tex><glyph>▲</glyph><ascii>^</ascii><text>true</text><fg><ansi>White</ansi><rgb>FFFFFF</rgb></fg></li>
+			<li><tex>UI/Icons/Medical/NoCare</tex><glyph>X</glyph><fg><ansi>LightRed</ansi><rgb>FF6450</rgb></fg></li>
+			<li><tex>UI/Icons/Medical/NoMeds</tex><glyph>+</glyph><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
 			<li><tex>UI/Icons/HostilityResponse/Attack</tex><glyph>}</glyph><fg><ansi>LightRed</ansi><rgb>FF6450</rgb></fg></li>
 			<li><tex>UI/Icons/HostilityResponse/Flee</tex><glyph>»</glyph><ascii>&gt;</ascii><fg><ansi>Yellow</ansi><rgb>F0DC50</rgb></fg></li>
 			<li><tex>UI/Icons/HostilityResponse/Ignore</tex><glyph>-</glyph><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>

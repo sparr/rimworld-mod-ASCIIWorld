@@ -458,6 +458,13 @@ namespace ASCIIWorld.GameTests
 			}, 3));
 			steps.Add(("BioTabOpens", () => Check.True(InspectPaneUtility.OpenTab(typeof(ITab_Pawn_Character)) != null, "the Bio tab did not open"), 5));
 			steps.Add(("Screenshot_m4-icons-bio", () => Screenshot("m4-icons-bio"), 3));
+			steps.Add(("HealthTabOpens", () => Check.True(InspectPaneUtility.OpenTab(typeof(ITab_Pawn_Health)) != null, "the Health tab did not open"), 5));
+			steps.Add(("Screenshot_m4-health", () => Screenshot("m4-health"), 3));
+			steps.Add(("GearTabOpens", () => Check.True(InspectPaneUtility.OpenTab(typeof(ITab_Pawn_Gear)) != null, "the Gear tab did not open"), 5));
+			steps.Add(("Screenshot_m4-gear", () => Screenshot("m4-gear"), 3));
+			steps.Add((null, () => Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Research"), playSound: false), 8));
+			steps.Add(("Screenshot_m4-research", () => Screenshot("m4-research"), 3));
+			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			steps.Add(("MenusAndLetters", () =>
 			{
 				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
