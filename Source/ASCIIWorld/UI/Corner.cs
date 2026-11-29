@@ -10,7 +10,8 @@ using Verse.Sound;
 
 namespace ASCIIWorld.Interface
 {
-	// The map's bottom right corner (vanilla's GlobalControls) on the cell grid, over a solid
+	// The bottom right corner of the map and of the world (vanilla's GlobalControls and
+	// WorldGlobalControls) on the cell grid, over a solid
 	// background: the play settings as one-cell glyph buttons whose background shows whether
 	// each is on, the time speeds as a row of text buttons, and the date, weather, and
 	// temperature as text rows. Game conditions, debug readouts, the raid countdown, and the
@@ -23,6 +24,8 @@ namespace ASCIIWorld.Interface
 
 		private static readonly AccessTools.FieldRef<GlobalControls, WidgetRow> rowVisibility =
 			AccessTools.FieldRefAccess<GlobalControls, WidgetRow>("rowVisibility");
+		private static readonly AccessTools.FieldRef<WorldGlobalControls, WidgetRow> worldRowVisibility =
+			AccessTools.FieldRefAccess<WorldGlobalControls, WidgetRow>("rowVisibility");
 		private static readonly Func<string> temperatureString =
 			AccessTools.MethodDelegate<Func<string>>(AccessTools.Method(typeof(GlobalControls), "TemperatureString"));
 		private static readonly Action<TimeSpeed> playSoundOf =
@@ -39,6 +42,8 @@ namespace ASCIIWorld.Interface
 		{
 			harmony.Patch(AccessTools.Method(typeof(GlobalControls), nameof(GlobalControls.GlobalControlsOnGUI)),
 				prefix: new HarmonyMethod(typeof(Corner), nameof(GlobalControlsPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(WorldGlobalControls), nameof(WorldGlobalControls.WorldGlobalControlsOnGUI)),
+				prefix: new HarmonyMethod(typeof(Corner), nameof(WorldGlobalControlsPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(WidgetRow), nameof(WidgetRow.ToggleableIcon)),
 				prefix: new HarmonyMethod(typeof(Corner), nameof(ToggleableIconPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(WidgetRow), nameof(WidgetRow.ButtonIcon)),
@@ -58,59 +63,84 @@ namespace ASCIIWorld.Interface
 		{
 			if (!GridText.On)
 				return true;
-			if (Event.current.type == EventType.Layout)
-				return false;
+			if (Event.current.type != EventType.Layout)
+				Layout(rowVisibility(__instance), world: false, __instance);
+			return false;
+		}
+
+		public static bool WorldGlobalControlsPrefix(WorldGlobalControls __instance)
+		{
+			if (!GridText.On)
+				return true;
+			if (Event.current.type != EventType.Layout)
+				Layout(worldRowVisibility(__instance), world: true, null);
+			return false;
+		}
+
+		private static void Layout(WidgetRow row, bool world, GlobalControls map)
+		{
 			float cell = Cell;
+			bool playing = Current.ProgramState == ProgramState.Playing;
 			right = Mathf.Floor(UI.screenWidth / cell) * cell;
-			bottom = UI.screenHeight - 35f; // a grid row (UiGlyphs.OriginY)
+			// A grid row (UiGlyphs.OriginY): the top of the main-button bar, or the screen's
+			// bottom when there is no bar.
+			bottom = playing ? UI.screenHeight - 35f : UiGlyphs.SnapY(UI.screenHeight - cell / 2f);
 			float left = right - Columns * cell;
 			if (lastTop < 0f)
 				lastTop = bottom - 10f * cell;
-			UiGlyphs.Fill(new Rect(left, lastTop, right - left, UI.screenHeight - 35f - lastTop), Glyphs.BackgroundColor);
+			UiGlyphs.Fill(new Rect(left, lastTop, right - left, bottom - lastTop), Glyphs.BackgroundColor);
 
-			// Play settings, from the bottom up in rows of Columns cells.
+			// Play settings, from the bottom up in rows of buttons ToggleSize cells square.
 			cellIndex = 0;
 			if (Event.current.type == EventType.Repaint)
 				Toggles.Clear();
 			laying = true;
 			try
 			{
-				Find.PlaySettings.DoPlaySettingsGlobalControls(rowVisibility(__instance), worldView: false);
+				Find.PlaySettings.DoPlaySettingsGlobalControls(row, world);
 			}
 			finally
 			{
 				laying = false;
 			}
-			float y = bottom - Mathf.CeilToInt(cellIndex / (float)Columns) * cell;
-
-			y -= cell;
-			TimeSpeeds(new Rect(right - 8f * cell, y, 8f * cell, cell));
-
-			// The date's lines, drawn by vanilla's DateReadout for its tooltip and highlight.
-			float dateRows = DateReadout.Height > 60f ? 3f : 2f;
-			float dateTop = y - dateRows * cell;
-			List<string> lines = Captured(() => DateReadout.DateOnGUI(new Rect(left, dateTop, right - left, dateRows * cell)));
-			for (int i = lines.Count - 1; i >= 0; i--)
+			float y = bottom - Mathf.CeilToInt(cellIndex / (float)PerRow) * ToggleSize * cell;
+			Map currentMap = Find.CurrentMap;
+			if (playing)
 			{
 				y -= cell;
-				GridText.Row(right - cell / 2f, y, lines[i], Color.white);
+				TimeSpeeds(new Rect(right - 8f * cell, y, 8f * cell, cell));
+				if (!world || currentMap != null || Find.WorldSelector.AnyObjectOrTileSelected)
+				{
+					// The date's lines, drawn by vanilla's DateReadout for its tooltip and highlight.
+					float dateRows = DateReadout.Height > 60f ? 3f : 2f;
+					float dateTop = y - dateRows * cell;
+					List<string> lines = Captured(() => DateReadout.DateOnGUI(new Rect(left, dateTop, right - left, dateRows * cell)));
+					for (int i = lines.Count - 1; i >= 0; i--)
+					{
+						y -= cell;
+						GridText.Row(right - cell / 2f, y, lines[i], Color.white);
+					}
+				}
+				if (!world)
+				{
+					if (!currentMap.IsPocketMap)
+					{
+						y -= cell;
+						Rect weather = new Rect(left, y, right - left, cell);
+						foreach (string l in Captured(() => currentMap.weatherManager.DoWeatherGUI(weather)))
+							GridText.Row(right - cell / 2f, y, l, Color.white);
+					}
+					y -= cell;
+					GridText.Row(right - cell / 2f, y, temperatureString(), Color.white);
+				}
+				// Game conditions keep vanilla's drawing, stacked above on whole rows.
+				GameConditionManager conditions = world ? Find.World.gameConditionManager : currentMap.gameConditionManager;
+				float condWidth = 154f;
+				float condHeight = conditions.TotalHeightAt(condWidth);
+				conditions.DoConditionsUI(new Rect(UI.screenWidth - condWidth, y - condHeight, condWidth, condHeight));
+				if (condHeight > 0f)
+					y = UiGlyphs.SnapY(y - condHeight - cell / 2f);
 			}
-			Map map = Find.CurrentMap;
-			if (!map.IsPocketMap)
-			{
-				y -= cell;
-				Rect weather = new Rect(left, y, right - left, cell);
-				foreach (string l in Captured(() => map.weatherManager.DoWeatherGUI(weather)))
-					GridText.Row(right - cell / 2f, y, l, Color.white);
-			}
-			y -= cell;
-			GridText.Row(right - cell / 2f, y, temperatureString(), Color.white);
-
-			// The rest keeps vanilla's drawing, stacked above on whole rows.
-			float condWidth = 154f;
-			float condHeight = map.gameConditionManager.TotalHeightAt(condWidth);
-			map.gameConditionManager.DoConditionsUI(new Rect(UI.screenWidth - condWidth, y - condHeight, condWidth, condHeight));
-			y = UiGlyphs.SnapY(y - condHeight - cell / 2f);
 			float vx = UI.screenWidth - 200f;
 			if (DebugViewSettings.showMemoryInfo)
 				GlobalControlsUtility.DrawMemoryInfo(vx, 200f, ref y);
@@ -120,19 +150,29 @@ namespace ASCIIWorld.Interface
 				GlobalControlsUtility.DrawFpsCounter(vx, 200f, ref y);
 			if (Prefs.ShowRealtimeClock)
 				GlobalControlsUtility.DoRealtimeClock(vx, 200f, ref y);
-			TimedDetectionRaids raids = map.Parent?.GetComponent<TimedDetectionRaids>();
-			if (raids != null && raids.NextRaidCountdownActiveAndVisible)
+			if (world)
 			{
-				Rect r = new Rect(vx, y - 26f, 193f, 26f);
-				Text.Anchor = TextAnchor.MiddleRight;
-				doCountdownTimer.Invoke(__instance, new object[] { r, raids });
-				Text.Anchor = TextAnchor.UpperLeft;
-				y -= 26f;
+				if (!Find.WorldTargeter.IsTargeting)
+					Find.WorldRoutePlanner.DoRoutePlannerButton(ref y);
+				if (!Find.PlaySettings.lockNorthUp)
+					CompassWidget.CompassOnGUI(ref y);
+			}
+			else
+			{
+				TimedDetectionRaids raids = currentMap.Parent?.GetComponent<TimedDetectionRaids>();
+				if (raids != null && raids.NextRaidCountdownActiveAndVisible)
+				{
+					Rect r = new Rect(vx, y - 26f, 193f, 26f);
+					Text.Anchor = TextAnchor.MiddleRight;
+					doCountdownTimer.Invoke(map, new object[] { r, raids });
+					Text.Anchor = TextAnchor.UpperLeft;
+					y -= 26f;
+				}
 			}
 			y = UiGlyphs.SnapY(y - cell / 2f);
 			lastTop = y;
-			Find.LetterStack.LettersOnGUI(y - 10f);
-			return false;
+			if (playing)
+				Find.LetterStack.LettersOnGUI(y);
 		}
 
 		private static List<string> Captured(Action draw)
@@ -150,11 +190,16 @@ namespace ASCIIWorld.Interface
 			return lines;
 		}
 
+		// Play settings buttons: ToggleSize cells square, PerRow to a row, filling from the right.
+		private const int ToggleSize = 2;
+		private const int PerRow = Columns / ToggleSize;
+
 		private static Rect NextCell()
 		{
-			int col = cellIndex % Columns, row = cellIndex / Columns;
+			int col = cellIndex % PerRow, row = cellIndex / PerRow;
 			cellIndex++;
-			return new Rect(right - (col + 1) * Cell, bottom - (row + 1) * Cell, Cell, Cell);
+			float size = ToggleSize * Cell;
+			return new Rect(right - (col + 1) * size, bottom - (row + 1) * size, size, size);
 		}
 
 		private static void Button(Rect r, bool on, Texture2D tex)
