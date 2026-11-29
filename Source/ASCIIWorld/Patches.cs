@@ -327,7 +327,7 @@ namespace ASCIIWorld
 	}
 
 	// With a bitmap font, zoom snaps to sizes where each glyph texel covers a whole number of
-	// screen pixels (or a whole fraction, zoomed far out), and the camera to the pixel grid.
+	// screen pixels (or a whole fraction, zoomed far out), and the camera to whole cells.
 	public static class PixelPerfectCamera
 	{
 		public static float LastPixelsPerCell;
@@ -345,9 +345,13 @@ namespace ASCIIWorld
 			float pixelsPerCell = SnappedScale(cam.orthographicSize) * Glyphs.Atlas.CellPixels;
 			LastPixelsPerCell = pixelsPerCell;
 			cam.orthographicSize = Screen.height / (2f * pixelsPerCell);
+			// The camera moves in whole cells, with the screen's left and top edges on cell edges,
+			// so the cells cut off at the right and bottom edges are cut by the same amount at any
+			// scroll position. Vanilla's camera keeps its exact position, so panning adds up.
 			Vector3 p = cam.transform.position;
-			p.x = Mathf.Round(p.x * pixelsPerCell) / pixelsPerCell;
-			p.z = Mathf.Round(p.z * pixelsPerCell) / pixelsPerCell;
+			float halfWidth = Screen.width / (2f * pixelsPerCell), halfHeight = Screen.height / (2f * pixelsPerCell);
+			p.x = Mathf.Round(p.x - halfWidth) + halfWidth;
+			p.z = Mathf.Round(p.z + halfHeight) - halfHeight;
 			cam.transform.position = p;
 		}
 
