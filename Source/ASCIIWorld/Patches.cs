@@ -119,6 +119,7 @@ namespace ASCIIWorld
 			Interface.TextWidgets.Apply(harmony);
 			Interface.Chrome.Apply(harmony);
 			Interface.Icons.Apply(harmony);
+			Interface.GridText.Apply(harmony);
 			harmony.Patch(AccessTools.Method(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI)),
 				prefix: new HarmonyMethod(typeof(Patches), nameof(UIRootOnGUIPrefix)));
 			harmony.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentZoom)),

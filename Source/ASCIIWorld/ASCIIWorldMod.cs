@@ -114,6 +114,13 @@ namespace ASCIIWorld
 				Settings.snapWindows = snapWin;
 				Instance.WriteSettings();
 			}
+			bool status = Settings.statusLine;
+			l.CheckboxLabeled("ASCIIWorld_StatusLine".Translate(), ref status, "ASCIIWorld_StatusLineTip".Translate());
+			if (status != Settings.statusLine)
+			{
+				Settings.statusLine = status;
+				Instance.WriteSettings();
+			}
 			bool labels = Settings.showMapLabels;
 			l.CheckboxLabeled("ASCIIWorld_ShowMapLabels".Translate(), ref labels, "ASCIIWorld_ShowMapLabelsTip".Translate());
 			if (labels != Settings.showMapLabels)

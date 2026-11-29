@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ASCIIWorld.Core;
@@ -19,6 +20,12 @@ namespace ASCIIWorld.GameTests
 
 		private static void RunAll()
 		{
+			// Nothing logged an error while the game loaded (with ASCIIWorld and Harmony active).
+			Runner.Run("4a", "NoErrorsAtStartup", () =>
+			{
+				List<string> errors = Log.Messages.Where(m => m.type == LogMessageType.Error).Select(m => m.text.Split('\n')[0]).Distinct().Take(5).ToList();
+				Check.True(errors.Count == 0, "errors: " + string.Join(" | ", errors));
+			});
 			Runner.Run("4a", "GlyphsReady", () =>
 			{
 				Check.True(Glyphs.Ready, "Glyphs not ready (atlas or classifier missing)");

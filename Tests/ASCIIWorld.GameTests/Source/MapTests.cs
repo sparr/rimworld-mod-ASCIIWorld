@@ -425,6 +425,11 @@ namespace ASCIIWorld.GameTests
 					HarmonyLib.Patches info = Harmony.GetPatchInfo(m);
 					Check.True(info != null && info.Prefixes.Any(p => p.PatchMethod.Name == patch), $"{m.Name} has no {patch}");
 				}
+				foreach (System.Reflection.MethodBase m in Interface.GridText.Targets())
+				{
+					HarmonyLib.Patches grid = Harmony.GetPatchInfo(m);
+					Check.True(grid != null && grid.Transpilers.Count > 0, $"{m.DeclaringType.Name}.{m.Name} does not draw its labels on the grid");
+				}
 				HarmonyLib.Patches tab = Harmony.GetPatchInfo(AccessTools.Method(typeof(TabRecord), nameof(TabRecord.Draw)));
 				Check.True(tab != null && tab.Transpilers.Count > 0, "TabRecord.Draw has no transpiler");
 				Check.True(Interface.Chrome.IsSubtleButton(Widgets.ButtonSubtleAtlas), "the subtle button atlas is not recognized");
@@ -468,6 +473,7 @@ namespace ASCIIWorld.GameTests
 			steps.Add(("MenusAndLetters", () =>
 			{
 				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
+				Messages.Message("A message in text glyphs on the grid.", MessageTypeDefOf.NeutralEvent, historical: false);
 				Find.LetterStack.ReceiveLetter("Visitors", "A letter in the text style.", LetterDefOf.NeutralEvent);
 				Find.LetterStack.ReceiveLetter("Raid", "A threat letter in the text style.", LetterDefOf.ThreatBig);
 				var options = new List<FloatMenuOption>
