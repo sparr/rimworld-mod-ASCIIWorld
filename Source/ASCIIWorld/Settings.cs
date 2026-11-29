@@ -94,6 +94,7 @@ namespace ASCIIWorld
 		public float blinkPeriod = 0.5f;
 		public bool cellCycling = true;
 		public float cycleInterval = 1f;
+		public bool showMapLabels; // names under pawns, and stack counts and quality under things; off by default for a text-only map
 
 		public override void ExposeData()
 		{
@@ -107,6 +108,7 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref blinkPeriod, "blinkPeriod", 0.5f);
 			Scribe_Values.Look(ref cellCycling, "cellCycling", true);
 			Scribe_Values.Look(ref cycleInterval, "cycleInterval", 1f);
+			Scribe_Values.Look(ref showMapLabels, "showMapLabels", false);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
 			{
 				display = display ?? new DisplayOptions();

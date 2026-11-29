@@ -100,6 +100,13 @@ namespace ASCIIWorld
 			threshold = Mathf.Round(l.Slider(threshold, 0.1f, 4f) * 20f) / 20f;
 			l.Label("ASCIIWorld_BlinkPeriod".Translate(Settings.blinkPeriod.ToString("0.00")));
 			float blink = Mathf.Round(l.Slider(Settings.blinkPeriod, 0.2f, 2f) * 20f) / 20f;
+			bool labels = Settings.showMapLabels;
+			l.CheckboxLabeled("ASCIIWorld_ShowMapLabels".Translate(), ref labels, "ASCIIWorld_ShowMapLabelsTip".Translate());
+			if (labels != Settings.showMapLabels)
+			{
+				Settings.showMapLabels = labels;
+				Instance.WriteSettings();
+			}
 			bool cycling = Settings.cellCycling;
 			l.CheckboxLabeled("ASCIIWorld_CellCycling".Translate(), ref cycling, "ASCIIWorld_CellCyclingTip".Translate());
 			l.Label("ASCIIWorld_CycleInterval".Translate(Settings.cycleInterval.ToString("0.00")));

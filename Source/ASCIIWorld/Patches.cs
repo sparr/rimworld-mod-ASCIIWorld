@@ -88,6 +88,17 @@ namespace ASCIIWorld
 			harmony.Patch(AccessTools.Method(typeof(GenMapUI), nameof(GenMapUI.LabelDrawPosFor), new[] { typeof(Thing), typeof(float) }),
 				prefix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.Prefix)),
 				postfix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.Postfix)));
+			// The map labels option: names under pawns, drawn by PawnUIOverlay (the same DrawPawnLabel
+			// overload also draws the colonist bar's names, so it is skipped only while the map
+			// overlay runs), and labels under things.
+			harmony.Patch(AccessTools.Method(typeof(PawnUIOverlay), nameof(PawnUIOverlay.DrawPawnGUIOverlay)),
+				prefix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.OverlayPrefix)),
+				finalizer: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.OverlayFinalizer)));
+			harmony.Patch(AccessTools.Method(typeof(GenMapUI), nameof(GenMapUI.DrawPawnLabel), new[] { typeof(Pawn), typeof(Vector2), typeof(float), typeof(float), typeof(Dictionary<string, string>), typeof(GameFont), typeof(bool), typeof(bool) }),
+				prefix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.DrawPawnLabelPrefix)));
+			foreach (Type[] args in new[] { new[] { typeof(Thing), typeof(string) }, new[] { typeof(Thing), typeof(string), typeof(Color) } })
+				harmony.Patch(AccessTools.Method(typeof(GenMapUI), nameof(GenMapUI.DrawThingLabel), args),
+					prefix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.ThingLabelPrefix)));
 			harmony.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentZoom)),
 				postfix: new HarmonyMethod(typeof(PixelPerfectCamera), nameof(PixelPerfectCamera.CurrentZoomPostfix)));
 			harmony.Patch(AccessTools.Method(typeof(CameraDriver), nameof(CameraDriver.CameraDriverOnGUI)),
@@ -243,6 +254,23 @@ namespace ASCIIWorld
 				return offset;
 			}
 		}
+
+		public static bool Hidden => Glyphs.Active && !ASCIIWorldMod.Settings.showMapLabels;
+
+		[ThreadStatic]
+		private static bool inMapOverlay;
+
+		public static void OverlayPrefix() => inMapOverlay = true;
+
+		public static Exception OverlayFinalizer(Exception __exception)
+		{
+			inMapOverlay = false;
+			return __exception;
+		}
+
+		public static bool DrawPawnLabelPrefix() => !(inMapOverlay && Hidden);
+
+		public static bool ThingLabelPrefix() => !Hidden;
 
 		public static void Prefix(Thing thing, ref float worldOffsetZ)
 		{

@@ -171,9 +171,20 @@ namespace ASCIIWorld.GameTests
 				Check.True(label.y > inkY, $"label top {label.y} is not below the @ ink bottom {inkY}");
 				Check.True(label.y - inkY < 0.1f * cellPixels, $"label top {label.y} is {label.y - inkY} px below the @, more than 0.1 cell ({cellPixels} px)");
 			}, 0));
-			steps.Add(("ClosestZoomRange", () =>
+			steps.Add(("MapLabelsOption", () =>
 			{
 				ASCIIWorldMod.Settings.enabled = true;
+				Check.True(!ASCIIWorldMod.Settings.showMapLabels, "map labels are on by default");
+				PawnLabels.OverlayPrefix();
+				Check.True(!PawnLabels.DrawPawnLabelPrefix(), "a pawn's map label is drawn with labels off");
+				PawnLabels.OverlayFinalizer(null);
+				Check.True(PawnLabels.DrawPawnLabelPrefix(), "a pawn label outside the map overlay (the colonist bar) is hidden");
+				Check.True(!PawnLabels.ThingLabelPrefix(), "a thing's label is drawn with labels off");
+				ASCIIWorldMod.Settings.showMapLabels = true;
+				PawnLabels.OverlayPrefix();
+				Check.True(PawnLabels.DrawPawnLabelPrefix() && PawnLabels.ThingLabelPrefix(), "labels are hidden with labels on");
+				PawnLabels.OverlayFinalizer(null);
+				ASCIIWorldMod.Settings.showMapLabels = false;
 				// Item labels show at vanilla's closest zoom range, measured against vanilla's own size
 				// range even while pixel-perfect zoom widens it.
 				Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), 10f);
