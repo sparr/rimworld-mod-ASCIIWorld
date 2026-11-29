@@ -236,6 +236,23 @@ namespace ASCIIWorld.GameTests
 			Click(steps, "CommandBarRowDrafts", DraftRow, () => Check.True(colonist.Drafted, "clicking the draft row did not draft the colonist"));
 			Click(steps, "CommandBarRowUndrafts", DraftRow, () => Check.True(!colonist.Drafted, "clicking the draft row again did not undraft the colonist"));
 
+			// Colonist list: another colonist's line selects that colonist alone.
+			Pawn other = null;
+			Click(steps, "ColonistListLineSelects", () =>
+			{
+				List<ColonistBar.Entry> entries = Find.ColonistBar.Entries;
+				List<Vector2> locs = Find.ColonistBar.DrawLocs;
+				for (int i = 0; i < entries.Count && i < locs.Count; i++)
+				{
+					if (entries[i].pawn != null && entries[i].pawn != colonist)
+					{
+						other = entries[i].pawn;
+						return new Rect(locs[i], Find.ColonistBar.Size);
+					}
+				}
+				return null;
+			}, () => Check.True(other != null && Find.Selector.IsSelected(other) && Find.Selector.NumSelected == 1, $"selected: {string.Join(", ", Find.Selector.SelectedObjects)}"));
+
 			// The corner: a play setting toggles, and a time speed applies.
 			bool zonesBefore = false;
 			steps.Add((null, () => zonesBefore = Find.PlaySettings.showZones, 0));

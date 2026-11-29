@@ -33,6 +33,8 @@
 	<ASCIIWorld_ArchitectListTip>The open architect category's designators as a list of hotkeys and names beside the architect menu, instead of a row of buttons.</ASCIIWorld_ArchitectListTip>
 	<ASCIIWorld_CommandBar>List the selection's commands as text</ASCIIWorld_CommandBar>
 	<ASCIIWorld_CommandBarTip>The selected things' commands as a list of hotkeys and names beside the inspect pane, instead of a grid of buttons. Commands that draw themselves, such as shield and fuel bars, keep their drawing.</ASCIIWorld_CommandBarTip>
+	<ASCIIWorld_ColonistList>Show colonists as a text list</ASCIIWorld_ColonistList>
+	<ASCIIWorld_ColonistListTip>The colonist bar as lines at the top of the screen, each with the colonist's glyph, name, mood, and what they are doing.</ASCIIWorld_ColonistListTip>
 	<ASCIIWorld_ShowMapLabels>Show labels under pawns and things</ASCIIWorld_ShowMapLabels>
 	<ASCIIWorld_ShowMapLabelsTip>Pawn names, and stack counts and quality under items. Off hides them on the map; the colonist bar and other windows keep theirs.</ASCIIWorld_ShowMapLabelsTip>
 	<ASCIIWorld_ThemeWindows>Draw windows and buttons in the text style</ASCIIWorld_ThemeWindows>
