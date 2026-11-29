@@ -70,6 +70,21 @@ namespace ASCIIWorld.Interface
 					UiGlyphs.Fill(r, bg);
 				};
 			MainMenu.Register(painters);
+			// Schedule hours: the assignment's color with its initial, as the plan's one letter
+			// per hour. Wide rects (the assignment selector's buttons) keep only the color, since
+			// vanilla labels them.
+			foreach (TimeAssignmentDef ta in DefDatabase<TimeAssignmentDef>.AllDefsListForReading)
+			{
+				TimeAssignmentDef def = ta;
+				painters[def.ColorTexture] = r =>
+				{
+					Color c = def.color;
+					c.a *= GUI.color.a;
+					UiGlyphs.Fill(r, c * new Color(0.55f, 0.55f, 0.55f, 1f));
+					if (r.width < 1.5f * UiGlyphs.CellSize && !def.LabelCap.NullOrEmpty())
+						Centered(r, char.ToUpperInvariant(def.LabelCap.RawText[0]), 1, Glyphs.Literal("White", "FFFFFF"));
+				};
+			}
 			// The colonist bar's background, the same texture as a gizmo's.
 			painters[ColonistBar.BGTex] = r => Chrome.Gizmo(r, false, null);
 			painters[Widgets.CheckboxPartialTex] = r => Boxed(r, '[', '-', ']', Glyphs.Literal("Yellow", "E6D25A"));

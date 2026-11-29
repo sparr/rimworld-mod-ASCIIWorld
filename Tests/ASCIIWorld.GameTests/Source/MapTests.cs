@@ -500,6 +500,11 @@ namespace ASCIIWorld.GameTests
 			steps.Add(("Screenshot_m4-gear", () => Screenshot("m4-gear"), 3));
 			steps.Add((null, () => Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Research"), playSound: false), 8));
 			steps.Add(("Screenshot_m4-research", () => Screenshot("m4-research"), 3));
+			foreach (string tab in new[] { "Schedule", "Assign", "Animals", "Wildlife" })
+			{
+				steps.Add((null, () => Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed(tab), playSound: false), 6));
+				steps.Add(("Screenshot_m4-table-" + tab.ToLowerInvariant(), () => Screenshot("m4-table-" + tab.ToLowerInvariant()), 3));
+			}
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			steps.Add(("MenusAndLetters", () =>
 			{
