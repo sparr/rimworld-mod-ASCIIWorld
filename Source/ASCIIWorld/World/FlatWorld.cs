@@ -201,14 +201,43 @@ namespace ASCIIWorld
 		{
 			WorldView v = View;
 			PlanetLayer layer = PlanetLayer.Selected;
-			UiGlyphs.Fill(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight), Glyphs.BackgroundColor);
 			if (layer == null)
-				return;
-			Color32 ground = Glyphs.BackgroundColor;
-			PlanetTile selected = Find.WorldSelector.SelectedTile;
-			PlanetTile mouse = TileAtUI(UI.MousePositionOnUIInverted);
-			for (int dr = -row0; dr <= rows - row0; dr++)
 			{
+				UiGlyphs.Fill(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight), Glyphs.BackgroundColor);
+				return;
+			}
+			DrawTerrainCells(layer);
+			// The selected tile and the tile under the mouse, over the terrain.
+			PlanetTile selected = Find.WorldSelector.SelectedTile;
+			if (selected.Valid && selected.Layer == layer)
+				Highlight(CellOfTile(selected), layer, Theme.ButtonDown);
+			PlanetTile mouse = TileAtUI(UI.MousePositionOnUIInverted);
+			if (mouse.Valid && mouse != selected)
+				Highlight(CellAt(UI.MousePositionOnUIInverted), layer, Theme.ButtonOver);
+			DrawPaths(layer);
+			DrawWorldObjects(layer);
+		}
+
+		private static void Highlight((int dc, int dr) cell, PlanetLayer layer, Color bg)
+		{
+			if (!OnScreen(cell.dc, cell.dr))
+				return;
+			int t = TileIn(cell.dc, cell.dr);
+			if (t < 0)
+				return;
+			Rect r = CellRect(cell.dc, cell.dr);
+			Look look = WorldGlyphs.For(layer, t);
+			UiGlyphs.Fill(r, bg);
+			UiGlyphs.SquareCode(r, look.Code, look.Fg);
+		}
+
+		// One glyph per cell through IMGUI, about 3 ms of CPU a frame for a 1920 by 1080 screen
+		// (one mesh for the whole terrain drew wrong colors and no glyphs in Waylith's IMGUI pass).
+		private static void DrawTerrainCells(PlanetLayer layer)
+		{
+			UiGlyphs.Fill(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight), Glyphs.BackgroundColor);
+			Color32 ground = Glyphs.BackgroundColor;
+			for (int dr = -row0; dr <= rows - row0; dr++)
 				for (int dc = -col0; dc < cols - col0; dc++)
 				{
 					int t = TileIn(dc, dr);
@@ -216,18 +245,10 @@ namespace ASCIIWorld
 						continue;
 					Rect r = CellRect(dc, dr);
 					Look look = WorldGlyphs.For(layer, t);
-					Color bg = look.Bg;
-					if (selected.Valid && selected.tileId == t && selected.Layer == layer)
-						bg = Theme.ButtonDown;
-					else if (mouse.Valid && mouse.tileId == t)
-						bg = Theme.ButtonOver;
-					if (bg.r != ground.r / 255f || bg.g != ground.g / 255f || bg.b != ground.b / 255f)
-						UiGlyphs.Fill(r, bg);
+					if (look.Bg.r != ground.r || look.Bg.g != ground.g || look.Bg.b != ground.b)
+						UiGlyphs.Fill(r, look.Bg);
 					UiGlyphs.SquareCode(r, look.Code, look.Fg);
 				}
-			}
-			DrawPaths(layer);
-			DrawWorldObjects(layer);
 		}
 
 		private static void Trail(WorldPath path, PlanetLayer layer, Color color)

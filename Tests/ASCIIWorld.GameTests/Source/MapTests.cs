@@ -672,6 +672,7 @@ namespace ASCIIWorld.GameTests
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			ScreenTests.Add(steps, spawned, () => Find.CurrentMap);
 			ClickTests.Add(steps, spawned);
+			PerfTests.Add(steps, spawned);
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
 			steps.Add(("SpikeLatLong", () =>
 			{
