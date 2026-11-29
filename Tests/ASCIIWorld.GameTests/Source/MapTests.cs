@@ -337,6 +337,21 @@ namespace ASCIIWorld.GameTests
 			}, 5));
 			steps.Add(("Screenshot_m4-theme-work", () => Screenshot("m4-theme-work"), 3));
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
+			steps.Add(("TextWidgetsPatched", () =>
+			{
+				Check.True(Interface.TextWidgets.PatchedMethods > 10, $"{Interface.TextWidgets.PatchedMethods} Widgets methods draw through the texture hook");
+				// The mod's own settings: checkboxes, sliders, buttons, and a text field.
+				Find.WindowStack.Add(new Dialog_ModSettings(ASCIIWorldMod.Instance));
+			}, 5));
+			steps.Add(("Screenshot_m4-widgets-settings", () => Screenshot("m4-widgets-settings"), 3));
+			steps.Add((null, () =>
+			{
+				Find.WindowStack.TryRemove(typeof(Dialog_ModSettings), doCloseSound: false);
+				Find.Selector.ClearSelection();
+				Find.Selector.Select(spawned["colonist"], playSound: false, forceDesignatorDeselect: false);
+			}, 3));
+			steps.Add(("NeedsTabOpens", () => Check.True(InspectPaneUtility.OpenTab(typeof(ITab_Pawn_Needs)) != null, "the Needs tab did not open"), 5));
+			steps.Add(("Screenshot_m4-widgets-needs", () => Screenshot("m4-widgets-needs"), 3));
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
 			steps.Add(("SpikeLatLong", () =>
 			{

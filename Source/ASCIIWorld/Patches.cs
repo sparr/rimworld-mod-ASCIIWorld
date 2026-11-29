@@ -108,6 +108,9 @@ namespace ASCIIWorld
 				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.MenuSectionPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawButtonGraphic)),
 				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.ButtonGraphicPrefix)));
+			Interface.TextWidgets.Apply(harmony);
+			harmony.Patch(AccessTools.Method(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI)),
+				prefix: new HarmonyMethod(typeof(Patches), nameof(UIRootOnGUIPrefix)));
 			harmony.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentZoom)),
 				postfix: new HarmonyMethod(typeof(PixelPerfectCamera), nameof(PixelPerfectCamera.CurrentZoomPostfix)));
 			harmony.Patch(AccessTools.Method(typeof(CameraDriver), nameof(CameraDriver.CameraDriverOnGUI)),
@@ -196,6 +199,13 @@ namespace ASCIIWorld
 		}
 
 		public static bool SkipWhenActive() => !GlyphsState.Active;
+
+		// IMGUI's skin follows the theme setting; this runs inside OnGUI, where GUI.skin is usable.
+		public static void UIRootOnGUIPrefix()
+		{
+			if (GlyphsState.Initialized)
+				Interface.TextWidgets.UpdateSkin();
+		}
 
 		public static void MapMeshDirtyPrefix(ref ulong __1) => Lighting.MapMeshDirtyPrefix(ref __1);
 
