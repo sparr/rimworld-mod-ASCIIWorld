@@ -125,6 +125,7 @@ namespace ASCIIWorld
 			Interface.Corner.Apply(harmony);
 			Interface.ArchitectList.Apply(harmony);
 			Interface.Notifications.Apply(harmony);
+			Interface.Tooltips.Apply(harmony);
 			Interface.CommandBar.Apply(harmony);
 			Interface.ColonistList.Apply(harmony);
 			Interface.MessageLog.Apply(harmony);

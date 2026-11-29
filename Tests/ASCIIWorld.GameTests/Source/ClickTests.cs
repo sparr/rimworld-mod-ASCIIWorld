@@ -401,6 +401,26 @@ namespace ASCIIWorld.GameTests
 				InputDriver.Move(Neutral);
 			}, 2));
 
+			// A main button's tooltip stays above the button wherever the mouse is on it.
+			Rect? tipAtFirst = null;
+			Rect regionAtFirst = default;
+			steps.Add((null, () => InputDriver.Move(new Vector2(UI.screenWidth * 0.135f, UI.screenHeight - 8f)), 60));
+			steps.Add((null, () =>
+			{
+				tipAtFirst = Interface.Tooltips.LastPinned;
+				regionAtFirst = Interface.Tooltips.LastRegion;
+				InputDriver.Move(new Vector2(UI.screenWidth * 0.145f, UI.screenHeight - 8f));
+			}, 60));
+			steps.Add(("TooltipPinnedAboveButton", () =>
+			{
+				Rect? tip = Interface.Tooltips.LastPinned;
+				Check.True(tipAtFirst.HasValue && tip.HasValue, $"no pinned tooltip (first {tipAtFirst}, second {tip})");
+				Check.True(Interface.Tooltips.LastRegion == regionAtFirst, $"the two points were over different regions: {regionAtFirst}, {Interface.Tooltips.LastRegion}");
+				Check.True(tip.Value == tipAtFirst.Value, $"the tooltip moved from {tipAtFirst} to {tip}");
+				Check.True(tip.Value.yMax <= regionAtFirst.y, $"the tooltip {tip} is not above the button {regionAtFirst}");
+			}, 0));
+			steps.Add((null, () => InputDriver.Move(Neutral), 2));
+
 			// A forbid drag over the scene: the things it would forbid and the dragged
 			// rectangle's edge as cell backgrounds (DragHighlights), in a screenshot mid-drag.
 			Vector2 CellUI(IntVec3 c) => c.ToVector3Shifted().MapToUIPosition();

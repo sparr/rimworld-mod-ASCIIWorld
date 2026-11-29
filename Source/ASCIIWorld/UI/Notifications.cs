@@ -32,6 +32,32 @@ namespace ASCIIWorld.Interface
 				prefix: new HarmonyMethod(typeof(Notifications), nameof(AlertDrawAtPrefix)));
 			harmony.Patch(AccessTools.PropertyGetter(typeof(Alert), nameof(Alert.Height)),
 				postfix: new HarmonyMethod(typeof(Notifications), nameof(AlertHeightPostfix)));
+			harmony.Patch(AccessTools.Method(typeof(Alert), nameof(Alert.DrawInfoPane)),
+				prefix: new HarmonyMethod(typeof(Notifications), nameof(AlertInfoPanePrefix)),
+				postfix: new HarmonyMethod(typeof(Notifications), nameof(AlertInfoPanePostfix)));
+		}
+
+		// The alert under the mouse in the last DrawAt, and its row's top.
+		private static Alert hoveredAlert;
+		private static float hoveredAlertTop;
+
+		// Vanilla places an alert's explanation at the mouse's height, so it follows the mouse
+		// over the alert. Here it stays at the alert's top, as a letter's does: the mouse's
+		// height is moved there for the call and put back after.
+		public static void AlertInfoPanePrefix(Alert __instance, out Vector2? __state)
+		{
+			__state = null;
+			if (!GridText.On || __instance != hoveredAlert || Event.current == null)
+				return;
+			Vector2 m = Event.current.mousePosition;
+			__state = m;
+			Event.current.mousePosition = new Vector2(m.x, hoveredAlertTop);
+		}
+
+		public static void AlertInfoPanePostfix(Vector2? __state)
+		{
+			if (__state.HasValue && Event.current != null)
+				Event.current.mousePosition = __state.Value;
 		}
 
 		private static float Cell => UiGlyphs.CellSize;
@@ -168,7 +194,11 @@ namespace ASCIIWorld.Interface
 			if (bg.a > 0.001f)
 				UiGlyphs.Fill(rect, bg);
 			if (Mouse.IsOver(rect))
+			{
 				UiGlyphs.Fill(rect, new Color(1f, 1f, 1f, 0.12f));
+				hoveredAlert = __instance;
+				hoveredAlertTop = rect.y;
+			}
 			Text.Anchor = TextAnchor.MiddleRight;
 			GridText.Label(new Rect(rect.x, rect.y, rect.width - cell / 2f, rect.height), __instance.Label);
 			Text.Anchor = TextAnchor.UpperLeft;
