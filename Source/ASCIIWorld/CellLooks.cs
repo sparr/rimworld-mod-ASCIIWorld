@@ -99,7 +99,7 @@ namespace ASCIIWorld
 				PawnStatuses(p);
 			if (FrameOverlays.TryGetValue(t, out OverlayTypes o))
 			{
-				// Forbidden is not shown for now.
+				// Forbidden shows only while the forbid or allow tool is selected (DragHighlights).
 				if ((o & (OverlayTypes.NeedsPower | OverlayTypes.PowerOff | OverlayTypes.SelfShutdown)) != 0)
 					statuses.Add(StatusKind.Unpowered);
 				if ((o & OverlayTypes.BrokenDown) != 0)

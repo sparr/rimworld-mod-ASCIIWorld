@@ -6,7 +6,8 @@ using Verse;
 
 namespace ASCIIWorld
 {
-	// A designator's drag as cell backgrounds: the cells or things it would designate in one
+	// Forbidden things on a red background while the forbid or allow tool is selected, and a
+	// designator's drag as cell backgrounds: the cells or things it would designate in one
 	// background color, in place of vanilla's circles, and the dragged rectangle's perimeter
 	// cells in another, in place of vanilla's thin outline. Each cell keeps the glyph it shows.
 	public static class DragHighlights
@@ -26,6 +27,8 @@ namespace ASCIIWorld
 				prefix: new HarmonyMethod(typeof(DragHighlights), nameof(CellsPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(DesignatorUtility), nameof(DesignatorUtility.RenderHighlightOverSelectableThings)),
 				prefix: new HarmonyMethod(typeof(DragHighlights), nameof(ThingsPrefix)));
+			harmony.Patch(AccessTools.Method(typeof(DesignatorManager), nameof(DesignatorManager.DesignatorManagerUpdate)),
+				postfix: new HarmonyMethod(typeof(DragHighlights), nameof(DesignatorManagerUpdatePostfix)));
 			harmony.Patch(AccessTools.Method(typeof(DesignationDragger), nameof(DesignationDragger.DraggerUpdate)),
 				postfix: new HarmonyMethod(typeof(DragHighlights), nameof(DraggerUpdatePostfix)));
 			harmony.Patch(AccessTools.Method(typeof(DesignationDragger), nameof(DesignationDragger.DraggerOnGUI)),
@@ -93,6 +96,37 @@ namespace ASCIIWorld
 			foreach (IntVec3 c in rect.EdgeCells)
 				if (view.Contains(c) && c.InBounds(map))
 					DrawCell(map, c, Perimeter, above);
+		}
+
+		private static Color32 Forbidden => Glyphs.Literal("Red", "8C1E1E", background: true);
+
+		// While the forbid or allow tool is selected, forbidden things show on a red background,
+		// under the drag's own highlights.
+		public static void DesignatorManagerUpdatePostfix(DesignatorManager __instance)
+		{
+			if (!Glyphs.Active || !(__instance.SelectedDesignator is Designator_Forbid || __instance.SelectedDesignator is Designator_Unforbid))
+				return;
+			Map map = Find.CurrentMap;
+			if (map == null)
+				return;
+			float below = Altitude - Altitudes.AltInc / 2f;
+			thingCells.Clear();
+			foreach (IntVec3 c in Find.CameraDriver.CurrentViewRect.ClipInsideMap(map))
+			{
+				List<Thing> things = map.thingGrid.ThingsListAtFast(c);
+				for (int i = 0; i < things.Count; i++)
+				{
+					CompForbiddable f = things[i].TryGetComp<CompForbiddable>();
+					if (f != null && f.Forbidden)
+					{
+						thingCells.Add(c);
+						break;
+					}
+				}
+			}
+			foreach (IntVec3 c in thingCells)
+				DrawCell(map, c, Forbidden, below);
+			thingCells.Clear();
 		}
 
 		// The glyph the cell shows (its highest drawn thing, or its terrain) over bg.
