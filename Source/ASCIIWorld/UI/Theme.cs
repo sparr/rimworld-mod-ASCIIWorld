@@ -65,14 +65,25 @@ namespace ASCIIWorld.Interface
 			return false;
 		}
 
+		// The width of the label the next button graphic is drawn for (Widgets.ButtonTextWorker),
+		// so that narrow buttons leave out brackets that would run into their text.
+		private static float pendingLabelWidth = -1f;
+
+		public static void ButtonTextWorkerPrefix(string label)
+		{
+			pendingLabelWidth = label.NullOrEmpty() ? 0f : Text.CalcSize(label).x;
+		}
+
 		public static void Button(Rect rect)
 		{
+			float labelWidth = pendingLabelWidth;
+			pendingLabelWidth = -1f;
 			Color bg = ButtonBg;
 			if (Mouse.IsOver(rect))
 				bg = Input.GetMouseButton(0) ? ButtonDown : ButtonOver;
 			UiGlyphs.Fill(rect, bg);
 			float s = UiGlyphs.CellSize;
-			if (rect.width >= 2f * s && rect.height >= s * 0.75f)
+			if (rect.width >= 2f * s && rect.height >= s * 0.75f && (labelWidth < 0f || rect.width >= labelWidth + 2f * (s / 2f + 2f) + 4f))
 			{
 				float y = rect.center.y - s / 2f;
 				UiGlyphs.Text(rect.x + 2f, y, "[", ButtonBracket);
