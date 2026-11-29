@@ -38,6 +38,18 @@ namespace ASCIIWorld.GameTests
 					Find.WorldCameraDriver.JumpTo(home.Tile);
 				Altitude(0.5f);
 			}, 20));
+			// Zoomed all the way in, every tile has a cell to click, in each projection (equal-area:
+			// below 75 degrees).
+			foreach (Projection p in new[] { Projection.Equirectangular, Projection.EqualArea, Projection.Mollweide })
+				steps.Add(("EveryTileSelectable_" + p, () =>
+				{
+					PlanetLayer layer = PlanetLayer.Selected;
+					double finest = FlatWorld.Levels[FlatWorld.Levels.Length - 1];
+					int[] bands = FlatWorld.TilesWithNoCellByLatitude(layer, p, finest);
+					// The equal-area projection flattens tiles beyond 75 degrees below any cell.
+					int missing = p == Projection.EqualArea ? bands[0] + bands[1] + bands[2] : bands.Sum();
+					Check.True(missing == 0, $"{missing} of {layer.TilesCount} tiles have no cell at {finest} degrees per cell in {p} (by latitude band: {string.Join(" ", bands)})");
+				}, 0));
 			steps.Add(("FlatWorldIsActive", () => Check.True(FlatWorld.Active, "the flat world map is not active in the world view"), 0));
 			steps.Add(("Screenshot_m5-flat-world", () => Screenshot("m5-flat-world"), 3));
 			steps.Add(("SettlementMapsBackToItsTile", () =>

@@ -21,7 +21,10 @@ namespace ASCIIWorld
 	public static class FlatWorld
 	{
 		// Degrees of projected map per cell, from zoomed out to zoomed in.
-		public static readonly double[] Levels = { 3.0, 2.0, 1.5, 1.0, 0.75, 0.5, 0.35 };
+		// Degrees per cell at each zoom step. The finest is fine enough that every tile shows in
+		// some cell (a tile is about 0.3 degrees across), except near the poles in the equal-area
+		// projection, which flattens tiles there below any practical cell (WorldTests).
+		public static readonly double[] Levels = { 3.0, 2.0, 1.5, 1.0, 0.75, 0.5, 0.35, 0.25, 0.15, 0.08 };
 
 		private static readonly FieldInfo routePaths = AccessTools.Field(typeof(WorldRoutePlanner), "paths");
 
@@ -118,15 +121,108 @@ namespace ASCIIWorld
 			{
 				tileCache.Clear();
 				cacheKey = key;
+				featured = layer == null ? null : Featured(v, layer);
 			}
 			(long, long) plane = v.PlaneCell(dc, dr);
 			if (!tileCache.TryGetValue(plane, out int tile))
 			{
 				var ll = v.LongLatAt(dc, dr);
-				tile = ll == null || layer == null ? -1 : TileLookup.For(layer).Nearest(ll.Value.lon, ll.Value.lat);
+				tile = ll == null || layer == null ? -1 : TileAt(v, layer, featured, ll.Value.lon, ll.Value.lat);
 				tileCache[plane] = tile;
 			}
 			return tile;
+		}
+
+		// The tile a cell centered at lon, lat shows: the most featured tile whose center is in
+		// the cell (a road, then a river), or else the tile nearest the cell's center.
+		// Settlements and other world objects are drawn over the terrain in their own tile's cell.
+		private static int TileAt(WorldView v, PlanetLayer layer, Dictionary<(long, long), (int tile, int score, double dist)> best, double lon, double lat)
+		{
+			if (best != null && best.TryGetValue(PlaneKey(v, lon, lat), out var b))
+				return b.tile;
+			return TileLookup.For(layer).Nearest(lon, lat);
+		}
+
+		private static Dictionary<(long, long), (int tile, int score, double dist)> featured;
+
+		// A point's cell in the projected plane, wrapped as WorldView.LongLatAt wraps.
+		private static (long, long) PlaneKey(WorldView v, double lon, double lat)
+		{
+			double l = lon - v.CentralMeridian;
+			l = ((l + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
+			(double x, double y) = WorldProjection.Forward(v.Projection, l, lat);
+			return ((long)System.Math.Round(x / v.DegreesPerCell), (long)System.Math.Round(y / v.DegreesPerCell));
+		}
+
+		// Roads rank above rivers, and larger ones above smaller, so that zoomed out, when one
+		// cell covers several tiles, roads and rivers stay unbroken.
+		private static int FeatureScore(Tile tile)
+		{
+			if (!(tile is SurfaceTile s))
+				return 0;
+			int score = 0;
+			if (s.Roads != null)
+				foreach (SurfaceTile.RoadLink link in s.Roads)
+					if (link.road != null)
+						score = Mathf.Max(score, 2000 + link.road.priority);
+			if (score == 0 && s.Rivers != null)
+				foreach (SurfaceTile.RiverLink link in s.Rivers)
+					if (link.river != null)
+						score = Mathf.Max(score, 1000 + Mathf.RoundToInt(link.river.widthOnWorld * 100f));
+			return score;
+		}
+
+		// The best featured tile of each cell that holds one, nearest the cell's center among equals.
+		private static Dictionary<(long, long), (int tile, int score, double dist)> Featured(WorldView v, PlanetLayer layer)
+		{
+			var best = new Dictionary<(long, long), (int, int, double)>();
+			double dpc = v.DegreesPerCell;
+			for (int t = 0; t < layer.TilesCount; t++)
+			{
+				int score = FeatureScore(layer[t]);
+				if (score == 0)
+					continue;
+				Vector2 ll = layer.LongLatOf(t);
+				double l = ll.x - v.CentralMeridian;
+				l = ((l + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
+				(double x, double y) = WorldProjection.Forward(v.Projection, l, ll.y);
+				var key = ((long)System.Math.Round(x / dpc), (long)System.Math.Round(y / dpc));
+				double dx = x / dpc - key.Item1, dy = y / dpc - key.Item2, dist = dx * dx + dy * dy;
+				if (!best.TryGetValue(key, out var b) || score > b.Item2 || score == b.Item2 && dist < b.Item3)
+					best[key] = (t, score, dist);
+			}
+			return best;
+		}
+
+		// For the tests: the layer's tiles no cell shows, at the given zoom (degrees per cell) and
+		// projection, by band of latitude (0-30, 30-60, 60-75, 75-90). A tile is shown when a cell
+		// near its center (the cell holding the center, or one of the eight around it) shows it;
+		// a cell farther away cannot, since cells show the tile nearest their center.
+		public static int[] TilesWithNoCellByLatitude(PlanetLayer layer, Projection p, double degreesPerCell)
+		{
+			WorldView v = WorldView.Centered(p, 0, degreesPerCell, 0, 0);
+			var best = Featured(v, layer);
+			var bands = new int[4];
+			for (int t = 0; t < layer.TilesCount; t++)
+			{
+				Vector2 ll = layer.LongLatOf(t);
+				(double c, double r) = v.CellOf(ll.x, ll.y);
+				int dc = (int)System.Math.Round(c), dr = (int)System.Math.Round(r);
+				bool shown = false;
+				for (int i = 0; i < 9 && !shown; i++)
+				{
+					// The center cell first, then its neighbors.
+					int k = (i + 4) % 9;
+					var cell = v.LongLatAt(dc + k % 3 - 1, dr + k / 3 - 1);
+					shown = cell != null && TileAt(v, layer, best, cell.Value.lon, cell.Value.lat) == t;
+				}
+				if (!shown)
+				{
+					float lat = Mathf.Abs(ll.y);
+					bands[lat < 30f ? 0 : lat < 60f ? 1 : lat < 75f ? 2 : 3]++;
+				}
+			}
+			return bands;
 		}
 
 		// A cell covers several tiles when zoomed out; one holding a world object stands for the
@@ -206,34 +302,20 @@ namespace ASCIIWorld
 				UiGlyphs.Fill(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight), Glyphs.BackgroundColor);
 				return;
 			}
-			DrawTerrainCells(layer);
-			// The selected tile and the tile under the mouse, over the terrain.
+			// The selected tile and the tile under the mouse are highlighted in every cell that
+			// shows them, so the projection's stretching of a tile's neighborhood is visible.
 			PlanetTile selected = Find.WorldSelector.SelectedTile;
-			if (selected.Valid && selected.Layer == layer)
-				Highlight(CellOfTile(selected), layer, Theme.ButtonDown);
+			int selectedId = selected.Valid && selected.Layer == layer ? selected.tileId : -1;
 			PlanetTile mouse = TileAtUI(UI.MousePositionOnUIInverted);
-			if (mouse.Valid && mouse != selected)
-				Highlight(CellAt(UI.MousePositionOnUIInverted), layer, Theme.ButtonOver);
+			int mouseId = mouse.Valid && mouse.Layer == layer && mouse != selected ? mouse.tileId : -1;
+			DrawTerrainCells(layer, selectedId, mouseId);
 			DrawPaths(layer);
 			DrawWorldObjects(layer);
 		}
 
-		private static void Highlight((int dc, int dr) cell, PlanetLayer layer, Color bg)
-		{
-			if (!OnScreen(cell.dc, cell.dr))
-				return;
-			int t = TileIn(cell.dc, cell.dr);
-			if (t < 0)
-				return;
-			Rect r = CellRect(cell.dc, cell.dr);
-			Look look = WorldGlyphs.For(layer, t);
-			UiGlyphs.Fill(r, bg);
-			UiGlyphs.SquareCode(r, look.Code, look.Fg);
-		}
-
 		// One glyph per cell through IMGUI, about 3 ms of CPU a frame for a 1920 by 1080 screen
 		// (one mesh for the whole terrain drew wrong colors and no glyphs in Waylith's IMGUI pass).
-		private static void DrawTerrainCells(PlanetLayer layer)
+		private static void DrawTerrainCells(PlanetLayer layer, int selectedId, int mouseId)
 		{
 			UiGlyphs.Fill(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight), Glyphs.BackgroundColor);
 			Color32 ground = Glyphs.BackgroundColor;
@@ -245,7 +327,11 @@ namespace ASCIIWorld
 						continue;
 					Rect r = CellRect(dc, dr);
 					Look look = WorldGlyphs.For(layer, t);
-					if (look.Bg.r != ground.r || look.Bg.g != ground.g || look.Bg.b != ground.b)
+					if (t == selectedId)
+						UiGlyphs.Fill(r, Theme.ButtonDown);
+					else if (t == mouseId)
+						UiGlyphs.Fill(r, Theme.ButtonOver);
+					else if (look.Bg.r != ground.r || look.Bg.g != ground.g || look.Bg.b != ground.b)
 						UiGlyphs.Fill(r, look.Bg);
 					UiGlyphs.SquareCode(r, look.Code, look.Fg);
 				}
