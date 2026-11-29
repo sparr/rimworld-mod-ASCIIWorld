@@ -1,14 +1,19 @@
 # ASCIIWorld
 
-A RimWorld mod that draws the game as a roguelike. Every map cell is one glyph from the IBM PC's code page 437 (or plain ASCII), colonists are `@`, dogs are `d`, walls are box-drawing lines, and color and blinking carry what pictures used to. The interface is redrawn in the same text: framed windows, `[x]` checkboxes, lettered menus, a message log, a colonist list, a command list, and a flat world map.
+A RimWorld mod that draws the game world and interface using character glyphs, like a classic roguelike game.
 
-It changes only how the game is drawn. Saves, mods, and the game's rules are untouched, and it can be switched off at any time in its settings.
+This mod can be added or removed without affecting saves. There are likely compatibility problems with other mods that change or add to the vanilla UI.
+
+This mod is in early beta state. Bug reports are encouraged. Pull requests are welcome.
+
+![Screenshot](screenshot.png)
 
 ## Features
 
 - **The map in glyphs.** Terrain, rock, walls and doors, buildings, items, plants, creatures, fire, projectiles, explosions, weather, and fog, each from glyph rules that cover every vanilla def. Walls and fences join their neighbors with box drawing; large buildings get outlines or repeated glyphs.
+- **Marks as backgrounds.** Designations, plans, zones, dragged areas, and forbidden items (while allowing or forbidding) color the cell background. Informative motes and flecks (hearts, music, progress bars, order marks) show as glyphs.
 - **Color and status.** Truecolor from the game's own colors, or a 16-color palette (VGA and others). Statuses vanilla shows on the map (selected, drafted, downed, sleeping, broken down, out of power or fuel, mental breaks) show as blinking or alternating glyphs and colors.
-- **Fonts.** Two font sets: Wyse 700 and IBM VGA bitmap fonts, drawn pixel perfect, and DejaVu Sans Mono. Zoom moves in whole steps so bitmap glyphs stay sharp.
+- **Fonts.** Two font sets: Wyse 700 and IBM VGA bitmap fonts, drawn pixel perfect, and DejaVu Sans Mono. Zoom and panning move in whole steps so bitmap glyphs stay sharp. Interface text can be one size throughout, like a terminal.
 - **The interface in text.** Windows with box-drawn frames, text buttons and checkboxes, glyph icons, and these reworked parts, each with its own setting:
   - a message log at the top left, with history;
   - a colonist list of `@ Name [mood] job` lines;
@@ -17,7 +22,7 @@ It changes only how the game is drawn. Saves, mods, and the game's rules are unt
   - the architect's designators and the research projects as text lists;
   - the inspect pane, pawn tabs, main tabs, and dialogs in text glyphs;
   - float menus with letter keys.
-- **A flat world map.** The planet as a grid of glyphs (biomes, mountains, rivers, roads, settlements as `@` in their faction's color), in an equirectangular, equal-area, or Mollweide projection, driven by the game's own world camera. The globe is a setting away.
+- **A flat world map.** The planet as a grid of glyphs (biomes, mountains, rivers, roads, settlements as `@` in their faction's color), in an equirectangular, equal-area, or Mollweide projection, driven by the game's own world camera. Names appear as you zoom in, and zooming out keeps settlements, roads, and rivers in view.
 - **The main menu and new colony pages**, including the starting site on the flat map.
 
 ## Requirements

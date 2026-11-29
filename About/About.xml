@@ -20,9 +20,11 @@
 	<loadAfter>
 		<li>brrainz.harmony</li>
 	</loadAfter>
-	<description>Draws RimWorld as a roguelike. Every map cell is one glyph from the IBM PC's code page 437, or plain ASCII: colonists are @, dogs are d, walls are box-drawing lines, and color and blinking carry what pictures used to. The interface is redrawn in the same text: framed windows, a message log, a colonist list, the selection's commands as a list, text lists for building and research, and a flat world map.
+	<description>Draws the game world and interface using character glyphs, like a classic roguelike game. Every map cell is one glyph from the IBM PC's code page 437, or plain ASCII: colonists are @, dogs are d, walls are box-drawing lines, and color and blinking carry what pictures used to. The interface is redrawn in the same text: framed windows, a message log, a colonist list, the selection's commands as a list, text lists for building and research, and a flat world map.
 
-It changes only how the game is drawn, and it can be switched off at any time in its settings. Requires Harmony.
+This mod can be added or removed without affecting saves. There are likely compatibility problems with other mods that change or add to the vanilla UI. Requires Harmony.
+
+This mod is in early beta state. Bug reports are encouraged. Pull requests are welcome.
 
 Other mods can set their own glyphs in XML; see docs/MODDING.md in the repository.</description>
 </ModMetaData>
