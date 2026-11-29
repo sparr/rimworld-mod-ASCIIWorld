@@ -39,14 +39,14 @@ namespace ASCIIWorld.Interface
 
 		// Windows on the cell grid: x down to half cells (as text glyphs are), sizes to the
 		// nearest cell, and the bottom edge to the nearest grid row, so that windows resting on
-		// the main-button bar keep touching it. Not while the mouse button is down, so that a
-		// drag moves freely and snaps when it is let go.
+		// the main-button bar keep touching it. Draggable windows are left alone while the mouse
+		// button is down, so that a drag moves freely and snaps when it is let go.
 		// GenUI.DrawMouseAttachment's immediate window ID, as WindowStack stores it (negated).
 		private const int MouseAttachmentId = -34003428;
 
 		public static void WindowOnGUIPrefix(Window __instance)
 		{
-			if (!On || !ASCIIWorldMod.Settings.snapWindows || Input.GetMouseButton(0))
+			if (!On || !ASCIIWorldMod.Settings.snapWindows || __instance.draggable && Input.GetMouseButton(0))
 				return;
 			// The icon and label following the mouse (GenUI.DrawMouseAttachment) follow it smoothly.
 			if (__instance.ID == MouseAttachmentId)

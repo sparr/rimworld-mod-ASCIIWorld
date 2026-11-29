@@ -452,6 +452,7 @@ namespace ASCIIWorld.GameTests
 					(AccessTools.Method(typeof(TabRecord), nameof(TabRecord.Draw)), nameof(Interface.Chrome.TabPrefix)),
 					(AccessTools.Method(typeof(GlobalControls), nameof(GlobalControls.GlobalControlsOnGUI)), nameof(Interface.Corner.GlobalControlsPrefix)),
 					(AccessTools.Method(typeof(WidgetRow), nameof(WidgetRow.ToggleableIcon)), nameof(Interface.Corner.ToggleableIconPrefix)),
+					(AccessTools.Method(typeof(ArchitectCategoryTab), nameof(ArchitectCategoryTab.DesignationTabOnGUI)), nameof(Interface.ArchitectList.DesignationTabPrefix)),
 				})
 				{
 					HarmonyLib.Patches info = Harmony.GetPatchInfo(m);

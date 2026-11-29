@@ -94,6 +94,7 @@ namespace ASCIIWorld
 		public float cycleInterval = 1f;
 		public bool themeWindows = true; // vanilla windows, sections, and buttons in the text style
 		public bool statusLine = true; // the date, weather, and temperature at the bottom right in text glyphs on the grid
+		public bool architectList = true; // the architect category's designators as a text list instead of buttons
 		public bool snapWindows = true; // window positions and sizes on the interface's cell grid
 		public bool showMapLabels; // names under pawns, and stack counts and quality under things; off by default for a text-only map
 
@@ -113,6 +114,7 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref themeWindows, "themeWindows", true);
 			Scribe_Values.Look(ref snapWindows, "snapWindows", true);
 			Scribe_Values.Look(ref statusLine, "statusLine", true);
+			Scribe_Values.Look(ref architectList, "architectList", true);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
 			{
 				display = display ?? new DisplayOptions();

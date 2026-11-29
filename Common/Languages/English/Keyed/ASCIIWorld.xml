@@ -29,6 +29,8 @@
 	<ASCIIWorld_SnapWindowsTip>Window positions and sizes in whole cells, so frames line up with each other. A dragged window snaps when it is let go.</ASCIIWorld_SnapWindowsTip>
 	<ASCIIWorld_StatusLine>Draw the status readouts on the text grid</ASCIIWorld_StatusLine>
 	<ASCIIWorld_StatusLineTip>The date, weather, temperature, and the readouts at the bottom right in text glyphs, aligned to the grid, instead of in the game's font.</ASCIIWorld_StatusLineTip>
+	<ASCIIWorld_ArchitectList>List the architect's designators as text</ASCIIWorld_ArchitectList>
+	<ASCIIWorld_ArchitectListTip>The open architect category's designators as a list of hotkeys and names beside the architect menu, instead of a row of buttons.</ASCIIWorld_ArchitectListTip>
 	<ASCIIWorld_ShowMapLabels>Show labels under pawns and things</ASCIIWorld_ShowMapLabels>
 	<ASCIIWorld_ShowMapLabelsTip>Pawn names, and stack counts and quality under items. Off hides them on the map; the colonist bar and other windows keep theirs.</ASCIIWorld_ShowMapLabelsTip>
 	<ASCIIWorld_ThemeWindows>Draw windows and buttons in the text style</ASCIIWorld_ThemeWindows>

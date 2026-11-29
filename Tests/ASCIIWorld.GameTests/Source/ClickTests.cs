@@ -240,6 +240,35 @@ namespace ASCIIWorld.GameTests
 			Click(steps, "TimeSpeedApplies", () => Interface.Corner.Speeds.TryGetValue(TimeSpeed.Fast, out Rect r) ? r : (Rect?)null,
 				() => Check.Equal(TimeSpeed.Fast, Find.TickManager.CurTimeSpeed, "time speed"));
 			steps.Add((null, () => Find.TickManager.CurTimeSpeed = TimeSpeed.Paused, 2));
+
+			// Architect: a designator's row selects it.
+			Designator picked = null;
+			steps.Add((null, () =>
+			{
+				Find.Selector.ClearSelection();
+				Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Architect"), playSound: false);
+			}, 4));
+			steps.Add((null, () =>
+			{
+				var arch = (MainTabWindow_Architect)Find.MainTabsRoot.OpenTab.TabWindow;
+				var panels = (List<ArchitectCategoryTab>)AccessTools.Field(typeof(MainTabWindow_Architect), "desPanelsCached").GetValue(arch);
+				arch.selectedDesPanel = panels.First(p => p.def.defName == "Structure");
+			}, 4));
+			Click(steps, "ArchitectRowSelects", () =>
+			{
+				foreach ((Designator d, Rect r) in Interface.ArchitectList.Rows)
+					if (d is Designator_Build && !d.Disabled)
+					{
+						picked = d;
+						return r;
+					}
+				return null;
+			}, () => Check.True(picked != null && Find.DesignatorManager.SelectedDesignator == picked, $"selected designator: {Find.DesignatorManager.SelectedDesignator?.Label ?? "none"}, clicked {picked?.Label}"));
+			steps.Add((null, () =>
+			{
+				Find.DesignatorManager.Deselect();
+				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
+			}, 3));
 		}
 	}
 }

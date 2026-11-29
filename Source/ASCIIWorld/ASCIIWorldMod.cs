@@ -121,6 +121,13 @@ namespace ASCIIWorld
 				Settings.statusLine = status;
 				Instance.WriteSettings();
 			}
+			bool archList = Settings.architectList;
+			l.CheckboxLabeled("ASCIIWorld_ArchitectList".Translate(), ref archList, "ASCIIWorld_ArchitectListTip".Translate());
+			if (archList != Settings.architectList)
+			{
+				Settings.architectList = archList;
+				Instance.WriteSettings();
+			}
 			bool labels = Settings.showMapLabels;
 			l.CheckboxLabeled("ASCIIWorld_ShowMapLabels".Translate(), ref labels, "ASCIIWorld_ShowMapLabelsTip".Translate());
 			if (labels != Settings.showMapLabels)
