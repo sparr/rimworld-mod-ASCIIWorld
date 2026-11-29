@@ -37,6 +37,8 @@
 	<ASCIIWorld_ColonistListTip>The colonist bar as lines at the top of the screen, each with the colonist's glyph, name, mood, and what they are doing.</ASCIIWorld_ColonistListTip>
 	<ASCIIWorld_MessageLog>Show messages as a log</ASCIIWorld_MessageLog>
 	<ASCIIWorld_MessageLogTip>Messages and letters as lines at the top left, newest at the bottom, with the history above them. The mouse wheel over the log scrolls back.</ASCIIWorld_MessageLogTip>
+	<ASCIIWorld_SidePanel>Draw the inspect pane's text on the grid</ASCIIWorld_SidePanel>
+	<ASCIIWorld_SidePanelTip>The inspect pane's and the pawn tabs' text in text glyphs, wrapped on the grid, instead of in the game's font.</ASCIIWorld_SidePanelTip>
 	<ASCIIWorld_ShowMapLabels>Show labels under pawns and things</ASCIIWorld_ShowMapLabels>
 	<ASCIIWorld_ShowMapLabelsTip>Pawn names, and stack counts and quality under items. Off hides them on the map; the colonist bar and other windows keep theirs.</ASCIIWorld_ShowMapLabelsTip>
 	<ASCIIWorld_ThemeWindows>Draw windows and buttons in the text style</ASCIIWorld_ThemeWindows>

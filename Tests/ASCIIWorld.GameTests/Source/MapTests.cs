@@ -532,6 +532,27 @@ namespace ASCIIWorld.GameTests
 			}, 5));
 			steps.Add(("Screenshot_m4-menus", () => Screenshot("m4-menus"), 3));
 			steps.Add((null, () => Find.WindowStack.TryRemove(typeof(FloatMenu), doCloseSound: false), 3));
+			// The interface under the other display options: 16 colors, ASCII only, and the
+			// second font set.
+			steps.Add(("InterfaceUnderOtherOptions", () =>
+			{
+				Check.True(Interface.GridText.PanelPatched > 10, $"only {Interface.GridText.PanelPatched} side panel methods draw text on the grid");
+				var o = new DisplayOptions { paletteMode = Core.PaletteMode.Sixteen, cp437 = Core.Cp437Level.Off, fontSet = "DejaVu" };
+				ASCIIWorldMod.Settings.display = o;
+				Glyphs.Apply();
+				Find.Selector.ClearSelection();
+				Find.Selector.Select(spawned["colonist"], playSound: false, forceDesignatorDeselect: false);
+				Check.True(InspectPaneUtility.OpenTab(typeof(ITab_Pawn_Needs)) != null, "the Needs tab did not open");
+			}, 8));
+			steps.Add(("Screenshot_m4-variant-inspect", () => Screenshot("m4-variant-inspect"), 3));
+			steps.Add((null, () => Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Work"), playSound: false), 6));
+			steps.Add(("Screenshot_m4-variant-work", () => Screenshot("m4-variant-work"), 3));
+			steps.Add((null, () =>
+			{
+				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
+				ASCIIWorldMod.Settings.display = new DisplayOptions();
+				Glyphs.Apply();
+			}, 4));
 			steps.Add((null, () => Spikes.Note("textures drawn without a glyph: " + string.Join(" ", Interface.Icons.Unmapped.OrderBy(n => n))), 0));
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			ClickTests.Add(steps, spawned);

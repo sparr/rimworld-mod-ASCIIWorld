@@ -44,8 +44,84 @@ namespace ASCIIWorld.Interface
 					yield return m;
 		}
 
+		// The side panel: the inspect pane and the pawn tabs, whose
+		// labels wrap over several lines.
+		private static readonly System.Type[] panelTypes =
+		{
+			typeof(InspectPaneUtility), typeof(InspectPaneFiller), typeof(ITab_Pawn_Character), typeof(CharacterCardUtility),
+			typeof(ITab_Pawn_Health), typeof(HealthCardUtility), typeof(ITab_Pawn_Gear), typeof(ITab_Pawn_Needs), typeof(NeedsCardUtility),
+			typeof(Need), typeof(ITab_Pawn_Social), typeof(SocialCardUtility), typeof(ITab_Pawn_Log), typeof(ITab_Pawn_Log_Utility),
+			typeof(ITab_Pawn_Training), typeof(ITab_Pawn_Guest), typeof(ITab_Pawn_Prisoner), typeof(ITab_Pawn_Visitor),
+		};
+
+		private static readonly MethodInfo widgetsLabelTagged = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) });
+
+		public static IEnumerable<MethodBase> PanelTargets()
+		{
+			foreach (System.Type root in panelTypes)
+			{
+				var types = new List<System.Type> { root };
+				types.AddRange(root.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic));
+				foreach (System.Type t in types)
+				{
+					if (t.ContainsGenericParameters)
+						continue;
+					foreach (MethodInfo m in t.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+					{
+						if (m.IsGenericMethodDefinition || m.IsAbstract || m.GetMethodBody() == null)
+							continue;
+						if (PatchProcessor.GetCurrentInstructions(m).Any(i => i.Calls(widgetsLabel) || i.Calls(widgetsLabelTagged)))
+							yield return m;
+					}
+				}
+			}
+		}
+
+		public static bool PanelOn => On && ASCIIWorldMod.Settings.sidePanel;
+
+		public static IEnumerable<CodeInstruction> TranspilerPanel(IEnumerable<CodeInstruction> instructions)
+		{
+			MethodInfo ours = AccessTools.Method(typeof(GridText), nameof(LabelPanel));
+			MethodInfo oursTagged = AccessTools.Method(typeof(GridText), nameof(LabelPanelTagged));
+			foreach (CodeInstruction i in instructions)
+			{
+				if (i.Calls(widgetsLabel))
+					i.operand = ours;
+				else if (i.Calls(widgetsLabelTagged))
+					i.operand = oursTagged;
+				yield return i;
+			}
+		}
+
+		public static void LabelPanel(Rect rect, string label)
+		{
+			if (!PanelOn)
+			{
+				Widgets.Label(rect, label);
+				return;
+			}
+			Draw(rect, label, false, multiline: true);
+		}
+
+		public static void LabelPanelTagged(Rect rect, TaggedString label) => LabelPanel(rect, label.Resolve());
+
+		public static int PanelPatched;
+
 		public static void Apply(Harmony harmony)
 		{
+			var panel = new HarmonyMethod(typeof(GridText), nameof(TranspilerPanel));
+			foreach (MethodBase m in PanelTargets().ToList())
+			{
+				try
+				{
+					harmony.Patch(m, transpiler: panel);
+					PanelPatched++;
+				}
+				catch (System.Exception e)
+				{
+					Log.Warning($"[ASCIIWorld] side panel text not on the grid in {m.DeclaringType?.Name}.{m.Name}: {e.Message}");
+				}
+			}
 			overMap.Add(AccessTools.Method(typeof(GlobalControls), nameof(GlobalControls.GlobalControlsOnGUI)));
 			overMap.Add(AccessTools.Method(typeof(DateReadout), nameof(DateReadout.DateOnGUI)));
 			overMap.Add(AccessTools.Method(typeof(WeatherManager), nameof(WeatherManager.DoWeatherGUI)));
@@ -120,7 +196,7 @@ namespace ASCIIWorld.Interface
 			UiGlyphs.Text(x, y, plain, color);
 		}
 
-		private static void Draw(Rect rect, string label, bool backdrop)
+		private static void Draw(Rect rect, string label, bool backdrop, bool multiline = false)
 		{
 			if (Capture != null)
 			{
@@ -133,41 +209,144 @@ namespace ASCIIWorld.Interface
 				Widgets.Label(rect, label);
 				return;
 			}
-			string plain = label.IndexOf('<') >= 0 ? tags.Replace(label, "") : label;
 			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
-			float width = plain.Length * w;
-			if (plain.IndexOf('\n') >= 0 || width > rect.width + w || !AllCp437(plain))
+			List<List<(string text, Color color)>> lines = Layout(label, Mathf.FloorToInt((rect.width + w / 2f) / w), multiline);
+			if (lines == null || lines.Count * h > Mathf.Max(rect.height, h) + h / 2f)
 			{
 				Widgets.Label(rect, label);
 				return;
 			}
 			TextAnchor a = Text.Anchor;
-			float x = a == TextAnchor.UpperRight || a == TextAnchor.MiddleRight || a == TextAnchor.LowerRight ? rect.xMax - width
-				: a == TextAnchor.UpperCenter || a == TextAnchor.MiddleCenter || a == TextAnchor.LowerCenter ? rect.center.x - width / 2f
-				: rect.x;
-			float y = a == TextAnchor.MiddleLeft || a == TextAnchor.MiddleCenter || a == TextAnchor.MiddleRight ? rect.center.y - h / 2f
-				: a == TextAnchor.LowerLeft || a == TextAnchor.LowerCenter || a == TextAnchor.LowerRight ? rect.yMax - h
+			bool right = a == TextAnchor.UpperRight || a == TextAnchor.MiddleRight || a == TextAnchor.LowerRight;
+			bool center = a == TextAnchor.UpperCenter || a == TextAnchor.MiddleCenter || a == TextAnchor.LowerCenter;
+			float block = lines.Count * h;
+			float y = a == TextAnchor.MiddleLeft || a == TextAnchor.MiddleCenter || a == TextAnchor.MiddleRight ? rect.center.y - block / 2f
+				: a == TextAnchor.LowerLeft || a == TextAnchor.LowerCenter || a == TextAnchor.LowerRight ? rect.yMax - block
 				: rect.y;
 			// Snap in screen coordinates, so text inside groups lines up with text outside them.
 			Vector2 origin = GUIUtility.GUIToScreenPoint(Vector2.zero) / Prefs.UIScale;
-			// Right-aligned text snaps left, so it never runs off the screen's edge.
-			bool right = a == TextAnchor.UpperRight || a == TextAnchor.MiddleRight || a == TextAnchor.LowerRight;
-			x = (right ? Mathf.Floor((origin.x + x) / w) : Mathf.Round((origin.x + x) / w)) * w - origin.x;
-			y = UiGlyphs.SnapY(origin.y + y) - origin.y;
-			// Snapping must not move text out of its rect, where a group would clip it.
-			if (y < rect.y - 0.5f)
-				y += h;
-			else if (y + h > rect.yMax + 0.5f && y - h >= rect.y - h / 2f)
-				y -= h;
-			if (!right && x < rect.x - 0.5f)
-				x += w;
-			if (backdrop)
+			if (multiline)
 			{
-				Color bg = Glyphs.BackgroundColor;
-				bg.a = GUI.color.a;
-				UiGlyphs.Fill(new Rect(x, y, width, h), bg);
+				// Panels lay out rows at the game font's spacing, often in rects shorter than a
+				// grid row, so their text keeps vanilla's vertical place (on a whole pixel) and
+				// snaps only across.
+				y = UiGlyphs.Pixel(y);
 			}
-			UiGlyphs.Text(x, y, plain, GUI.color);
+			else
+			{
+				y = UiGlyphs.SnapY(origin.y + y) - origin.y;
+				// Snapping must not move text out of its rect, where a group would clip it.
+				if (y < rect.y - 0.5f)
+					y += h;
+				else if (y + block > rect.yMax + 0.5f && y - h >= rect.y - h / 2f)
+					y -= h;
+			}
+			Color tint = GUI.color;
+			foreach (List<(string text, Color color)> line in lines)
+			{
+				int length = line.Sum(seg => seg.text.Length);
+				float width = length * w;
+				float x = right ? rect.xMax - width : center ? rect.center.x - width / 2f : rect.x;
+				// Right-aligned text snaps left, so it never runs off the screen's edge.
+				x = (right ? Mathf.Floor((origin.x + x) / w) : Mathf.Round((origin.x + x) / w)) * w - origin.x;
+				if (!right && x < rect.x - 0.5f)
+					x += w;
+				if (backdrop)
+				{
+					Color bg = Glyphs.BackgroundColor;
+					bg.a = tint.a;
+					UiGlyphs.Fill(new Rect(x, y, width, h), bg);
+				}
+				foreach ((string text, Color color) in line)
+				{
+					UiGlyphs.Text(x, y, text, color * tint);
+					x += text.Length * w;
+				}
+				y += h;
+			}
+		}
+
+		private static readonly Regex tagPattern = new Regex("<(/?)([a-zA-Z]+)(?:=([^>]*))?>");
+
+		// The label's text as lines of colored runs, wrapped at word boundaries to width
+		// characters when multiline (single-line labels must fit), or null when it cannot be
+		// drawn in text glyphs (characters outside CP437, or too long for one line).
+		private static List<List<(string, Color)>> Layout(string label, int width, bool multiline)
+		{
+			// Colored runs from <color> tags; other tags (<b>, <i>, <size>) are dropped.
+			var runs = new List<(string, Color)>();
+			var colors = new Stack<Color>();
+			colors.Push(Color.white);
+			int pos = 0;
+			foreach (Match m in tagPattern.Matches(label))
+			{
+				if (m.Index > pos)
+					runs.Add((label.Substring(pos, m.Index - pos), colors.Peek()));
+				pos = m.Index + m.Length;
+				string tag = m.Groups[2].Value.ToLowerInvariant();
+				if (tag != "color")
+					continue;
+				if (m.Groups[1].Value == "/")
+				{
+					if (colors.Count > 1)
+						colors.Pop();
+				}
+				else
+				{
+					colors.Push(ColorUtility.TryParseHtmlString(m.Groups[3].Value.Trim('"'), out Color c) ? c : colors.Peek());
+				}
+			}
+			if (pos < label.Length)
+				runs.Add((label.Substring(pos), colors.Peek()));
+
+			var lines = new List<List<(string, Color)>> { new List<(string, Color)>() };
+			int col = 0;
+			foreach ((string text, Color color) in runs)
+			{
+				foreach (char ch in text)
+					if (ch != '\n' && ch != '\r' && !Core.Cp437.Contains(ch))
+						return null;
+				string[] paragraphs = text.Replace("\r", "").Split('\n');
+				for (int p = 0; p < paragraphs.Length; p++)
+				{
+					if (p > 0)
+					{
+						if (!multiline)
+							return null;
+						lines.Add(new List<(string, Color)>());
+						col = 0;
+					}
+					// Words with the spaces after them, so runs join without losing spaces.
+					foreach (Match word in Regex.Matches(paragraphs[p], @"\S+\s*|\s+"))
+					{
+						string wd = word.Value;
+						string bare = wd.TrimEnd();
+						if (col + bare.Length > width && col > 0)
+						{
+							if (!multiline)
+								return null;
+							lines.Add(new List<(string, Color)>());
+							col = 0;
+							wd = wd.TrimStart();
+							bare = wd.TrimEnd();
+						}
+						while (bare.Length > width)
+						{
+							if (!multiline)
+								return null;
+							lines[lines.Count - 1].Add((bare.Substring(0, width), color));
+							lines.Add(new List<(string, Color)>());
+							bare = bare.Substring(width);
+							wd = bare;
+						}
+						if (col + wd.Length > width)
+							wd = wd.Substring(0, Mathf.Max(0, width - col));
+						lines[lines.Count - 1].Add((wd, color));
+						col += wd.Length;
+					}
+				}
+			}
+			return lines;
 		}
 	}
 }
