@@ -62,7 +62,7 @@ namespace ASCIIWorld.Interface
 				return false;
 			float cell = Cell;
 			right = Mathf.Floor(UI.screenWidth / cell) * cell;
-			bottom = Mathf.Floor((UI.screenHeight - 35f) / cell) * cell;
+			bottom = UI.screenHeight - 35f; // a grid row (UiGlyphs.OriginY)
 			float left = right - Columns * cell;
 			if (lastTop < 0f)
 				lastTop = bottom - 10f * cell;
@@ -110,7 +110,7 @@ namespace ASCIIWorld.Interface
 			float condWidth = 154f;
 			float condHeight = map.gameConditionManager.TotalHeightAt(condWidth);
 			map.gameConditionManager.DoConditionsUI(new Rect(UI.screenWidth - condWidth, y - condHeight, condWidth, condHeight));
-			y = Mathf.Floor((y - condHeight) / cell) * cell;
+			y = UiGlyphs.SnapY(y - condHeight - cell / 2f);
 			float vx = UI.screenWidth - 200f;
 			if (DebugViewSettings.showMemoryInfo)
 				GlobalControlsUtility.DrawMemoryInfo(vx, 200f, ref y);
@@ -129,7 +129,7 @@ namespace ASCIIWorld.Interface
 				Text.Anchor = TextAnchor.UpperLeft;
 				y -= 26f;
 			}
-			y = Mathf.Floor(y / cell) * cell;
+			y = UiGlyphs.SnapY(y - cell / 2f);
 			lastTop = y;
 			Find.LetterStack.LettersOnGUI(y - 10f);
 			return false;

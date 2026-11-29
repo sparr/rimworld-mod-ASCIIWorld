@@ -19,6 +19,14 @@ namespace ASCIIWorld.Interface
 		// the UI scale, so bitmap glyphs stay pixel perfect.
 		public static float CellSize => 16f * Mathf.Max(1f, Mathf.Round(Prefs.UIScale)) / Prefs.UIScale;
 
+		// The grid's rows start where they meet the top of vanilla's main-button bar (35 units
+		// above the screen's bottom), so that windows, panels, and readouts resting on the bar
+		// line up with the rest of the grid. Columns start at the screen's left edge.
+		public static float OriginY => Mathf.Repeat(UI.screenHeight - 35f, CellSize);
+
+		// y rounded to a grid row.
+		public static float SnapY(float y) => Mathf.Round((y - OriginY) / CellSize) * CellSize + OriginY;
+
 		public static Texture2D SquareAtlas => Ready ? square : null;
 
 		public static bool LineDrawing => ASCIIWorldMod.Settings.display.cp437 != Cp437Level.Off;

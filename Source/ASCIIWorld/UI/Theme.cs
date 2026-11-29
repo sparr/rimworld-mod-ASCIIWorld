@@ -37,9 +37,10 @@ namespace ASCIIWorld.Interface
 			return false;
 		}
 
-		// Windows on the cell grid: positions down to whole cells (half cells across, as text
-		// glyphs are), sizes to the nearest. Not while the mouse button is down, so that a drag
-		// moves freely and snaps when it is let go.
+		// Windows on the cell grid: x down to half cells (as text glyphs are), sizes to the
+		// nearest cell, and the bottom edge to the nearest grid row, so that windows resting on
+		// the main-button bar keep touching it. Not while the mouse button is down, so that a
+		// drag moves freely and snaps when it is let go.
 		// GenUI.DrawMouseAttachment's immediate window ID, as WindowStack stores it (negated).
 		private const int MouseAttachmentId = -34003428;
 
@@ -52,8 +53,9 @@ namespace ASCIIWorld.Interface
 				return;
 			Rect r = __instance.windowRect;
 			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
-			var snapped = new Rect(Mathf.Floor(r.x / w) * w, Mathf.Floor(r.y / h) * h,
-				Mathf.Max(w, Mathf.Round(r.width / w) * w), Mathf.Max(h, Mathf.Round(r.height / h) * h));
+			float width = Mathf.Max(w, Mathf.Round(r.width / w) * w), height = Mathf.Max(h, Mathf.Round(r.height / h) * h);
+			float yMax = UiGlyphs.SnapY(r.yMax);
+			var snapped = new Rect(Mathf.Floor(r.x / w) * w, yMax - height, width, height);
 			if (snapped != r)
 				__instance.windowRect = snapped;
 		}

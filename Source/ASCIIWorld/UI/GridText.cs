@@ -149,7 +149,7 @@ namespace ASCIIWorld.Interface
 			// Right-aligned text snaps left, so it never runs off the screen's edge.
 			bool right = a == TextAnchor.UpperRight || a == TextAnchor.MiddleRight || a == TextAnchor.LowerRight;
 			x = (right ? Mathf.Floor((origin.x + x) / w) : Mathf.Round((origin.x + x) / w)) * w - origin.x;
-			y = Mathf.Round((origin.y + y) / h) * h - origin.y;
+			y = UiGlyphs.SnapY(origin.y + y) - origin.y;
 			// Snapping must not move text out of its rect, where a group would clip it.
 			if (y < rect.y - 0.5f)
 				y += h;
