@@ -4,7 +4,7 @@ ASCIIWorld replaces how things are drawn, not what they are, so most mods work w
 
 ## Tested
 
-With RimWorld 1.7.5021, all at once, loaded between Harmony and ASCIIWorld: ASCIIWorld's in-game tests pass (118 of 118) with these mods active, and the game log has no errors or exceptions. `COMPAT=1 ./test.sh` repeats the run; `Tests/compat-mods.txt` lists the mods.
+With RimWorld 1.7.5021 and 1.6.4871, all at once, loaded between Harmony and ASCIIWorld: ASCIIWorld's in-game tests pass (130 of 130 on 1.6; 118 of 118 on 1.7, before later checks were added) with these mods active, and the game log has no errors or exceptions. `COMPAT=1 ./test.sh` repeats the run; `Tests/compat-mods.txt` lists the mods.
 
 | Mod | Workshop | Result |
 |---|---|---|
