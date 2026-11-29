@@ -93,6 +93,10 @@ namespace ASCIIWorld.Interface
 
 		public enum Lines { Single, Double }
 
+		// The nearest UI coordinate on a whole screen pixel. Runs of glyphs with their edges on
+		// pixel boundaries leave no gaps between point-sampled cells.
+		public static float Pixel(float ui) => Mathf.Round(ui * Prefs.UIScale) / Prefs.UIScale;
+
 		// One half-width text glyph filling r.
 		public static void TextGlyph(Rect r, char c, Color color)
 		{
@@ -108,8 +112,9 @@ namespace ASCIIWorld.Interface
 		// horizontal and vertical lines come from the same font at the same scale. The frame
 		// stays within r (windows clip their backgrounds to their own rect). Edge cells stretch a
 		// little along their line's length, never across it, so that each edge holds a whole
-		// number of them and the lines stay unbroken.
-		public static void Frame(Rect r, Lines lines, Color color)
+		// number of them and the lines stay unbroken. A topGap leaves that much of the top edge
+		// open from the left, as for a title or a hotkey, with the corner turned into a side.
+		public static void Frame(Rect r, Lines lines, Color color, float topGap = 0f)
 		{
 			if (!Ready)
 				return;
@@ -129,9 +134,10 @@ namespace ASCIIWorld.Interface
 				float cw = innerW / n;
 				for (int i = 0; i < n; i++)
 				{
-					float x = r.x + w + i * cw;
-					TextGlyph(new Rect(x, r.y, cw, h), hz, color);
-					TextGlyph(new Rect(x, r.yMax - h, cw, h), hz, color);
+					float x = Pixel(r.x + w + i * cw), x2 = Pixel(r.x + w + (i + 1) * cw);
+					if (x >= r.x + topGap)
+						TextGlyph(new Rect(x, r.y, x2 - x, h), hz, color);
+					TextGlyph(new Rect(x, r.yMax - h, x2 - x, h), hz, color);
 				}
 			}
 			if (innerH > 0.5f)
@@ -140,12 +146,12 @@ namespace ASCIIWorld.Interface
 				float ch = innerH / n;
 				for (int j = 0; j < n; j++)
 				{
-					float y = r.y + h + j * ch;
-					TextGlyph(new Rect(r.x, y, w, ch), vt, color);
-					TextGlyph(new Rect(r.xMax - w, y, w, ch), vt, color);
+					float y = Pixel(r.y + h + j * ch), y2 = Pixel(r.y + h + (j + 1) * ch);
+					TextGlyph(new Rect(r.x, y, w, y2 - y), vt, color);
+					TextGlyph(new Rect(r.xMax - w, y, w, y2 - y), vt, color);
 				}
 			}
-			TextGlyph(new Rect(r.x, r.y, w, h), tl, color);
+			TextGlyph(new Rect(r.x, r.y, w, h), topGap > 0f ? vt : tl, color);
 			TextGlyph(new Rect(r.xMax - w, r.y, w, h), tr, color);
 			TextGlyph(new Rect(r.x, r.yMax - h, w, h), bl, color);
 			TextGlyph(new Rect(r.xMax - w, r.yMax - h, w, h), br, color);

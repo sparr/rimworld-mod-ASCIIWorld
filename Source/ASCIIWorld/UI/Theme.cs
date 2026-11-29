@@ -51,6 +51,12 @@ namespace ASCIIWorld.Interface
 		{
 			if (!On)
 				return true;
+			Button(rect);
+			return false;
+		}
+
+		public static void Button(Rect rect)
+		{
 			Color bg = ButtonBg;
 			if (Mouse.IsOver(rect))
 				bg = Input.GetMouseButton(0) ? ButtonDown : ButtonOver;
@@ -62,7 +68,6 @@ namespace ASCIIWorld.Interface
 				UiGlyphs.Text(rect.x + 2f, y, "[", ButtonBracket);
 				UiGlyphs.Text(rect.xMax - s / 2f - 2f, y, "]", ButtonBracket);
 			}
-			return false;
 		}
 	}
 }

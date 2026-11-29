@@ -111,12 +111,17 @@ namespace ASCIIWorld.Interface
 				UiGlyphs.TextGlyph(new Rect(x + i * w, y, w, h), c, color);
 		}
 
-		// The slider's rail: a line of ─ along its middle.
+		// The slider's rail, a line of ─ along its middle, and the subtle buttons (Chrome).
 		public static bool DrawAtlasPrefix(Rect rect, Texture2D atlas)
 		{
 			if (!Theme.On)
 				return true;
 			EnsurePainters();
+			if (Chrome.IsSubtleButton(atlas))
+			{
+				Chrome.SubtleButton(rect);
+				return false;
+			}
 			if (atlas != sliderRail)
 				return true;
 			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
@@ -128,7 +133,9 @@ namespace ASCIIWorld.Interface
 			return false;
 		}
 
-		// A bar as text: the filled part in whole half-cells of the bar's own color, the rest as ░.
+		// A bar as text: the filled part in whole half-cells of the bar's own color, the rest as ░
+		// when the bar has a background (without one, as on the main buttons, vanilla draws
+		// only the fill).
 		public static bool FillableBarPrefix(Rect rect, float fillPercent, Texture2D fillTex, Texture2D bgTex, bool doBorder, ref Rect __result)
 		{
 			if (!Theme.On)
@@ -145,6 +152,8 @@ namespace ASCIIWorld.Interface
 			int filled = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(fillPercent) * cells), 0, cells);
 			if (filled > 0)
 				GUI.DrawTexture(new Rect(rect.x, rect.y, filled * cw, rect.height), fillTex);
+			if (bgTex == null)
+				return false;
 			Color empty = Glyphs.Literal("DarkGray", "505050") * GUI.color;
 			for (int i = filled; i < cells; i++)
 				UiGlyphs.TextGlyph(new Rect(rect.x + i * cw, rect.y, cw, rect.height), UiGlyphs.LineDrawing ? '░' : '.', empty);

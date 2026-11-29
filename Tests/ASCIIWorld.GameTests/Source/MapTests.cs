@@ -352,6 +352,26 @@ namespace ASCIIWorld.GameTests
 			}, 3));
 			steps.Add(("NeedsTabOpens", () => Check.True(InspectPaneUtility.OpenTab(typeof(ITab_Pawn_Needs)) != null, "the Needs tab did not open"), 5));
 			steps.Add(("Screenshot_m4-widgets-needs", () => Screenshot("m4-widgets-needs"), 3));
+			steps.Add(("ChromePatched", () =>
+			{
+				foreach ((System.Reflection.MethodBase m, string patch) in new (System.Reflection.MethodBase, string)[]
+				{
+					(AccessTools.Method(typeof(Command), "GizmoOnGUIInt"), nameof(Interface.Chrome.GizmoPrefix)),
+					(AccessTools.Method(typeof(GenUI), nameof(GenUI.DrawTextureWithMaterial)), nameof(Interface.Chrome.DrawTextureWithMaterialPrefix)),
+					(AccessTools.Method(typeof(TabRecord), nameof(TabRecord.Draw)), nameof(Interface.Chrome.TabPrefix)),
+				})
+				{
+					HarmonyLib.Patches info = Harmony.GetPatchInfo(m);
+					Check.True(info != null && info.Prefixes.Any(p => p.PatchMethod.Name == patch), $"{m.Name} has no {patch}");
+				}
+				HarmonyLib.Patches tab = Harmony.GetPatchInfo(AccessTools.Method(typeof(TabRecord), nameof(TabRecord.Draw)));
+				Check.True(tab != null && tab.Transpilers.Count > 0, "TabRecord.Draw has no transpiler");
+				Check.True(Interface.Chrome.IsSubtleButton(Widgets.ButtonSubtleAtlas), "the subtle button atlas is not recognized");
+				// A tabbed window, with the selected colonist's gizmos and the main-button bar below.
+				Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("History"), playSound: false);
+			}, 5));
+			steps.Add(("Screenshot_m4-chrome", () => Screenshot("m4-chrome"), 3));
+			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
 			steps.Add(("SpikeLatLong", () =>
 			{
