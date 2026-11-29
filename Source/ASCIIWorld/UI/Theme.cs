@@ -37,6 +37,27 @@ namespace ASCIIWorld.Interface
 			return false;
 		}
 
+		// Windows on the cell grid: positions down to whole cells (half cells across, as text
+		// glyphs are), sizes to the nearest. Not while the mouse button is down, so that a drag
+		// moves freely and snaps when it is let go.
+		// GenUI.DrawMouseAttachment's immediate window ID, as WindowStack stores it (negated).
+		private const int MouseAttachmentId = -34003428;
+
+		public static void WindowOnGUIPrefix(Window __instance)
+		{
+			if (!On || !ASCIIWorldMod.Settings.snapWindows || Input.GetMouseButton(0))
+				return;
+			// The icon and label following the mouse (GenUI.DrawMouseAttachment) follow it smoothly.
+			if (__instance.ID == MouseAttachmentId)
+				return;
+			Rect r = __instance.windowRect;
+			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			var snapped = new Rect(Mathf.Floor(r.x / w) * w, Mathf.Floor(r.y / h) * h,
+				Mathf.Max(w, Mathf.Round(r.width / w) * w), Mathf.Max(h, Mathf.Round(r.height / h) * h));
+			if (snapped != r)
+				__instance.windowRect = snapped;
+		}
+
 		// The learning helper's and other tutor windows.
 		public static bool WindowBackgroundTutorPrefix(Rect rect)
 		{

@@ -107,6 +107,13 @@ namespace ASCIIWorld
 				Settings.themeWindows = theme;
 				Instance.WriteSettings();
 			}
+			bool snapWin = Settings.snapWindows;
+			l.CheckboxLabeled("ASCIIWorld_SnapWindows".Translate(), ref snapWin, "ASCIIWorld_SnapWindowsTip".Translate());
+			if (snapWin != Settings.snapWindows)
+			{
+				Settings.snapWindows = snapWin;
+				Instance.WriteSettings();
+			}
 			bool labels = Settings.showMapLabels;
 			l.CheckboxLabeled("ASCIIWorld_ShowMapLabels".Translate(), ref labels, "ASCIIWorld_ShowMapLabelsTip".Translate());
 			if (labels != Settings.showMapLabels)

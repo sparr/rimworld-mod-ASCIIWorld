@@ -25,6 +25,8 @@
 	<ASCIIWorld_CellCycling>Cells holding several things show each in turn</ASCIIWorld_CellCycling>
 	<ASCIIWorld_CellCyclingTip>Pawns, items, and furniture sharing a cell take turns being shown.</ASCIIWorld_CellCyclingTip>
 	<ASCIIWorld_CycleInterval>Cell cycling interval: {0} seconds</ASCIIWorld_CycleInterval>
+	<ASCIIWorld_SnapWindows>Snap windows to the text grid</ASCIIWorld_SnapWindows>
+	<ASCIIWorld_SnapWindowsTip>Window positions and sizes in whole cells, so frames line up with each other. A dragged window snaps when it is let go.</ASCIIWorld_SnapWindowsTip>
 	<ASCIIWorld_ShowMapLabels>Show labels under pawns and things</ASCIIWorld_ShowMapLabels>
 	<ASCIIWorld_ShowMapLabelsTip>Pawn names, and stack counts and quality under items. Off hides them on the map; the colonist bar and other windows keep theirs.</ASCIIWorld_ShowMapLabelsTip>
 	<ASCIIWorld_ThemeWindows>Draw windows and buttons in the text style</ASCIIWorld_ThemeWindows>
