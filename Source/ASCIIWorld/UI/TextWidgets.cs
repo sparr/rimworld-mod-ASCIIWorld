@@ -169,6 +169,7 @@ namespace ASCIIWorld.Interface
 				Color bg = disabled ? Theme.WindowBg : Mouse.IsOver(rect) ? Theme.ButtonOver : Theme.ButtonBg;
 				bg.a = c.a;
 				UiGlyphs.Fill(rect, bg);
+				Menus.OptionLetter(rect, disabled);
 				return false;
 			}
 			if (atlas != sliderRail)

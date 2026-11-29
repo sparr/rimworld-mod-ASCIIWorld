@@ -200,6 +200,19 @@ namespace ASCIIWorld.GameTests
 			}, 2));
 		}
 
+		public static string KeyProbe = "";
+
+		private static void Key(List<(string, Action, int)> steps, string name, string key, Action check)
+		{
+			steps.Add((null, () => InputDriver.Key(key, true), 2));
+			steps.Add((null, () =>
+			{
+				KeyProbe = $"held {Input.GetKey((KeyCode)Enum.Parse(typeof(KeyCode), key))}, menu open {Find.WindowStack.FloatMenu != null}, pump error {InputDriver.PumpError ?? "none"}";
+				InputDriver.Key(key, false);
+			}, 4));
+			steps.Add((name, check, 2));
+		}
+
 		private static Vector2 Neutral => new Vector2(UI.screenWidth * 0.55f, UI.screenHeight * 0.45f);
 
 		public static void Add(List<(string, Action, int)> steps, Dictionary<string, Thing> spawned)
@@ -314,6 +327,30 @@ namespace ASCIIWorld.GameTests
 			Click(steps, "LetterRowOpens", () => Interface.Notifications.LetterRows.Where(l => l.letter == letter).Select(l => (Rect?)l.rect).FirstOrDefault(),
 				() => Check.True(Find.WindowStack.WindowOfType<Dialog_NodeTree>() != null, "no letter dialog opened"));
 			steps.Add((null, () => Find.WindowStack.TryRemove(typeof(Dialog_NodeTree), doCloseSound: false), 3));
+
+			// Lettered menus: the second option's key picks it.
+			bool first = false, second = false;
+			// The mouse first, so the menu opens under it and stays (float menus vanish when the
+			// mouse moves away).
+			steps.Add((null, () => InputDriver.Move(Neutral), 3));
+			steps.Add((null, () =>
+			{
+				Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
+				{
+					new FloatMenuOption("First", () => first = true),
+					new FloatMenuOption("Second", () => second = true),
+				}));
+			}, 4));
+			Key(steps, "FloatMenuLetterPicks", "B", () =>
+			{
+				Check.True(second && !first, $"first {first}, second {second}; {KeyProbe}");
+				Check.True(Find.WindowStack.FloatMenu == null, "the float menu stayed open");
+			});
+			steps.Add((null, () =>
+			{
+				Find.WindowStack.TryRemove(typeof(FloatMenu), doCloseSound: false);
+				InputDriver.Move(Neutral);
+			}, 2));
 		}
 	}
 }

@@ -126,6 +126,7 @@ namespace ASCIIWorld
 			Interface.CommandBar.Apply(harmony);
 			Interface.ColonistList.Apply(harmony);
 			Interface.MessageLog.Apply(harmony);
+			Interface.Menus.Apply(harmony);
 			harmony.Patch(AccessTools.Method(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI)),
 				prefix: new HarmonyMethod(typeof(Patches), nameof(UIRootOnGUIPrefix)));
 			harmony.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentZoom)),

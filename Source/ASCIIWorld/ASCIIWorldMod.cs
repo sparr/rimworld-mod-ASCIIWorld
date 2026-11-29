@@ -149,11 +149,13 @@ namespace ASCIIWorld
 				Settings.messageLog = msgLog;
 				Instance.WriteSettings();
 			}
-			bool panel = Settings.sidePanel;
+			bool panel = Settings.sidePanel, lettered = Settings.letteredMenus;
 			l.CheckboxLabeled("ASCIIWorld_SidePanel".Translate(), ref panel, "ASCIIWorld_SidePanelTip".Translate());
-			if (panel != Settings.sidePanel)
+			l.CheckboxLabeled("ASCIIWorld_LetteredMenus".Translate(), ref lettered, "ASCIIWorld_LetteredMenusTip".Translate());
+			if (panel != Settings.sidePanel || lettered != Settings.letteredMenus)
 			{
 				Settings.sidePanel = panel;
+				Settings.letteredMenus = lettered;
 				Instance.WriteSettings();
 			}
 			bool labels = Settings.showMapLabels;
