@@ -158,6 +158,9 @@ namespace ASCIIWorld
 				Settings.letteredMenus = lettered;
 				Instance.WriteSettings();
 			}
+			Button(l, "ASCIIWorld_WorldView".Translate(), Settings.worldView, EnumOptions<WorldViewMode>(), v => Settings.worldView = v);
+			Button(l, "ASCIIWorld_WorldProjection".Translate(), Settings.worldProjection, EnumOptions<Projection>(), v => Settings.worldProjection = v);
+			Button(l, "ASCIIWorld_WorldCentering".Translate(), Settings.worldCentering, EnumOptions<WorldCentering>(), v => Settings.worldCentering = v);
 			bool labels = Settings.showMapLabels;
 			l.CheckboxLabeled("ASCIIWorld_ShowMapLabels".Translate(), ref labels, "ASCIIWorld_ShowMapLabelsTip".Translate());
 			if (labels != Settings.showMapLabels)
@@ -232,6 +235,10 @@ namespace ASCIIWorld
 				Settings.enabled = !Settings.enabled;
 				changed = Settings.enabled ? "on" : "off";
 			}
+			else if (ASCIIWorldDefOf.ASCIIWorld_ToggleWorldView.KeyDownEvent)
+				changed = "world view " + (Settings.worldView = Cycle.Next(Settings.worldView));
+			else if (ASCIIWorldDefOf.ASCIIWorld_CycleWorldProjection.KeyDownEvent)
+				changed = "world projection " + (Settings.worldProjection = Cycle.Next(Settings.worldProjection));
 			else if (ASCIIWorldDefOf.ASCIIWorld_CycleFontSet.KeyDownEvent)
 				changed = "font set " + (o.fontSet = Cycle.NextDef<FontSetDef>(o.fontSet));
 			else if (ASCIIWorldDefOf.ASCIIWorld_CycleSquareVariant.KeyDownEvent)
@@ -270,7 +277,7 @@ namespace ASCIIWorld
 			if (changed == null)
 				return;
 			Event.current.Use();
-			if (!changed.StartsWith("preset"))
+			if (!changed.StartsWith("preset") && !changed.StartsWith("world"))
 				Settings.display.name = "";
 			Changed();
 			Messages.Message($"ASCIIWorld: {changed} ({Settings.display.Describe()})", MessageTypeDefOf.SilentInput, historical: false);

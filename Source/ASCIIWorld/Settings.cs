@@ -8,6 +8,11 @@ namespace ASCIIWorld
 {
 	// The display options that are experiments. A preset is
 	// one of these under a name.
+	public enum WorldViewMode { Flat, Globe }
+
+	// The flat world map's central meridian: longitude 0, or the selected tile or world object's.
+	public enum WorldCentering { PrimeMeridian, Selection }
+
 	public class DisplayOptions : IExposable
 	{
 		public string name = "";
@@ -101,6 +106,9 @@ namespace ASCIIWorld
 		public bool commandBar = true; // the selection's commands as a text list instead of buttons
 		public bool architectList = true; // the architect category's designators as a text list instead of buttons
 		public bool snapWindows = true; // window positions and sizes on the interface's cell grid
+		public WorldViewMode worldView = WorldViewMode.Flat; // the world as a flat glyph map, or vanilla's globe
+		public Projection worldProjection = Projection.Equirectangular;
+		public WorldCentering worldCentering = WorldCentering.PrimeMeridian;
 		public bool showMapLabels; // names under pawns, and stack counts and quality under things; off by default for a text-only map
 
 		public override void ExposeData()
@@ -123,6 +131,9 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref commandBar, "commandBar", true);
 			Scribe_Values.Look(ref colonistList, "colonistList", true);
 			Scribe_Values.Look(ref messageLog, "messageLog", true);
+			Scribe_Values.Look(ref worldView, "worldView", WorldViewMode.Flat);
+			Scribe_Values.Look(ref worldProjection, "worldProjection", Projection.Equirectangular);
+			Scribe_Values.Look(ref worldCentering, "worldCentering", WorldCentering.PrimeMeridian);
 			Scribe_Values.Look(ref sidePanel, "sidePanel", true);
 			Scribe_Values.Look(ref letteredMenus, "letteredMenus", true);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)

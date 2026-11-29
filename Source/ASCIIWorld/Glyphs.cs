@@ -142,6 +142,16 @@ namespace ASCIIWorld
 			return FactsBuilder.ToColor32(r.Rgb);
 		}
 
+		// A color from the game (a faction's, say): itself in truecolor, the nearest palette color
+		// in 16 colors.
+		public static Color32 FromGame(Color c)
+		{
+			if (!Sixteen)
+				return c;
+			Palette pal = colorOptions.Palette ?? Palette.Vga;
+			return FactsBuilder.ToColor32(pal[pal.Nearest(Rgb.FromFloats(c.r, c.g, c.b))]);
+		}
+
 		public static Color32 BackgroundColor => FactsBuilder.ToColor32(ColorResolver.BackgroundColor(colorOptions).Rgb);
 
 		public static bool Sixteen => colorOptions.Mode == PaletteMode.Sixteen;

@@ -1,0 +1,95 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ASCIIWorld.Core;
+using HarmonyLib;
+using RimWorld;
+using RimWorld.Planet;
+using UnityEngine;
+using Verse;
+
+namespace ASCIIWorld.GameTests
+{
+	// Stage 4b and 4c for the flat world map: screenshots at each end of the zoom
+	// range and in each projection, the screen-to-tile conversions against each other, and
+	// clicks on a settlement and on an empty tile.
+	public static class WorldTests
+	{
+		private static readonly System.Reflection.FieldInfo desiredAltitude = AccessTools.Field(typeof(WorldCameraDriver), "desiredAltitude");
+
+		private static void Altitude(float percent)
+		{
+			WorldCameraDriver cam = Find.WorldCameraDriver;
+			float a = Mathf.Lerp(WorldCameraDriver.MinAltitude, 1100f, percent);
+			cam.altitude = a;
+			desiredAltitude.SetValue(cam, a);
+		}
+
+		private static Settlement Home() => Find.WorldObjects.Settlements.FirstOrDefault(s => s.Faction == Faction.OfPlayer);
+
+		public static void Add(List<(string, Action, int)> steps)
+		{
+			steps.Add(("FlatWorldShows", () =>
+			{
+				ASCIIWorldMod.Settings.worldView = WorldViewMode.Flat;
+				ASCIIWorldMod.Settings.worldProjection = Projection.Equirectangular;
+				Find.WorldSelector.ClearSelection();
+				if (Home() is Settlement home)
+					Find.WorldCameraDriver.JumpTo(home.Tile);
+				Altitude(0.5f);
+			}, 20));
+			steps.Add(("FlatWorldIsActive", () => Check.True(FlatWorld.Active, "the flat world map is not active in the world view"), 0));
+			steps.Add(("Screenshot_m5-flat-world", () => Screenshot("m5-flat-world"), 3));
+			steps.Add(("SettlementMapsBackToItsTile", () =>
+			{
+				Settlement home = Home();
+				Check.True(home != null, "no player settlement");
+				Vector2 ui = GenWorldUI.WorldToUIPosition(home.DrawPos);
+				PlanetTile t = GenWorld.TileAt(new Vector2(ui.x, UI.screenHeight - ui.y));
+				Check.True(t == home.Tile, $"the settlement at {home.Tile} is drawn at {ui}, whose tile is {t}");
+			}, 0));
+			steps.Add((null, () => Altitude(0f), 20));
+			steps.Add(("Screenshot_m5-flat-world-in", () => Screenshot("m5-flat-world-in"), 3));
+			steps.Add((null, () => Altitude(1f), 20));
+			steps.Add(("Screenshot_m5-flat-world-out", () => Screenshot("m5-flat-world-out"), 3));
+			foreach (Projection p in new[] { Projection.EqualArea, Projection.Mollweide })
+			{
+				steps.Add((null, () => ASCIIWorldMod.Settings.worldProjection = p, 4));
+				steps.Add(("Screenshot_m5-flat-world-" + p.ToString().ToLowerInvariant(), () => Screenshot("m5-flat-world-" + p.ToString().ToLowerInvariant()), 3));
+			}
+
+			// Clicks, at the middle zoom.
+			steps.Add((null, () =>
+			{
+				ASCIIWorldMod.Settings.worldProjection = Projection.Equirectangular;
+				if (Home() is Settlement home)
+					Find.WorldCameraDriver.JumpTo(home.Tile);
+				Altitude(0.5f);
+			}, 20));
+			ClickTests.Click(steps, "WorldClickSelectsSettlement", () =>
+			{
+				Settlement home = Home();
+				if (home == null)
+					return null;
+				Vector2 c = GenWorldUI.WorldToUIPosition(home.DrawPos);
+				return new Rect(c.x - 1f, c.y - 1f, 2f, 2f);
+			}, () => Check.True(Find.WorldSelector.IsSelected(Home()), $"selected: {string.Join(", ", Find.WorldSelector.SelectedObjects)}"));
+			PlanetTile expected = PlanetTile.Invalid;
+			ClickTests.Click(steps, "WorldClickSelectsTile", () =>
+			{
+				// Five cells left of the settlement: a tile with no world object on it.
+				Vector2 c = GenWorldUI.WorldToUIPosition(Home().DrawPos) + new Vector2(-5f * Interface.UiGlyphs.CellSize, 0f);
+				expected = FlatWorld.TileAtUI(c);
+				return new Rect(c.x - 1f, c.y - 1f, 2f, 2f);
+			}, () => Check.True(expected.Valid && Find.WorldSelector.SelectedTile == expected && Find.WorldSelector.NumSelectedObjects == 0,
+				$"selected tile {Find.WorldSelector.SelectedTile}, expected {expected}; objects: {string.Join(", ", Find.WorldSelector.SelectedObjects)}"));
+			steps.Add((null, () =>
+			{
+				Find.WorldSelector.ClearSelection();
+				ASCIIWorldMod.Settings.worldView = WorldViewMode.Globe;
+			}, 2));
+		}
+
+		private static void Screenshot(string name) => MapTests.Screenshot(name);
+	}
+}

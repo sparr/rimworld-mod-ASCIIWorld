@@ -41,6 +41,9 @@
 	<ASCIIWorld_SidePanelTip>The inspect pane's and the pawn tabs' text in text glyphs, wrapped on the grid, instead of in the game's font.</ASCIIWorld_SidePanelTip>
 	<ASCIIWorld_LetteredMenus>Letter keys for menu options</ASCIIWorld_LetteredMenus>
 	<ASCIIWorld_LetteredMenusTip>Float menus show a letter beside each option, and pressing it picks the option.</ASCIIWorld_LetteredMenusTip>
+	<ASCIIWorld_WorldView>World view</ASCIIWorld_WorldView>
+	<ASCIIWorld_WorldProjection>Flat world map projection</ASCIIWorld_WorldProjection>
+	<ASCIIWorld_WorldCentering>Flat world map central meridian</ASCIIWorld_WorldCentering>
 	<ASCIIWorld_ShowMapLabels>Show labels under pawns and things</ASCIIWorld_ShowMapLabels>
 	<ASCIIWorld_ShowMapLabelsTip>Pawn names, and stack counts and quality under items. Off hides them on the map; the colonist bar and other windows keep theirs.</ASCIIWorld_ShowMapLabelsTip>
 	<ASCIIWorld_ThemeWindows>Draw windows and buttons in the text style</ASCIIWorld_ThemeWindows>

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Glyph rules for world map tiles (the flat world map, UI/FlatWorld.cs). Like the map's glyph
+rules, the glyph and foreground come from the highest-priority rule that sets them, and the
+background from the highest-priority rule that sets one, so hills tint the background under
+any biome. Priorities: 5-7 hilliness backgrounds, 10 biomes, 20 mountains, 30 rivers, 40 roads.
+A tile no rule gives a glyph shows its biome label's initial.
+-->
+<Defs>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_AridShrubland</defName>
+		<priority>10</priority>
+		<match><biome>AridShrubland</biome></match>
+		<glyph>&quot;</glyph>
+		<fg><ansi>Brown</ansi><rgb>BE9B50</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_BorealForest</defName>
+		<priority>10</priority>
+		<match><biome>BorealForest</biome></match>
+		<glyph>♠</glyph>
+		<ascii>T</ascii>
+		<fg><ansi>Green</ansi><rgb>3C8C50</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_ColdBog</defName>
+		<priority>10</priority>
+		<match><biome>ColdBog</biome></match>
+		<glyph>&quot;</glyph>
+		<fg><ansi>Cyan</ansi><rgb>5A8C78</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_Desert</defName>
+		<priority>10</priority>
+		<match><biome>Desert</biome></match>
+		<glyph>.</glyph>
+		<fg><ansi>Yellow</ansi><rgb>DCC882</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_ExtremeDesert</defName>
+		<priority>10</priority>
+		<match><biome>ExtremeDesert</biome></match>
+		<glyph>.</glyph>
+		<fg><ansi>Brown</ansi><rgb>C8A064</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_IceSheet</defName>
+		<priority>10</priority>
+		<match><biome>IceSheet</biome></match>
+		<glyph>*</glyph>
+		<fg><ansi>White</ansi><rgb>F0F0FF</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_Lake</defName>
+		<priority>10</priority>
+		<match><biome>Lake</biome></match>
+		<glyph>≈</glyph>
+		<ascii>~</ascii>
+		<fg><ansi>LightBlue</ansi><rgb>5A82E6</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_Ocean</defName>
+		<priority>10</priority>
+		<match><biome>Ocean</biome></match>
+		<glyph>≈</glyph>
+		<ascii>~</ascii>
+		<fg><ansi>Blue</ansi><rgb>2850B4</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_SeaIce</defName>
+		<priority>10</priority>
+		<match><biome>SeaIce</biome></match>
+		<glyph>*</glyph>
+		<fg><ansi>LightCyan</ansi><rgb>A0DCF0</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_TemperateForest</defName>
+		<priority>10</priority>
+		<match><biome>TemperateForest</biome></match>
+		<glyph>♣</glyph>
+		<ascii>&amp;</ascii>
+		<fg><ansi>Green</ansi><rgb>3CA03C</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_TemperateSwamp</defName>
+		<priority>10</priority>
+		<match><biome>TemperateSwamp</biome></match>
+		<glyph>&quot;</glyph>
+		<fg><ansi>Green</ansi><rgb>5A8C3C</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_TropicalRainforest</defName>
+		<priority>10</priority>
+		<match><biome>TropicalRainforest</biome></match>
+		<glyph>♣</glyph>
+		<ascii>&amp;</ascii>
+		<fg><ansi>LightGreen</ansi><rgb>50C850</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_TropicalSwamp</defName>
+		<priority>10</priority>
+		<match><biome>TropicalSwamp</biome></match>
+		<glyph>&quot;</glyph>
+		<fg><ansi>LightGreen</ansi><rgb>78B450</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_Tundra</defName>
+		<priority>10</priority>
+		<match><biome>Tundra</biome></match>
+		<glyph>,</glyph>
+		<fg><ansi>LightGray</ansi><rgb>A0B4B4</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_Underground</defName>
+		<priority>10</priority>
+		<match><biome>Underground</biome></match>
+		<glyph>#</glyph>
+		<fg><ansi>DarkGray</ansi><rgb>6E6E6E</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_Mountainous</defName>
+		<priority>20</priority>
+		<match><hilliness>Mountainous</hilliness></match>
+		<glyph>^</glyph>
+		<fg><ansi>LightGray</ansi><rgb>A0968C</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_Impassable</defName>
+		<priority>21</priority>
+		<match><hilliness>Impassable</hilliness></match>
+		<glyph>^</glyph>
+		<fg><ansi>White</ansi><rgb>EBEBEB</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_SmallHills</defName>
+		<priority>5</priority>
+		<match><hilliness>SmallHills</hilliness></match>
+		<bg><ansi>Black</ansi><rgb>161410</rgb></bg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_LargeHills</defName>
+		<priority>6</priority>
+		<match><hilliness>LargeHills</hilliness></match>
+		<bg><ansi>Black</ansi><rgb>2A2418</rgb></bg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_MountainousBg</defName>
+		<priority>7</priority>
+		<match><hilliness>Mountainous</hilliness></match>
+		<bg><ansi>Black</ansi><rgb>322C24</rgb></bg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_River</defName>
+		<priority>30</priority>
+		<match><river>true</river></match>
+		<glyph>~</glyph>
+		<fg><ansi>LightCyan</ansi><rgb>64B4F0</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_Road</defName>
+		<priority>40</priority>
+		<match><road>true</road></match>
+		<glyph>=</glyph>
+		<fg><ansi>Brown</ansi><rgb>A08250</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+
+	<ASCIIWorld.WorldGlyphDef>
+		<defName>World_StoneRoad</defName>
+		<priority>41</priority>
+		<match><road>true</road><roads><li>StoneRoad</li><li>AncientAsphaltRoad</li><li>AncientAsphaltHighway</li></roads></match>
+		<glyph>=</glyph>
+		<fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg>
+	</ASCIIWorld.WorldGlyphDef>
+</Defs>

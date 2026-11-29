@@ -169,7 +169,7 @@ namespace ASCIIWorld.GameTests
 
 		// A click: the mouse moves to the rect target() gives and presses on one frame, releases
 		// on the next, and check runs a few frames later.
-		private static void Click(List<(string, Action, int)> steps, string name, Func<Rect?> where, Action check, int button = 0)
+		public static void Click(List<(string, Action, int)> steps, string name, Func<Rect?> where, Action check, int button = 0)
 		{
 			steps.Add((null, () =>
 			{
@@ -326,7 +326,7 @@ namespace ASCIIWorld.GameTests
 			}, 4));
 			Click(steps, "LetterRowOpens", () => Interface.Notifications.LetterRows.Where(l => l.letter == letter).Select(l => (Rect?)l.rect).FirstOrDefault(),
 				() => Check.True(Find.WindowStack.WindowOfType<Dialog_NodeTree>() != null, "no letter dialog opened"));
-			steps.Add((null, () => Find.WindowStack.TryRemove(typeof(Dialog_NodeTree), doCloseSound: false), 3));
+			steps.Add((null, () => Find.WindowStack.TryRemoveAssignableFromType(typeof(Dialog_NodeTree), doCloseSound: false), 3));
 
 			// Lettered menus: the second option's key picks it.
 			bool first = false, second = false;

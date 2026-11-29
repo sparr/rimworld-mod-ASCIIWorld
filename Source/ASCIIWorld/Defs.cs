@@ -178,6 +178,8 @@ namespace ASCIIWorld
 		public static KeyBindingDef ASCIIWorld_ToggleBrightForegrounds;
 		public static KeyBindingDef ASCIIWorld_CycleCp437;
 		public static KeyBindingDef ASCIIWorld_CyclePreset;
+		public static KeyBindingDef ASCIIWorld_ToggleWorldView;
+		public static KeyBindingDef ASCIIWorld_CycleWorldProjection;
 
 		static ASCIIWorldDefOf() => DefOfHelper.EnsureInitializedInCtor(typeof(ASCIIWorldDefOf));
 	}

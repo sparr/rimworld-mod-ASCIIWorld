@@ -68,4 +68,16 @@
 		<category>ASCIIWorld</category>
 	</KeyBindingDef>
 
+	<KeyBindingDef>
+		<defName>ASCIIWorld_ToggleWorldView</defName>
+		<label>Switch the world view between the flat map and the globe</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
+	<KeyBindingDef>
+		<defName>ASCIIWorld_CycleWorldProjection</defName>
+		<label>Next flat world map projection</label>
+		<category>ASCIIWorld</category>
+	</KeyBindingDef>
+
 </Defs>

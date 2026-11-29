@@ -563,8 +563,14 @@ namespace ASCIIWorld.GameTests
 				Spikes.Note($"lat/long convention: worst angle between a tile center and the direction from its longitude and latitude: {Spikes.LongLatConventionError():0.000} degrees");
 				Spikes.LatLongLookup();
 			}, 0));
-			steps.Add(("SpikeWorld", () => CameraJumper.TryShowWorld(), 90));
+			// The globe, for the spike that draws a glyph per tile on it.
+			steps.Add(("SpikeWorld", () =>
+			{
+				ASCIIWorldMod.Settings.worldView = WorldViewMode.Globe;
+				CameraJumper.TryShowWorld();
+			}, 90));
 			steps.Add(("Screenshot_spike-world", () => Screenshot("spike-world"), 3));
+			WorldTests.Add(steps);
 			steps.Add(("MentalEffectFlashesTheGlyphRed", () =>
 			{
 				ASCIIWorldMod.Settings.display = new DisplayOptions();
