@@ -176,6 +176,7 @@ Things and terrain need no entry here: their icons show their map glyphs.
 			<li><tex>UI/Icons/ColonistBar/MentalStateAggro</tex><glyph>!</glyph><fg><ansi>LightRed</ansi><rgb>FF3C3C</rgb></fg></li>
 			<li><tex>UI/Icons/ColonistBar/MentalStateNonAggro</tex><glyph>!</glyph><fg><ansi>LightMagenta</ansi><rgb>E678E6</rgb></fg></li>
 			<li><tex>UI/Icons/ColonistBar/Sleeping</tex><glyph>z</glyph><fg><ansi>LightBlue</ansi><rgb>6E8CFF</rgb></fg></li>
+			<li><tex>UI/Letters/LetterUnopened</tex><glyph>≡</glyph><ascii>=</ascii><tint>true</tint><block>true</block><fg><ansi>White</ansi><rgb>FFFFFF</rgb></fg></li>
 			<li><tex>UI/Misc/DeadColonist</tex><glyph>%</glyph><fg><ansi>DarkGray</ansi><rgb>6E6E6E</rgb></fg></li>
 		</icons>
 	</ASCIIWorld.Interface.UiIconDef>

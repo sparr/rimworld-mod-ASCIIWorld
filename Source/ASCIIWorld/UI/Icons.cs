@@ -17,6 +17,11 @@ namespace ASCIIWorld.Interface
 		public ColorSpec fg = new ColorSpec();
 		// Text glyphs even for one character, to match neighbors drawn as text.
 		public bool text;
+		// The color comes from GUI.color, as for textures vanilla tints (letters by their kind).
+		public bool tint;
+		// A block of the color, darkened, filling the whole rect, with the glyph in its top left
+		// cell, for icons vanilla draws labels over (letters).
+		public bool block;
 	}
 
 	public class UiIconDef : Def
@@ -33,6 +38,8 @@ namespace ASCIIWorld.Interface
 		{
 			public string Text;
 			public Look Look;
+			public bool Tint, Block;
+			public char Glyph;
 		}
 
 		private static readonly Dictionary<Texture, Entry> byTexture = new Dictionary<Texture, Entry>();
@@ -94,6 +101,9 @@ namespace ASCIIWorld.Interface
 					byTexture[tex] = new Entry
 					{
 						Text = s.Length > 1 || icon.text ? s : null,
+						Tint = icon.tint,
+						Block = icon.block,
+						Glyph = s[0],
 						Look = new Look { Code = Glyphs.Code(s[0]), Fg = Glyphs.Resolve(icon.fg, null, null, false), Bg = Glyphs.BackgroundColor },
 					};
 				}
@@ -131,7 +141,17 @@ namespace ASCIIWorld.Interface
 					Unmapped.Add(tex.name);
 				return false;
 			}
-			if (e.Text != null)
+			if (e.Tint)
+				e.Look.Fg = (Color32)new Color(GUI.color.r, GUI.color.g, GUI.color.b, 1f);
+			if (e.Block)
+			{
+				Color fill = (Color)e.Look.Fg * 0.45f;
+				fill.a = GUI.color.a;
+				UiGlyphs.Fill(r, fill);
+				float w = UiGlyphs.CellSize / 2f;
+				UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(r.x + 2f), UiGlyphs.Pixel(r.y), w, UiGlyphs.CellSize), e.Glyph, Tinted(e.Look.Fg, dim));
+			}
+			else if (e.Text != null)
 				DrawText(r, e.Text, e.Look.Fg, dim);
 			else
 				Draw(r, e.Look, dim);
