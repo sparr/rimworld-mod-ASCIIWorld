@@ -1,0 +1,245 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace ASCIIWorld.GameTests
+{
+	// Synthetic mouse and keyboard input that reaches the game through its own input path. On
+	// 1.7 it is fed in where Waylith's window bridge feeds real input (UnityStubs'
+	// InputRuntime). On 1.6, which runs on a private X display in the tests, it is sent to the
+	// game's window as X events by xdotool.
+	public static class InputDriver
+	{
+		private static readonly Type runtime = AccessTools.TypeByName("UnityEngine.InputSystem.InputRuntime");
+		private static readonly Type keyType = AccessTools.TypeByName("UnityEngine.InputSystem.Key");
+		private static readonly MethodInfo move = runtime == null ? null : AccessTools.Method(runtime, "QueueMouseMove");
+		private static readonly MethodInfo button = runtime == null ? null : AccessTools.Method(runtime, "QueueMouseButton");
+		private static readonly MethodInfo key = runtime == null ? null : AccessTools.Method(runtime, "QueueKeyChange");
+
+		private static bool Stubs => move != null && button != null && key != null && keyType != null;
+
+		private static readonly string xdotool = FindXdotool();
+
+		private static string FindXdotool()
+		{
+			if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))
+				return null;
+			foreach (string dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(':'))
+				if (dir.Length > 0 && System.IO.File.Exists(System.IO.Path.Combine(dir, "xdotool")))
+					return System.IO.Path.Combine(dir, "xdotool");
+			return null;
+		}
+
+		public static bool Available => Stubs || xdotool != null && Window != null;
+
+		public static string Mode => Stubs ? "InputRuntime" : xdotool != null ? "xdotool" : "none";
+
+		// The game's X window, found once by the game's process ID.
+		private static string window;
+		private static bool focused;
+
+		private static string Window
+		{
+			get
+			{
+				if (window == null && xdotool != null)
+				{
+					string found = Xdotool($"search --pid {System.Diagnostics.Process.GetCurrentProcess().Id}");
+					window = found?.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
+				}
+				return window;
+			}
+		}
+
+		private static string Xdotool(string args)
+		{
+			var info = new System.Diagnostics.ProcessStartInfo(xdotool, args)
+			{
+				UseShellExecute = false,
+				RedirectStandardOutput = true,
+				CreateNoWindow = true,
+			};
+			using (var p = System.Diagnostics.Process.Start(info))
+			{
+				string output = p.StandardOutput.ReadToEnd();
+				p.WaitForExit(3000);
+				return output.Trim();
+			}
+		}
+
+		// UI coordinates (top left origin, UI units) to the input system's (bottom left, pixels).
+		private static Vector2 ToScreen(Vector2 ui) => new Vector2(ui.x * Prefs.UIScale, Screen.height - ui.y * Prefs.UIScale);
+
+		// UI coordinates to the window's pixels (top left origin), for xdotool. The pointer is
+		// placed relative to the window; buttons and keys go through XTEST (as real devices do),
+		// not to the window directly, which sends synthetic events that games may ignore. With
+		// no window manager on the test display, keyboard focus follows the pointer.
+		private static string ToWindow(Vector2 ui)
+		{
+			int x = Mathf.RoundToInt(ui.x * Prefs.UIScale), y = Mathf.RoundToInt(ui.y * Prefs.UIScale);
+			if (x < 0 || y < 0 || x >= Screen.width || y >= Screen.height)
+				throw new InvalidOperationException($"({x}, {y}) is outside the {Screen.width}x{Screen.height} window");
+			return $"{x} {y}";
+		}
+
+		// X key names for UnityStubs' Key names used by the tests (letters).
+		private static string XKey(string name) => name.Length == 1 ? name.ToLowerInvariant() : name;
+
+		// Waylith runs a frame as: end-of-frame coroutines, IMGUI input dispatch, the game's
+		// update and drawing, then a clear of the frame's presses. Input queued from a test step
+		// (in the update) would be cleared before the next dispatch saw it, so it is held here
+		// and fed in by a coroutine waiting on WaitForEndOfFrame, which resumes just before the
+		// next dispatch: where the window bridge's input lands.
+		private static readonly List<Action> pending = new List<Action>();
+		private static bool pumping;
+		public static string PumpError;
+
+		public static void StartPump()
+		{
+			if (pumping)
+				return;
+			pumping = true;
+			Find.CameraDriver.StartCoroutine(Pump());
+		}
+
+		private static System.Collections.IEnumerator Pump()
+		{
+			while (true)
+			{
+				yield return new WaitForEndOfFrame();
+				foreach (Action a in pending)
+				{
+					try
+					{
+						a();
+					}
+					catch (Exception e)
+					{
+						PumpError = e.InnerException?.Message ?? e.Message;
+					}
+				}
+				pending.Clear();
+			}
+		}
+
+		public static void Move(Vector2 ui) => pending.Add(() =>
+		{
+			if (Stubs)
+				move.Invoke(null, new object[] { ToScreen(ui) });
+			else
+				Xdotool($"mousemove --window {Window} {ToWindow(ui)}");
+		});
+
+		public static void Button(Vector2 ui, bool down, int index = 0) => pending.Add(() =>
+		{
+			if (Stubs)
+				button.Invoke(null, new object[] { index, down, ToScreen(ui) });
+			else
+				Xdotool($"mousemove --window {Window} {ToWindow(ui)} {(down ? "mousedown" : "mouseup")} {index + 1}");
+		});
+
+		public static void Key(string name, bool down) => pending.Add(() =>
+		{
+			if (Stubs)
+				key.Invoke(null, new object[] { Enum.Parse(keyType, name), down });
+			else
+			{
+				// Unity takes keys only after its window has been given the input focus, which no
+				// window manager does on the test display.
+				if (!focused)
+				{
+					Xdotool($"windowfocus --sync {Window}");
+					focused = true;
+				}
+				Xdotool($"{(down ? "keydown" : "keyup")} {XKey(name)}");
+			}
+		});
+	}
+
+	// Stage 4c: clicks on the reworked interface, checked against the game's state.
+	public static class ClickTests
+	{
+		private static Vector2 target;
+		private static string missing;
+
+		// A click: the mouse moves to the rect target() gives and presses on one frame, releases
+		// on the next, and check runs a few frames later.
+		private static void Click(List<(string, Action, int)> steps, string name, Func<Rect?> where, Action check, int button = 0)
+		{
+			steps.Add((null, () =>
+			{
+				missing = null;
+				Rect? r = where();
+				if (r == null)
+				{
+					missing = $"{name}: nothing to click";
+					return;
+				}
+				target = r.Value.center;
+				InputDriver.Move(target);
+			}, 2));
+			steps.Add((null, () =>
+			{
+				if (missing == null)
+					InputDriver.Button(target, true, button);
+			}, 1));
+			steps.Add((null, () =>
+			{
+				if (missing == null)
+					InputDriver.Button(target, false, button);
+			}, 4));
+			steps.Add((name, () =>
+			{
+				Check.True(missing == null, missing);
+				check();
+			}, 2));
+		}
+
+		private static Vector2 Neutral => new Vector2(UI.screenWidth * 0.55f, UI.screenHeight * 0.45f);
+
+		public static void Add(List<(string, Action, int)> steps, Dictionary<string, Thing> spawned)
+		{
+			steps.Add(("InputDriverAvailable", () => Check.True(InputDriver.Available, $"no input driver (mode {InputDriver.Mode})"), 0));
+			if (!InputDriver.Available)
+				return;
+			steps.Add((null, InputDriver.StartPump, 1));
+			// The scene is built by an earlier step, so its things are looked up when each step runs.
+			Pawn colonist = null;
+
+			steps.Add((null, () =>
+			{
+				colonist = (Pawn)spawned["colonist"];
+				Find.WindowStack.TryRemove(typeof(FloatMenu), doCloseSound: false);
+				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
+				Find.Selector.ClearSelection();
+				Find.Selector.Select(colonist, playSound: false, forceDesignatorDeselect: false);
+				if (colonist.Drafted)
+					colonist.drafter.Drafted = false;
+				// The run's first pointer move, beside the target: on 1.6 the game can miss the
+				// first warp of the pointer into its window (seen with other mods loaded).
+				InputDriver.Move(Neutral + new Vector2(8f, 8f));
+			}, 4));
+			steps.Add((null, () => InputDriver.Move(Neutral), 4));
+			steps.Add(("MouseLandsWhereMoved", () =>
+			{
+				Vector2 at = UI.MousePositionOnUIInverted;
+				Check.True((at - Neutral).magnitude < 1.5f, $"the mouse is at {at}, not {Neutral}");
+			}, 1));
+
+			// The corner: a play setting toggles, and a time speed applies.
+			bool zonesBefore = false;
+			steps.Add((null, () => zonesBefore = Find.PlaySettings.showZones, 0));
+			Rect? ZonesCell() => Interface.Corner.Toggles.Where(t => t.tex == TexButton.ShowZones).Select(t => (Rect?)t.rect).FirstOrDefault();
+			Click(steps, "CornerToggleSwitches", ZonesCell, () => Check.True(Find.PlaySettings.showZones != zonesBefore, "the zones toggle did not switch"));
+			Click(steps, "CornerToggleSwitchesBack", ZonesCell, () => Check.True(Find.PlaySettings.showZones == zonesBefore, "the zones toggle did not switch back"));
+			Click(steps, "TimeSpeedApplies", () => Interface.Corner.Speeds.TryGetValue(TimeSpeed.Fast, out Rect r) ? r : (Rect?)null,
+				() => Check.Equal(TimeSpeed.Fast, Find.TickManager.CurTimeSpeed, "time speed"));
+			steps.Add((null, () => Find.TickManager.CurTimeSpeed = TimeSpeed.Paused, 2));
+		}
+	}
+}

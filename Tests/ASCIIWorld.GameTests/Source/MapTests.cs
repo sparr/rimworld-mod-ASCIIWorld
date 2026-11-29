@@ -420,6 +420,8 @@ namespace ASCIIWorld.GameTests
 					(AccessTools.Method(typeof(Command), "GizmoOnGUIInt"), nameof(Interface.Chrome.GizmoPrefix)),
 					(AccessTools.Method(typeof(GenUI), nameof(GenUI.DrawTextureWithMaterial)), nameof(Interface.Chrome.DrawTextureWithMaterialPrefix)),
 					(AccessTools.Method(typeof(TabRecord), nameof(TabRecord.Draw)), nameof(Interface.Chrome.TabPrefix)),
+					(AccessTools.Method(typeof(GlobalControls), nameof(GlobalControls.GlobalControlsOnGUI)), nameof(Interface.Corner.GlobalControlsPrefix)),
+					(AccessTools.Method(typeof(WidgetRow), nameof(WidgetRow.ToggleableIcon)), nameof(Interface.Corner.ToggleableIconPrefix)),
 				})
 				{
 					HarmonyLib.Patches info = Harmony.GetPatchInfo(m);
@@ -490,6 +492,7 @@ namespace ASCIIWorld.GameTests
 			steps.Add((null, () => Find.WindowStack.TryRemove(typeof(FloatMenu), doCloseSound: false), 3));
 			steps.Add((null, () => Spikes.Note("textures drawn without a glyph: " + string.Join(" ", Interface.Icons.Unmapped.OrderBy(n => n))), 0));
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
+			ClickTests.Add(steps, spawned);
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
 			steps.Add(("SpikeLatLong", () =>
 			{

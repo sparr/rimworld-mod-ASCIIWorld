@@ -20,6 +20,10 @@ namespace ASCIIWorld.Interface
 		private static readonly MethodInfo widgetsLabel = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) });
 		private static readonly Regex tags = new Regex("<[^>]*>");
 
+		// While set, labels are collected here instead of drawn, for callers that lay the text
+		// out themselves (Corner).
+		public static List<string> Capture;
+
 		public static bool On => Theme.On && ASCIIWorldMod.Settings.statusLine;
 
 		// Methods drawn over the map with nothing behind their text: their labels get a solid
@@ -89,8 +93,37 @@ namespace ASCIIWorld.Interface
 
 		public static void LabelOverMap(Rect rect, string label) => Draw(rect, label, true);
 
+		// One row of text glyphs ending at x = right, at y, over a backdrop. Text outside CP437
+		// is drawn in the game's font instead.
+		public static void Row(float right, float y, string label, Color color)
+		{
+			if (label.NullOrEmpty())
+				return;
+			string plain = label.IndexOf('<') >= 0 ? tags.Replace(label, "") : label;
+			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			if (!AllCp437(plain))
+			{
+				TextAnchor was = Text.Anchor;
+				Text.Anchor = TextAnchor.MiddleRight;
+				Widgets.Label(new Rect(right - 400f, y, 400f, h), label);
+				Text.Anchor = was;
+				return;
+			}
+			float x = right - plain.Length * w;
+			Color bg = Glyphs.BackgroundColor;
+			bg.a = color.a;
+			UiGlyphs.Fill(new Rect(x, y, plain.Length * w, h), bg);
+			UiGlyphs.Text(x, y, plain, color);
+		}
+
 		private static void Draw(Rect rect, string label, bool backdrop)
 		{
+			if (Capture != null)
+			{
+				if (!label.NullOrEmpty())
+					Capture.Add(label);
+				return;
+			}
 			if (!On || label.NullOrEmpty() || Text.Font != GameFont.Small)
 			{
 				Widgets.Label(rect, label);
