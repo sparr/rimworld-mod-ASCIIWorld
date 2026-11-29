@@ -122,6 +122,7 @@ namespace ASCIIWorld
 			Interface.GridText.Apply(harmony);
 			Interface.Corner.Apply(harmony);
 			Interface.ArchitectList.Apply(harmony);
+			Interface.Notifications.Apply(harmony);
 			harmony.Patch(AccessTools.Method(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI)),
 				prefix: new HarmonyMethod(typeof(Patches), nameof(UIRootOnGUIPrefix)));
 			harmony.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentZoom)),

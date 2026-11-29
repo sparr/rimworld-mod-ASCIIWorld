@@ -269,6 +269,17 @@ namespace ASCIIWorld.GameTests
 				Find.DesignatorManager.Deselect();
 				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
 			}, 3));
+
+			// Letters: a letter's row opens it.
+			Letter letter = null;
+			steps.Add((null, () =>
+			{
+				letter = LetterMaker.MakeLetter("Click me", "A letter opened by a click.", LetterDefOf.NeutralEvent);
+				Find.LetterStack.ReceiveLetter(letter);
+			}, 4));
+			Click(steps, "LetterRowOpens", () => Interface.Notifications.LetterRows.Where(l => l.letter == letter).Select(l => (Rect?)l.rect).FirstOrDefault(),
+				() => Check.True(Find.WindowStack.WindowOfType<Dialog_NodeTree>() != null, "no letter dialog opened"));
+			steps.Add((null, () => Find.WindowStack.TryRemove(typeof(Dialog_NodeTree), doCloseSound: false), 3));
 		}
 	}
 }

@@ -453,6 +453,8 @@ namespace ASCIIWorld.GameTests
 					(AccessTools.Method(typeof(GlobalControls), nameof(GlobalControls.GlobalControlsOnGUI)), nameof(Interface.Corner.GlobalControlsPrefix)),
 					(AccessTools.Method(typeof(WidgetRow), nameof(WidgetRow.ToggleableIcon)), nameof(Interface.Corner.ToggleableIconPrefix)),
 					(AccessTools.Method(typeof(ArchitectCategoryTab), nameof(ArchitectCategoryTab.DesignationTabOnGUI)), nameof(Interface.ArchitectList.DesignationTabPrefix)),
+					(AccessTools.Method(typeof(LetterStack), nameof(LetterStack.LettersOnGUI)), nameof(Interface.Notifications.LettersPrefix)),
+					(AccessTools.Method(typeof(Alert), nameof(Alert.DrawAt)), nameof(Interface.Notifications.AlertDrawAtPrefix)),
 				})
 				{
 					HarmonyLib.Patches info = Harmony.GetPatchInfo(m);
