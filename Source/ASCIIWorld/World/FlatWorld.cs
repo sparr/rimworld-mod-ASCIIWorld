@@ -311,6 +311,96 @@ namespace ASCIIWorld
 			DrawTerrainCells(layer, selectedId, mouseId);
 			DrawPaths(layer);
 			DrawWorldObjects(layer);
+			if (ASCIIWorldMod.Settings.worldLabels)
+				DrawLabels(layer);
+		}
+
+		// The zoom (degrees per cell) from which world objects' names show: the fourth level in
+		// from the closest, where settlements are far enough apart for their names.
+		public const double ObjectLabelDegrees = 0.35;
+
+		private static readonly List<Rect> placedLabels = new List<Rect>();
+
+		// Labels drawn in the last repaint, for the tests.
+		public static int LabelsDrawn { get; private set; }
+
+		// Labels on the grid, in text glyphs over a backdrop, none overlapping another or a world
+		// object: the names of settlements and other labeled world objects beside their glyphs,
+		// zoomed in from ObjectLabelDegrees a cell, and then the names of world features (seas, mountain
+		// ranges, regions) centered on them, while the feature spans at least the name's width
+		// and less than about two screens.
+		private static void DrawLabels(PlanetLayer layer)
+		{
+			placedLabels.Clear();
+			LabelsDrawn = 0;
+			float cell = Cell, w = cell / 2f;
+			WorldView v = View;
+			var objects = new List<(WorldObject o, int dc, int dr)>();
+			foreach (WorldObject o in Find.WorldObjects.AllWorldObjects)
+			{
+				if (!o.Tile.Valid || o.Tile.Layer != layer || !o.SelectableNow)
+					continue;
+				(int dc, int dr) = CellOfTile(o.Tile);
+				if (!OnScreen(dc, dr))
+					continue;
+				objects.Add((o, dc, dr));
+				placedLabels.Add(CellRect(dc, dr));
+			}
+			if (v.DegreesPerCell <= ObjectLabelDegrees)
+			{
+				foreach ((WorldObject o, int dc, int dr) in objects)
+				{
+					string label = o.LabelCap;
+					if (label.NullOrEmpty() || o is Caravan)
+						continue;
+					Rect r = CellRect(dc, dr);
+					var rect = new Rect(r.xMax, r.y, label.Length * w, cell);
+					if (Overlaps(rect))
+						continue;
+					placedLabels.Add(rect);
+					LabelsDrawn++;
+					GridText.Row(rect.xMax, rect.y, label, o.Faction != null ? (Color)Glyphs.FromGame(o.Faction.Color) : Color.white);
+				}
+			}
+			float degreesPerTile = layer.AverageTileSize / Mathf.Max(1f, layer.Radius) * Mathf.Rad2Deg;
+			foreach (WorldFeature f in Find.WorldFeatures.features)
+			{
+				if (f.layer != layer || f.name.NullOrEmpty())
+					continue;
+				float span = (float)(f.maxDrawSizeInTiles * degreesPerTile / v.DegreesPerCell);
+				string label = f.name;
+				if (span < label.Length / 2f || span > 2f * cols)
+					continue;
+				Vector2 ll = TileLookup.LongLat(f.drawCenter);
+				(double c, double r0) = v.CellOf(ll.x, ll.y);
+				int dc = (int)System.Math.Round(c), dr = (int)System.Math.Round(r0);
+				if (!OnScreen(dc, dr))
+					continue;
+				Rect at = CellRect(dc, dr);
+				float x = Mathf.Round((at.center.x - label.Length * w / 2f) / w) * w;
+				var rect = new Rect(x, at.y, label.Length * w, cell);
+				if (Overlaps(rect))
+					continue;
+				placedLabels.Add(rect);
+				LabelsDrawn++;
+				GridText.Row(rect.xMax, rect.y, label, Glyphs.Literal("LightGray", "BEBEBE"));
+			}
+		}
+
+		private static bool Overlaps(Rect r)
+		{
+			if (r.x < 0f || r.xMax > UI.screenWidth)
+				return true;
+			foreach (Rect p in placedLabels)
+				if (p.Overlaps(r))
+					return true;
+			// A label partly under a window (the inspect pane, a page's panels) would show only
+			// the letters beyond its edge, so it is left out. Windows with no background (the
+			// full-screen pages) do not hide the map.
+			foreach (Window win in Find.WindowStack.Windows)
+				if (win.doWindowBackground && !(win is ImmediateWindow) && win.windowRect.Overlaps(r))
+					return true;
+			return false;
 		}
 
 		// One glyph per cell through IMGUI, about 3 ms of CPU a frame for a 1920 by 1080 screen

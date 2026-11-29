@@ -62,6 +62,8 @@ namespace ASCIIWorld.GameTests
 			}, 0));
 			steps.Add((null, () => Altitude(0f), 20));
 			steps.Add(("Screenshot_m5-flat-world-in", () => Screenshot("m5-flat-world-in"), 3));
+			// Labels on the grid zoomed in.
+			steps.Add(("WorldLabelsDrawn", () => Check.True(FlatWorld.LabelsDrawn > 0, "no labels drawn zoomed in near the home settlement"), 0));
 			steps.Add((null, () => Altitude(1f), 20));
 			steps.Add(("Screenshot_m5-flat-world-out", () => Screenshot("m5-flat-world-out"), 3));
 			foreach (Projection p in new[] { Projection.EqualArea, Projection.Mollweide })

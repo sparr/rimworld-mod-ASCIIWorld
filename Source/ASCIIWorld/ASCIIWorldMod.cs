@@ -170,6 +170,7 @@ namespace ASCIIWorld
 			Button(l, "ASCIIWorld_WorldView".Translate(), Settings.worldView, EnumOptions<WorldViewMode>(), v => Settings.worldView = v);
 			Button(l, "ASCIIWorld_WorldProjection".Translate(), Settings.worldProjection, EnumOptions<Projection>(), v => Settings.worldProjection = v);
 			Button(l, "ASCIIWorld_WorldCentering".Translate(), Settings.worldCentering, EnumOptions<WorldCentering>(), v => Settings.worldCentering = v);
+			Toggle(l, "ASCIIWorld_WorldLabels", () => Settings.worldLabels, v => Settings.worldLabels = v);
 
 			Section(l, "ASCIIWorld_SectionTools");
 			if (l.ButtonText("ASCIIWorld_FallbackReport".Translate()))

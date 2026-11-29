@@ -111,6 +111,7 @@ namespace ASCIIWorld
 		public WorldViewMode worldView = WorldViewMode.Flat; // the world as a flat glyph map, or vanilla's globe
 		public Projection worldProjection = Projection.Equirectangular;
 		public WorldCentering worldCentering = WorldCentering.PrimeMeridian;
+		public bool worldLabels = true; // names of world objects and features on the flat world map
 		public bool showMapLabels; // names under pawns, and stack counts and quality under things; off by default for a text-only map
 
 		// Every setting back to its default, except the saved presets.
@@ -147,6 +148,7 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref worldView, "worldView", WorldViewMode.Flat);
 			Scribe_Values.Look(ref worldProjection, "worldProjection", Projection.Equirectangular);
 			Scribe_Values.Look(ref worldCentering, "worldCentering", WorldCentering.PrimeMeridian);
+			Scribe_Values.Look(ref worldLabels, "worldLabels", true);
 			Scribe_Values.Look(ref sidePanel, "sidePanel", true);
 			Scribe_Values.Look(ref letteredMenus, "letteredMenus", true);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
