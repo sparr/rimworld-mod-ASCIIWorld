@@ -53,9 +53,14 @@ namespace ASCIIWorld.Interface
 				return;
 			Rect r = __instance.windowRect;
 			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
-			float width = Mathf.Max(w, Mathf.Round(r.width / w) * w), height = Mathf.Max(h, Mathf.Round(r.height / h) * h);
-			float yMax = UiGlyphs.SnapY(r.yMax);
-			var snapped = new Rect(Mathf.Floor(r.x / w) * w, yMax - height, width, height);
+			// Immediate windows (the learning helper, info boxes) are re-placed by vanilla every
+			// frame and drawn at vanilla's size, so only their position moves onto the grid;
+			// resizing them would clip what vanilla draws at their edges.
+			bool immediate = __instance is ImmediateWindow;
+			float width = immediate ? r.width : Mathf.Max(w, Mathf.Round(r.width / w) * w);
+			float height = immediate ? r.height : Mathf.Max(h, Mathf.Round(r.height / h) * h);
+			float y = immediate ? UiGlyphs.SnapY(r.y) : UiGlyphs.SnapY(r.yMax) - height;
+			var snapped = new Rect(Mathf.Floor(r.x / w) * w, y, width, height);
 			if (snapped != r)
 				__instance.windowRect = snapped;
 		}
