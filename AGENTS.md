@@ -40,8 +40,9 @@ The built DLLs and atlases are committed, so the repository is a working mod fol
 
 ## Testing
 
-    ./test.sh            # 1.7 and 1.6
-    ./test.sh 1.7        # one version
+    ./test.sh            # 1.7
+    ./test.sh 1.6 1.7    # both versions
+    ./test.sh 1.6        # one version
     SKIP_GAME=1 ./test.sh
     HEADLESS=1 ./test.sh 1.7
 

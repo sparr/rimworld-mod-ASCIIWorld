@@ -3,7 +3,7 @@
 # against vanilla Defs), and stage 4 (in a running game) for each target version, in that
 # order, stopping at the first failure.
 #
-# Usage: ./test.sh [1.7] [1.6]        (default: both)
+# Usage: ./test.sh [1.7] [1.6]        (default: 1.7; 1.6 at milestones and releases)
 #
 # Environment (or local.env in this directory, gitignored, for paths on this machine;
 # start from local.env.example):
@@ -26,7 +26,7 @@ ROOT=$(cd "$(dirname "$0")" && pwd)
 OUT=${TEST_OUT:-$ROOT/Tests/out}
 GAME_TIMEOUT=${GAME_TIMEOUT:-600}
 VERSIONS=("$@")
-[ ${#VERSIONS[@]} -gt 0 ] || VERSIONS=(1.7 1.6)
+[ ${#VERSIONS[@]} -gt 0 ] || VERSIONS=(1.7)
 
 source "$ROOT/Tests/rimworld-env.sh"
 export RIMWORLD_DECOMPILED=${RIMWORLD_DECOMPILED:?Set RIMWORLD_DECOMPILED (in the environment or local.env) to the extracted game data, one dir per version}
