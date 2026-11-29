@@ -13,8 +13,9 @@
 #   RIMWORLD_WORKSHOP  Steam's Workshop content for RimWorld, for the Harmony mod
 #   PLAY_OUT         profile, saves, and logs, kept between sessions (default: Tests/out/play)
 #   PLAY_FRESH=1     start from an empty profile
-#   PLAY_DISPLAY     screen (default: your $DISPLAY, with audio), or xvfb (a private
-#                    display, 1.6 only) for checking the script without a window
+#   PLAY_DISPLAY     screen (default: your $DISPLAY, with audio), or, for checking the
+#                    script without a window: gamescope (1.6, a private display on the
+#                    GPU), offscreen (1.7, or gamescope on 1.6), or xvfb (1.6, software)
 #
 # The game runs in a window on your display, in isolation: its own HOME and data
 # folder under PLAY_OUT/<version>/, without Steam (see Tests/rimworld-env.sh). The

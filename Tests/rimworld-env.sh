@@ -21,6 +21,8 @@ RW_MEMORY_MAX=${RW_MEMORY_MAX:-8G}
 
 rw_links=()
 rw_xvfb_pid=
+rw_inside=()
+rw_gamescope_runtime=
 rw_steam_ok=   # set by rw_launch: 1 if Steam logged nothing for app 294100
 
 # Newest directory in $1 named $2.* (e.g. rw_newest "$RIMWORLD_COPIES" 1.7 -> 1.7.5021).
@@ -47,6 +49,7 @@ rw_cleanup() {
 	for l in "${rw_links[@]}"; do [ -L "$l" ] && rm -f "$l"; done
 	rw_links=()
 	if [ -n "$rw_xvfb_pid" ]; then kill "$rw_xvfb_pid" 2>/dev/null || true; rw_xvfb_pid=; fi
+	if [ -n "$rw_gamescope_runtime" ]; then rm -rf "$rw_gamescope_runtime"; rw_gamescope_runtime=; fi
 }
 
 # rw_prepare <copy> <run dir> <packageId=path>...
@@ -87,8 +90,9 @@ rw_prepare() {
 
 # rw_launch <copy> <run dir> <display mode> <timeout seconds, 0 for none> <game args>...
 # Display mode: headless (1.7 only, no GUI pass), offscreen (1.7 renders without a window;
-# 1.6 falls back to xvfb), xvfb (a private display, 1.6 only), or screen (the user's
-# $DISPLAY, with audio). Runs the game in the foreground and returns its exit status,
+# 1.6 runs in gamescope, or on xvfb without it), gamescope (1.6: a private display rendered
+# on the GPU, in headless gamescope), xvfb (a private display with software rendering, 1.6
+# only), or screen (the user's $DISPLAY, with audio). Runs the game in the foreground and returns its exit status,
 # or 1 if Steam tracked it (check rw_steam_ok to tell the two apart).
 # Output goes to <run dir>/stdout.txt and the log is copied to <run dir>/Player.log.
 rw_launch() {
@@ -110,13 +114,27 @@ rw_launch() {
 		fi
 	else
 		exe=./RimWorldLinux
-		if [ "$mode" = headless ] || [ "$mode" = offscreen ]; then mode=xvfb; fi
+		if [ "$mode" = headless ] || [ "$mode" = offscreen ]; then
+			if command -v gamescope > /dev/null; then mode=gamescope; else mode=xvfb; fi
+		fi
 	fi
 	case $mode in
 	headless)
 		args=(-Headless "${args[@]}")
 		;;
 	offscreen17)
+		;;
+	gamescope)
+		# The game renders on the GPU into gamescope's own X server (Xwayland), which presents
+		# to nothing. Gamescope gets a private runtime dir; the game, started inside it, gets
+		# only gamescope's DISPLAY besides its own environment. Gamescope exits with the game.
+		command -v gamescope > /dev/null || { echo "gamescope is not installed" >&2; return 1; }
+		# In /tmp, not the run dir: its Wayland socket's path must fit a Unix socket address
+		# (108 bytes), which a deep checkout's run dir does not leave room for.
+		rw_gamescope_runtime=$(mktemp -d /tmp/rw-gamescope.XXXXXX) || return 1
+		gameenv+=(SDL_AUDIODRIVER=dummy)
+		rw_inside=(env XDG_RUNTIME_DIR="$rw_gamescope_runtime" gamescope --backend headless
+			-W 1280 -H 720 -w 1280 -h 720 -- sh -c 'exec env -i DISPLAY="$DISPLAY" "$@"' sh)
 		;;
 	xvfb)
 		local n
@@ -143,6 +161,9 @@ rw_launch() {
 	esac
 	local wrap=()
 	[ "$timeout" -gt 0 ] && wrap=(timeout "$timeout")
+	# gamescope: the game's env -i runs inside it (the sh above), so it is not repeated here.
+	local launcher=(env -i)
+	[ "$mode" = gamescope ] && launcher=("${rw_inside[@]}")
 
 	local before after status=0 pid unit
 	rw_steam_ok=0
@@ -151,7 +172,7 @@ rw_launch() {
 	# its replacement and exits, and the replacement stays in this scope.
 	unit="rimworld-$$-$RANDOM"
 	(cd "$copy" && exec systemd-run --user --scope -q --unit="$unit" -p MemoryMax="$RW_MEMORY_MAX" -- \
-		nice -n 19 env -i "${gameenv[@]}" "${wrap[@]}" "$exe" "${args[@]}") \
+		nice -n 19 "${launcher[@]}" "${gameenv[@]}" "${wrap[@]}" "$exe" "${args[@]}") \
 		> "$run/stdout.txt" 2>&1 &
 	pid=$!
 	echo "game pid $pid, output in $run"

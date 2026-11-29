@@ -19,8 +19,8 @@
 #   GAME_TIMEOUT         seconds before a game run is killed (default: 600)
 #   SKIP_GAME=1          skip stage 4
 #   HEADLESS=1           run 1.7 with -Headless (no rendering, so no screenshots). By
-#                        default 1.7 renders offscreen on the GPU and 1.6 runs on a
-#                        private Xvfb display with software GL.
+#                        default 1.7 renders offscreen on the GPU, and 1.6 on the GPU
+#                        in headless gamescope (on Xvfb with software GL without it).
 #
 # Stage 4 never touches the real profile or Steam; see Tests/rimworld-env.sh.
 set -euo pipefail
@@ -61,7 +61,7 @@ run_game() {
 	echo "== stage 4: $copyname"
 	rm -rf "$run"
 	rw_prepare "$copy" "$run" "${MODS[@]}"
-	# Screenshots need rendering: 1.7 renders offscreen, 1.6 on a private Xvfb display.
+	# Screenshots need rendering: 1.7 renders offscreen, 1.6 in headless gamescope.
 	local mode=offscreen status=0
 	[ "${HEADLESS:-0}" = 1 ] && mode=headless
 	rw_launch "$copy" "$run" "$mode" "$GAME_TIMEOUT" \

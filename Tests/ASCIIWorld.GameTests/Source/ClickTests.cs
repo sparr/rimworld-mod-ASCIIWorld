@@ -169,10 +169,16 @@ namespace ASCIIWorld.GameTests
 
 		// A click: the mouse moves to the rect target() gives and presses on one frame, releases
 		// on the next, and check runs a few frames later.
+		// Real seconds between one click's release and the next press, longer than the double-click
+		// interval, so consecutive clicks are not read as a double click.
+		private const float ClickGap = 0.7f;
+		private static float lastRelease = -10f;
+
 		public static void Click(List<(string, Action, int)> steps, string name, Func<Rect?> where, Action check, int button = 0)
 		{
 			steps.Add((null, () =>
 			{
+				MapTests.WaitUntilRealtime = Mathf.Max(MapTests.WaitUntilRealtime, lastRelease + ClickGap);
 				missing = null;
 				Rect? r = where();
 				if (r == null)
@@ -192,6 +198,7 @@ namespace ASCIIWorld.GameTests
 			{
 				if (missing == null)
 					InputDriver.Button(target, false, button);
+				lastRelease = Time.realtimeSinceStartup;
 			}, 4));
 			steps.Add((name, () =>
 			{
