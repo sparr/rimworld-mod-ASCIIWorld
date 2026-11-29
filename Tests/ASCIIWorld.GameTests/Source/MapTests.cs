@@ -67,12 +67,13 @@ namespace ASCIIWorld.GameTests
 		}
 	}
 
-	// Without -quicktest the game stops at the main menu: one screenshot of it, then finish.
-	// Without OnGUI (-Headless) there is nothing to draw, so it finishes at once.
+	// Without -quicktest the game stops at the main menu: a screenshot of it, then one of the
+	// loading screen (status window and gameplay tip) during a long event queued for the
+	// purpose, then finish. Without OnGUI (-Headless) there is nothing to draw, so it finishes
+	// at once.
 	public static class MainMenuShot
 	{
-		private static bool shot;
-		private static int frames;
+		private static int phase, frames;
 		private static float start;
 
 		public static void Begin()
@@ -82,16 +83,19 @@ namespace ASCIIWorld.GameTests
 				Runner.Finish("startup tests only (headless, no main menu screenshot)");
 				return;
 			}
+			var harmony = new Harmony("sparr.asciiworld.tests");
 			// UIRoot_Entry draws the main menu only while no dialog is open, and a fresh profile
 			// opens with one, so the postfix is on the root and closes dialogs first.
-			new Harmony("sparr.asciiworld.tests").Patch(AccessTools.Method(typeof(UIRoot_Entry), nameof(UIRoot_Entry.UIRootOnGUI)),
-				postfix: new HarmonyMethod(typeof(MainMenuShot), nameof(Postfix)));
+			harmony.Patch(AccessTools.Method(typeof(UIRoot_Entry), nameof(UIRoot_Entry.UIRootOnGUI)),
+				postfix: new HarmonyMethod(typeof(MainMenuShot), nameof(MenuPostfix)));
+			harmony.Patch(AccessTools.Method(typeof(LongEventHandler), nameof(LongEventHandler.LongEventsOnGUI)),
+				postfix: new HarmonyMethod(typeof(MainMenuShot), nameof(LoadingPostfix)));
 			start = Time.realtimeSinceStartup;
 		}
 
-		public static void Postfix()
+		public static void MenuPostfix()
 		{
-			if (Event.current.type != EventType.Repaint || LongEventHandler.AnyEventNowOrWaiting)
+			if (phase != 0 || Event.current.type != EventType.Repaint || LongEventHandler.AnyEventNowOrWaiting)
 				return;
 			foreach (Window w in Find.WindowStack.Windows.ToList())
 			{
@@ -103,15 +107,40 @@ namespace ASCIIWorld.GameTests
 				}
 			}
 			frames++;
-			if (!shot && frames > 30 && Time.realtimeSinceStartup > start + 2f)
+			if (frames > 30 && Time.realtimeSinceStartup > start + 2f)
 			{
 				MapTests.Screenshot("m4-main-menu");
-				shot = true;
+				phase = 1;
+				frames = 0;
+				start = Time.realtimeSinceStartup;
+				LongEventHandler.QueueLongEvent(() => System.Threading.Thread.Sleep(6000), "LoadingLongEvent", doAsynchronously: true, null, showExtraUIInfo: true);
+			}
+		}
+
+		public static void LoadingPostfix()
+		{
+			if (Event.current.type != EventType.Repaint)
+				return;
+			frames++;
+			if (phase == 1 && frames == 2)
+			{
+				// The longest tip, which wraps to two lines.
+				var tips = (List<string>)AccessTools.Field(typeof(GameplayTipWindow), "allTipsCached").GetValue(null);
+				if (tips != null && tips.Count > 0)
+				{
+					AccessTools.Field(typeof(GameplayTipWindow), "currentTipIndex").SetValue(null, tips.IndexOf(tips.OrderByDescending(t => t.Length).First()));
+					AccessTools.Field(typeof(GameplayTipWindow), "lastTimeUpdatedTooltip").SetValue(null, Time.realtimeSinceStartup);
+				}
+			}
+			if (phase == 1 && frames > 10 && Time.realtimeSinceStartup > start + 2f)
+			{
+				MapTests.Screenshot("m4-loading");
+				phase = 2;
 				frames = 0;
 			}
-			else if (shot && frames > 10)
+			else if (phase == 2 && frames > 10)
 			{
-				Runner.Finish("startup tests and the main menu");
+				Runner.Finish("startup tests, the main menu, and the loading screen");
 			}
 		}
 	}

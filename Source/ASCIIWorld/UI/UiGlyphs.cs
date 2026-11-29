@@ -121,8 +121,50 @@ namespace ASCIIWorld.Interface
 			GUI.color = was;
 		}
 
-		// A box-drawn frame just inside r, in half-width text glyphs (a cell wide by two tall), so
-		// horizontal and vertical lines come from the same font at the same scale. The frame
+		private static readonly System.Collections.Generic.Dictionary<(Texture2D, char, char), Vector4> inkMargins =
+			new System.Collections.Generic.Dictionary<(Texture2D, char, char), Vector4>();
+
+		// The blank margins, in UI units, between a text glyph cell's edges and the ink of a
+		// horizontal line glyph (top and bottom) and of a vertical one (left and right): x left,
+		// y top, z right, w bottom.
+		private static Vector4 InkMargins(char hz, char vt)
+		{
+			if (inkMargins.TryGetValue((text, hz, vt), out Vector4 v))
+				return v;
+			v = Vector4.zero;
+			try
+			{
+				int cw = text.width / 16, chh = text.height / 16;
+				Color32[] px = text.GetPixels32();
+				bool Ink(int code, int x, int y) => px[((15 - (code >> 4)) * chh + y) * text.width + (code & 15) * cw + x].a >= 128;
+				int hc = Cp437.CodeOrQuestion(hz), vc = Cp437.CodeOrQuestion(vt);
+				// Texture rows count up from the bottom of the cell.
+				int top = -1, bottom = -1, left = -1, right = -1;
+				for (int y = chh - 1; y >= 0 && top < 0; y--)
+					for (int x = 0; x < cw; x++)
+						if (Ink(hc, x, y)) { top = chh - 1 - y; break; }
+				for (int y = 0; y < chh && bottom < 0; y++)
+					for (int x = 0; x < cw; x++)
+						if (Ink(hc, x, y)) { bottom = y; break; }
+				for (int x = 0; x < cw && left < 0; x++)
+					for (int y = 0; y < chh; y++)
+						if (Ink(vc, x, y)) { left = x; break; }
+				for (int x = cw - 1; x >= 0 && right < 0; x--)
+					for (int y = 0; y < chh; y++)
+						if (Ink(vc, x, y)) { right = cw - 1 - x; break; }
+				float sx = CellSize / 2f / cw, sy = CellSize / chh;
+				v = new Vector4(Pixel(Mathf.Max(0, left) * sx), Pixel(Mathf.Max(0, top) * sy), Pixel(Mathf.Max(0, right) * sx), Pixel(Mathf.Max(0, bottom) * sy));
+			}
+			catch (UnityException)
+			{
+				// An unreadable atlas keeps the frame inside r.
+			}
+			inkMargins[(text, hz, vt)] = v;
+			return v;
+		}
+
+		// A box-drawn frame along r's edges, in half-width text glyphs (a cell wide by two tall), so
+		// horizontal and vertical lines come from the same font at the same scale. Its ink
 		// stays within r (windows clip their backgrounds to their own rect). Edge cells stretch a
 		// little along their line's length, never across it, so that each edge holds a whole
 		// number of them and the lines stay unbroken. A topGap leaves that much of the top edge
@@ -140,6 +182,12 @@ namespace ASCIIWorld.Interface
 			char bl = box ? (dbl ? '╚' : '└') : '+', br = box ? (dbl ? '╝' : '┘') : '+';
 			if (r.width < 2f * w || r.height < 2f * h)
 				return;
+			// Line glyphs keep their ink in the middle of the cell. Moving the frame out by the
+			// blank margin puts its outermost ink on r's edge, as vanilla's 1-pixel border is,
+			// and leaves the content inside r clear; only blank pixels fall outside r, where a
+			// group may clip them.
+			Vector4 m = InkMargins(hz, vt);
+			r = new Rect(r.x - m.x, r.y - m.y, r.width + m.x + m.z, r.height + m.y + m.w);
 			float innerW = r.width - 2f * w, innerH = r.height - 2f * h;
 			if (innerW > 0.5f)
 			{
