@@ -104,6 +104,7 @@ namespace ASCIIWorld
 		public bool messageLog = true; // messages and letters as a log at the top left
 		public bool colonistList = true; // the colonist bar as lines of text
 		public bool commandBar = true; // the selection's commands as a text list instead of buttons
+		public bool researchList = true; // the research tab as a text list instead of the tree
 		public bool architectList = true; // the architect category's designators as a text list instead of buttons
 		public bool snapWindows = true; // window positions and sizes on the interface's cell grid
 		public WorldViewMode worldView = WorldViewMode.Flat; // the world as a flat glyph map, or vanilla's globe
@@ -128,6 +129,7 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref snapWindows, "snapWindows", true);
 			Scribe_Values.Look(ref statusLine, "statusLine", true);
 			Scribe_Values.Look(ref architectList, "architectList", true);
+			Scribe_Values.Look(ref researchList, "researchList", true);
 			Scribe_Values.Look(ref commandBar, "commandBar", true);
 			Scribe_Values.Look(ref colonistList, "colonistList", true);
 			Scribe_Values.Look(ref messageLog, "messageLog", true);

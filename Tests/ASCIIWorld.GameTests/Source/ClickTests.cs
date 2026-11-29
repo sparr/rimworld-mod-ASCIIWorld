@@ -327,6 +327,26 @@ namespace ASCIIWorld.GameTests
 				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
 			}, 3));
 
+			// Research: a project's row selects it for the info panel.
+			ResearchProjectDef clickedProject = null;
+			steps.Add((null, () => Find.MainTabsRoot.SetCurrentTab(DefDatabase<MainButtonDef>.GetNamed("Research"), playSound: false), 6));
+			Click(steps, "ResearchRowSelects", () =>
+			{
+				foreach ((ResearchProjectDef p, Rect r) in Interface.ResearchList.Rows)
+					if (p.CanStartNow)
+					{
+						clickedProject = p;
+						return r;
+					}
+				return null;
+			}, () =>
+			{
+				var window = (MainTabWindow_Research)MainButtonDefOf.Research.TabWindow;
+				object selected = AccessTools.Field(typeof(MainTabWindow_Research), "selectedProject").GetValue(window);
+				Check.True(clickedProject != null && selected == clickedProject, $"selected {selected}, clicked {clickedProject}");
+			});
+			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
+
 			// Message log: a message's line jumps to and selects what it is about.
 			Thing about = null;
 			Message message = null;

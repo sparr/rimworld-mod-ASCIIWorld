@@ -161,6 +161,13 @@ namespace ASCIIWorld
 			Button(l, "ASCIIWorld_WorldView".Translate(), Settings.worldView, EnumOptions<WorldViewMode>(), v => Settings.worldView = v);
 			Button(l, "ASCIIWorld_WorldProjection".Translate(), Settings.worldProjection, EnumOptions<Projection>(), v => Settings.worldProjection = v);
 			Button(l, "ASCIIWorld_WorldCentering".Translate(), Settings.worldCentering, EnumOptions<WorldCentering>(), v => Settings.worldCentering = v);
+			bool resList = Settings.researchList;
+			l.CheckboxLabeled("ASCIIWorld_ResearchList".Translate(), ref resList, "ASCIIWorld_ResearchListTip".Translate());
+			if (resList != Settings.researchList)
+			{
+				Settings.researchList = resList;
+				Instance.WriteSettings();
+			}
 			bool labels = Settings.showMapLabels;
 			l.CheckboxLabeled("ASCIIWorld_ShowMapLabels".Translate(), ref labels, "ASCIIWorld_ShowMapLabelsTip".Translate());
 			if (labels != Settings.showMapLabels)

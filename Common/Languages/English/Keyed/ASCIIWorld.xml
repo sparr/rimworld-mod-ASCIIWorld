@@ -44,6 +44,8 @@
 	<ASCIIWorld_WorldView>World view</ASCIIWorld_WorldView>
 	<ASCIIWorld_WorldProjection>Flat world map projection</ASCIIWorld_WorldProjection>
 	<ASCIIWorld_WorldCentering>Flat world map central meridian</ASCIIWorld_WorldCentering>
+	<ASCIIWorld_ResearchList>Show research as a text list</ASCIIWorld_ResearchList>
+	<ASCIIWorld_ResearchListTip>The research tab's projects as a list grouped by tech level, with each project's status and progress, instead of the tree.</ASCIIWorld_ResearchListTip>
 	<ASCIIWorld_ShowMapLabels>Show labels under pawns and things</ASCIIWorld_ShowMapLabels>
 	<ASCIIWorld_ShowMapLabelsTip>Pawn names, and stack counts and quality under items. Off hides them on the map; the colonist bar and other windows keep theirs.</ASCIIWorld_ShowMapLabelsTip>
 	<ASCIIWorld_ThemeWindows>Draw windows and buttons in the text style</ASCIIWorld_ThemeWindows>

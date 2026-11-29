@@ -129,6 +129,7 @@ namespace ASCIIWorld
 			Interface.Menus.Apply(harmony);
 			FlatWorld.Apply(harmony);
 			Interface.EdgeDeadZones.Apply(harmony);
+			Interface.ResearchList.Apply(harmony);
 			harmony.Patch(AccessTools.Method(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI)),
 				prefix: new HarmonyMethod(typeof(Patches), nameof(UIRootOnGUIPrefix)));
 			harmony.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentZoom)),
