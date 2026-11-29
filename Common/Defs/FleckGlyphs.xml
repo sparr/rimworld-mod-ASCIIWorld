@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flecks shown as glyphs (FleckGlyphs.cs), in their cell for their lifetime. Vanilla draws no
+     flecks while ASCIIWorld is on, so these are the ones kept: those that carry information
+     the map shows nowhere else. Sleep, downed, and berserk flecks are not listed, since the
+     pawn's own glyph shows those as statuses. -->
+<Defs>
+	<ASCIIWorld.FleckGlyphDef>
+		<defName>Fleck_Heart</defName>
+		<flecks><li>Heart</li></flecks>
+		<glyph>♥</glyph><ascii>&lt;</ascii>
+		<fg><ansi>LightRed</ansi><rgb>FF6E8C</rgb></fg>
+	</ASCIIWorld.FleckGlyphDef>
+	<ASCIIWorld.FleckGlyphDef>
+		<defName>Fleck_Healing</defName>
+		<flecks><li>HealingCross</li></flecks>
+		<glyph>+</glyph>
+		<fg><ansi>LightGreen</ansi><rgb>64DC64</rgb></fg>
+	</ASCIIWorld.FleckGlyphDef>
+	<ASCIIWorld.FleckGlyphDef>
+		<defName>Fleck_Music</defName>
+		<flecks><li>Music</li></flecks>
+		<glyph>♪</glyph><ascii>&amp;</ascii>
+		<fg><ansi>LightCyan</ansi><rgb>64DCDC</rgb></fg>
+	</ASCIIWorld.FleckGlyphDef>
+	<ASCIIWorld.FleckGlyphDef>
+		<defName>Fleck_FeedbackGoto</defName>
+		<flecks><li>FeedbackGoto</li></flecks>
+		<glyph>x</glyph>
+		<fg><ansi>Yellow</ansi><rgb>F0DC50</rgb></fg>
+	</ASCIIWorld.FleckGlyphDef>
+	<ASCIIWorld.FleckGlyphDef>
+		<defName>Fleck_FeedbackAttack</defName>
+		<flecks><li>FeedbackShoot</li><li>FeedbackMelee</li></flecks>
+		<glyph>x</glyph>
+		<fg><ansi>LightRed</ansi><rgb>FF5050</rgb></fg>
+	</ASCIIWorld.FleckGlyphDef>
+	<ASCIIWorld.FleckGlyphDef>
+		<defName>Fleck_FeedbackOther</defName>
+		<flecks><li>FeedbackEquip</li><li>FeedbackExtinguish</li></flecks>
+		<glyph>x</glyph>
+		<fg><ansi>LightCyan</ansi><rgb>64DCDC</rgb></fg>
+	</ASCIIWorld.FleckGlyphDef>
+</Defs>

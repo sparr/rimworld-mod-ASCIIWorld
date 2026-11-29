@@ -124,6 +124,16 @@ namespace ASCIIWorld
 		public ColorRule ToRule() => new ColorRule { name = defName, priority = priority, match = match ?? new RuleMatch(), ansi = ansi ?? "", rgb = rgb ?? "" };
 	}
 
+	// A glyph for the flecks listed (FleckGlyphs), drawn in the fleck's cell for its lifetime.
+	// Flecks no def lists draw nothing.
+	public class FleckGlyphDef : Def
+	{
+		public List<string> flecks = new List<string>();
+		public string glyph = "";
+		public string ascii = "";
+		public ColorSpec fg = new ColorSpec();
+	}
+
 	// The cell background of a designation (Marks): the cells and things a designation targets
 	// show their glyphs over this color. Designations no def lists use MarkColorDef "Default".
 	public class MarkColorDef : Def

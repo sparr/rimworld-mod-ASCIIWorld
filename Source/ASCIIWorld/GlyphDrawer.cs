@@ -74,8 +74,11 @@ namespace ASCIIWorld
 			GlyphAtlas atlas = Glyphs.Atlas;
 			// Projectiles draw as overlay glyphs: no background, over whatever the cell shows.
 			bool background = !(t is Projectile);
-			// Pawns arrive here at their snapped DrawPos (PawnSnapping).
+			// Pawns arrive here at their snapped DrawPos (PawnSnapping); motes, which drift and
+			// float above what they belong to, snap to the cell they are over.
 			Vector3 at = drawLoc;
+			if (t is Mote)
+				at = new Vector3(Mathf.Floor(at.x) + 0.5f, at.y, Mathf.Floor(at.z) + 0.5f);
 			if (t.def.size.x > 1 || t.def.size.z > 1)
 			{
 				foreach (IntVec3 c in t.OccupiedRect())

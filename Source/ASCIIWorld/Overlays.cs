@@ -40,6 +40,7 @@ namespace ASCIIWorld
 			{
 				Lighting.TrackSky(map);
 				Marks.TrackZones(map);
+				FleckGlyphs.Draw(map);
 				Effects.DrawExplosions(map);
 				Effects.DrawWeather(map);
 				DrawPrintedStatuses(map);

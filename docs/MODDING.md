@@ -167,6 +167,21 @@ The cells and things a designation targets show their glyphs over a background c
 
 Keep these dark, so glyphs stay readable over them; in 16 colors, use the dark half of the palette (`Red` to `Cyan`). Zones and plans use their own colors.
 
+## Flecks: FleckGlyphDef
+
+Vanilla draws no flecks while ASCIIWorld is on. Flecks listed in a `FleckGlyphDef` (`Common/Defs/FleckGlyphs.xml`) show as a glyph in their cell for their lifetime:
+
+```xml
+<ASCIIWorld.FleckGlyphDef>
+  <defName>MyMod_Sparkle</defName>
+  <flecks><li>MyMod_SparkleFleck</li></flecks>
+  <glyph>*</glyph>
+  <fg><ansi>Yellow</ansi><rgb>F0DC50</rgb></fg>
+</ASCIIWorld.FleckGlyphDef>
+```
+
+Motes are things, and take glyph rules like any other (`Common/Defs/GlyphRules/Misc.xml` hides them unless a rule gives one a glyph).
+
 ## Font sets: FontSetDef
 
 A font set is a pair of glyph atlases (square glyphs for the map, and half-width glyphs for text) and, optionally, the fonts for vanilla's interface text. `tools/make_glyphs.py` renders them and writes `Common/Defs/FontSets.xml`; the defs are not written by hand.

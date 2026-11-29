@@ -132,6 +132,7 @@ namespace ASCIIWorld
 			FlatWorld.Apply(harmony);
 			DragHighlights.Apply(harmony);
 			Marks.Apply(harmony);
+			FleckGlyphs.Apply(harmony);
 			Interface.EdgeDeadZones.Apply(harmony);
 			Interface.ResearchList.Apply(harmony);
 			harmony.Patch(AccessTools.Method(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI)),

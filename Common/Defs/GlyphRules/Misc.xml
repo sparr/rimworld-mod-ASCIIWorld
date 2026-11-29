@@ -9,12 +9,92 @@ threshold (human size by default) and glyphLarge at or above it.
 -->
 <Defs>
 
-	<!-- Motes and other effects draw nothing for now. -->
+	<!-- Motes draw nothing, except those that carry information vanilla shows nowhere else on
+	     the map: speech, thoughts, danger, stuns, forced jobs, and work progress. These draw
+	     in the cell of the mote's position, over a blank background, as a terminal would. -->
 	<ASCIIWorld.GlyphRuleDef>
 		<defName>Misc_Mote</defName>
 		<priority>0</priority>
 		<match><tags><li>mote</li></tags></match>
 		<hidden>true</hidden>
+	</ASCIIWorld.GlyphRuleDef>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_Speech</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_Speech</li></defNames></match>
+		<glyph>&quot;</glyph>
+		<fg><ansi>LightGray</ansi><rgb>C8C8C8</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_Thought</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_Thought</li></defNames></match>
+		<glyph>?</glyph>
+		<fg><ansi>LightGray</ansi><rgb>C8C8C8</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_ThoughtGood</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_ThoughtGood</li></defNames></match>
+		<glyph>+</glyph>
+		<fg><ansi>LightGreen</ansi><rgb>64DC64</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_ThoughtBad</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_ThoughtBad</li></defNames></match>
+		<glyph>-</glyph>
+		<fg><ansi>LightRed</ansi><rgb>FF6464</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_Danger</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_Danger</li></defNames></match>
+		<glyph>!</glyph>
+		<fg><ansi>LightRed</ansi><rgb>FF5050</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_Attacking</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_ColonistAttacking</li></defNames></match>
+		<glyph>!</glyph>
+		<fg><ansi>Yellow</ansi><rgb>F0DC50</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_Fleeing</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_ColonistFleeing</li></defNames></match>
+		<glyph>!</glyph>
+		<fg><ansi>LightCyan</ansi><rgb>64DCDC</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_Stun</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_Stun</li></defNames></match>
+		<glyph>*</glyph>
+		<fg><ansi>Yellow</ansi><rgb>F0DC50</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_Drunk</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_DrunkBubble</li></defNames></match>
+		<glyph>~</glyph>
+		<fg><ansi>Brown</ansi><rgb>C88C3C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_ForceJob</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_ForceJob</li><li>Mote_ForceJobMaintained</li></defNames></match>
+		<glyph>!</glyph>
+		<fg><ansi>White</ansi><rgb>FFFFFF</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+	<!-- Work progress: the shade glyph by progress (CellLooks), from ░ to █. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Mote_ProgressBar</defName>
+		<priority>40</priority>
+		<match><defNames><li>Mote_ProgressBar</li><li>Mote_ProgressBarAlwaysVisible</li></defNames></match>
+		<glyph>░</glyph><ascii>:</ascii>
+		<fg><ansi>White</ansi><rgb>E6E6E6</rgb></fg>
 	</ASCIIWorld.GlyphRuleDef>
 
 	<ASCIIWorld.GlyphRuleDef>

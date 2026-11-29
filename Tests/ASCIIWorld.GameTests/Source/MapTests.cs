@@ -563,6 +563,22 @@ namespace ASCIIWorld.GameTests
 				Check.True(!zone.Marked, "a stockpile cell keeps its background with zones hidden");
 				Find.PlaySettings.showZones = true;
 			}, 3));
+			// Motes and flecks that carry information: a heart over the stockpile and a work
+			// progress bar beside the rock, each as a glyph in its cell.
+			Thing bar = null;
+			steps.Add(("MotesAndFlecksAsGlyphs", () =>
+			{
+				Check.True(!Glyphs.SpecFor(DefDatabase<ThingDef>.GetNamed("Mote_Speech")).Hidden, "speech bubbles are hidden");
+				Check.True(Glyphs.SpecFor(DefDatabase<ThingDef>.GetNamed("Mote_Leaf")).Hidden, "a decorative mote is shown");
+				int before = FleckGlyphs.Count;
+				FleckMaker.ThrowMetaIcon(zoneCell + IntVec3.East, map, FleckDefOf.Heart);
+				Check.True(FleckGlyphs.Count > before, "a heart fleck was not recorded");
+				var progress = (MoteProgressBar)ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed("Mote_ProgressBarAlwaysVisible"));
+				progress.progress = 0.6f;
+				bar = GenSpawn.Spawn(progress, rockCell + IntVec3.East, map);
+				Look l = CellLooks.For(bar, rockCell + IntVec3.East, withStatuses: false);
+				Check.True(l.Code == Glyphs.Code(Glyphs.MapCp437 ? '▓' : '#'), $"a 60% progress bar shows code {l.Code}");
+			}, 2));
 			steps.Add(("Screenshot_m9-marks", () => Screenshot("m9-marks"), 3));
 			// Spikes, last because the world spike leaves the map.
 			steps.Add((null, () =>

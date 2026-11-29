@@ -23,6 +23,12 @@ namespace ASCIIWorld
 				else if (t.def.size.x > 1 || t.def.size.z > 1)
 					look.Code = PatternCode(t, cell, spec, look.Code);
 			}
+			// Work progress in four shades, from ░ to █ (in ASCII, . : #).
+			if (t is MoteProgressBar bar)
+			{
+				int step = Mathf.Clamp(Mathf.FloorToInt(bar.progress * 4f), 0, 3);
+				look.Code = Glyphs.Code(Glyphs.MapCp437 ? "░▒▓█"[step] : ".:##"[step]);
+			}
 			look = Marks.Mark(look, t.Map, cell, t);
 			if (withStatuses)
 				look = Apply(look, Statuses.Compute(StatusesOf(t), Time.realtimeSinceStartup, ASCIIWorldMod.Settings.blinkPeriod));
