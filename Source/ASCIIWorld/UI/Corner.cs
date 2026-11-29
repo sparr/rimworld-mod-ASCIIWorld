@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using RimWorld;
@@ -30,6 +31,7 @@ namespace ASCIIWorld.Interface
 			AccessTools.MethodDelegate<Func<string>>(AccessTools.Method(typeof(GlobalControls), "TemperatureString"));
 		private static readonly Action<TimeSpeed> playSoundOf =
 			AccessTools.MethodDelegate<Action<TimeSpeed>>(AccessTools.Method(typeof(TimeControls), "PlaySoundOf"));
+		private static readonly FieldInfo activeAlerts = AccessTools.Field(typeof(AlertsReadout), "activeAlerts");
 		private static readonly MethodInfo doCountdownTimer = AccessTools.Method(typeof(GlobalControls), "DoCountdownTimer");
 
 		// Set while the play settings run, so that their WidgetRow calls land in grid cells.
@@ -132,6 +134,15 @@ namespace ASCIIWorld.Interface
 					}
 					y -= cell;
 					GridText.Row(right - cell / 2f, y, temperatureString(), Color.white);
+				}
+				// The alerts listed above, counted on the status line.
+				var alerts = (List<Alert>)activeAlerts.GetValue(Find.Alerts);
+				if (alerts != null && alerts.Count > 0)
+				{
+					int critical = alerts.Count(al => al.Priority == AlertPriority.Critical);
+					y -= cell;
+					string text = critical > 0 ? $"! {alerts.Count} alerts, {critical} critical" : $"! {alerts.Count} alerts";
+					GridText.Row(right - cell / 2f, y, text, critical > 0 ? (Color)Glyphs.Literal("LightRed", "FF5050") : (Color)Glyphs.Literal("Yellow", "F0DC50"));
 				}
 				// Game conditions keep vanilla's drawing, stacked above on whole rows.
 				GameConditionManager conditions = world ? Find.World.gameConditionManager : currentMap.gameConditionManager;

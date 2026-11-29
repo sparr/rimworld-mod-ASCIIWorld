@@ -457,6 +457,7 @@ namespace ASCIIWorld.GameTests
 					(AccessTools.Method(typeof(LetterStack), nameof(LetterStack.LettersOnGUI)), nameof(Interface.Notifications.LettersPrefix)),
 					(AccessTools.Method(typeof(GizmoGridDrawer), nameof(GizmoGridDrawer.DrawGizmoGrid)), nameof(Interface.CommandBar.DrawGizmoGridPrefix)),
 					(AccessTools.Method(typeof(ColonistBarColonistDrawer), nameof(ColonistBarColonistDrawer.DrawColonist)), nameof(Interface.ColonistList.DrawColonistPrefix)),
+					(AccessTools.Method(typeof(Messages), nameof(Messages.MessagesDoGUI)), nameof(Interface.MessageLog.MessagesDoGUIPrefix)),
 					(AccessTools.Method(typeof(Alert), nameof(Alert.DrawAt)), nameof(Interface.Notifications.AlertDrawAtPrefix)),
 				})
 				{

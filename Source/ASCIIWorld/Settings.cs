@@ -94,6 +94,7 @@ namespace ASCIIWorld
 		public float cycleInterval = 1f;
 		public bool themeWindows = true; // vanilla windows, sections, and buttons in the text style
 		public bool statusLine = true; // the date, weather, and temperature at the bottom right in text glyphs on the grid
+		public bool messageLog = true; // messages and letters as a log at the top left
 		public bool colonistList = true; // the colonist bar as lines of text
 		public bool commandBar = true; // the selection's commands as a text list instead of buttons
 		public bool architectList = true; // the architect category's designators as a text list instead of buttons
@@ -119,6 +120,7 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref architectList, "architectList", true);
 			Scribe_Values.Look(ref commandBar, "commandBar", true);
 			Scribe_Values.Look(ref colonistList, "colonistList", true);
+			Scribe_Values.Look(ref messageLog, "messageLog", true);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
 			{
 				display = display ?? new DisplayOptions();

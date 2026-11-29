@@ -142,6 +142,13 @@ namespace ASCIIWorld
 				Settings.colonistList = colList;
 				Instance.WriteSettings();
 			}
+			bool msgLog = Settings.messageLog;
+			l.CheckboxLabeled("ASCIIWorld_MessageLog".Translate(), ref msgLog, "ASCIIWorld_MessageLogTip".Translate());
+			if (msgLog != Settings.messageLog)
+			{
+				Settings.messageLog = msgLog;
+				Instance.WriteSettings();
+			}
 			bool labels = Settings.showMapLabels;
 			l.CheckboxLabeled("ASCIIWorld_ShowMapLabels".Translate(), ref labels, "ASCIIWorld_ShowMapLabelsTip".Translate());
 			if (labels != Settings.showMapLabels)

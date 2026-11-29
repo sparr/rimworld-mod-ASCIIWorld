@@ -292,6 +292,18 @@ namespace ASCIIWorld.GameTests
 				Find.MainTabsRoot.EscapeCurrentTab(playSound: false);
 			}, 3));
 
+			// Message log: a message's line jumps to and selects what it is about.
+			Thing about = null;
+			Message message = null;
+			steps.Add((null, () =>
+			{
+				about = spawned.Values.FirstOrDefault(t => !(t is Pawn) && t.Spawned && t.def.selectable);
+				message = new Message("A message about a thing, to click.", MessageTypeDefOf.NeutralEvent, new LookTargets(about));
+				Messages.Message(message, historical: false);
+			}, 4));
+			Click(steps, "MessageLogLineSelects", () => Interface.MessageLog.Lines.Where(l => l.source == message).Select(l => (Rect?)l.rect).FirstOrDefault(),
+				() => Check.True(about != null && Find.Selector.IsSelected(about), $"selected: {string.Join(", ", Find.Selector.SelectedObjects)}"));
+
 			// Letters: a letter's row opens it.
 			Letter letter = null;
 			steps.Add((null, () =>
