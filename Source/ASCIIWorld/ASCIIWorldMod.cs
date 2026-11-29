@@ -128,6 +128,13 @@ namespace ASCIIWorld
 				Settings.architectList = archList;
 				Instance.WriteSettings();
 			}
+			bool cmdBar = Settings.commandBar;
+			l.CheckboxLabeled("ASCIIWorld_CommandBar".Translate(), ref cmdBar, "ASCIIWorld_CommandBarTip".Translate());
+			if (cmdBar != Settings.commandBar)
+			{
+				Settings.commandBar = cmdBar;
+				Instance.WriteSettings();
+			}
 			bool labels = Settings.showMapLabels;
 			l.CheckboxLabeled("ASCIIWorld_ShowMapLabels".Translate(), ref labels, "ASCIIWorld_ShowMapLabelsTip".Translate());
 			if (labels != Settings.showMapLabels)

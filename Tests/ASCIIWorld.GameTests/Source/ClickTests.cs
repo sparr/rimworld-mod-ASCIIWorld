@@ -231,6 +231,11 @@ namespace ASCIIWorld.GameTests
 				Check.True((at - Neutral).magnitude < 1.5f, $"the mouse is at {at}, not {Neutral}");
 			}, 1));
 
+			// Command bar: the draft toggle's row drafts and undrafts.
+			Rect? DraftRow() => Interface.CommandBar.Rows.Where(r => r.command.hotKey == KeyBindingDefOf.Command_ColonistDraft).Select(r => (Rect?)r.rect).FirstOrDefault();
+			Click(steps, "CommandBarRowDrafts", DraftRow, () => Check.True(colonist.Drafted, "clicking the draft row did not draft the colonist"));
+			Click(steps, "CommandBarRowUndrafts", DraftRow, () => Check.True(!colonist.Drafted, "clicking the draft row again did not undraft the colonist"));
+
 			// The corner: a play setting toggles, and a time speed applies.
 			bool zonesBefore = false;
 			steps.Add((null, () => zonesBefore = Find.PlaySettings.showZones, 0));

@@ -31,6 +31,8 @@
 	<ASCIIWorld_StatusLineTip>The date, weather, temperature, and the readouts at the bottom right in text glyphs, aligned to the grid, instead of in the game's font.</ASCIIWorld_StatusLineTip>
 	<ASCIIWorld_ArchitectList>List the architect's designators as text</ASCIIWorld_ArchitectList>
 	<ASCIIWorld_ArchitectListTip>The open architect category's designators as a list of hotkeys and names beside the architect menu, instead of a row of buttons.</ASCIIWorld_ArchitectListTip>
+	<ASCIIWorld_CommandBar>List the selection's commands as text</ASCIIWorld_CommandBar>
+	<ASCIIWorld_CommandBarTip>The selected things' commands as a list of hotkeys and names beside the inspect pane, instead of a grid of buttons. Commands that draw themselves, such as shield and fuel bars, keep their drawing.</ASCIIWorld_CommandBarTip>
 	<ASCIIWorld_ShowMapLabels>Show labels under pawns and things</ASCIIWorld_ShowMapLabels>
 	<ASCIIWorld_ShowMapLabelsTip>Pawn names, and stack counts and quality under items. Off hides them on the map; the colonist bar and other windows keep theirs.</ASCIIWorld_ShowMapLabelsTip>
 	<ASCIIWorld_ThemeWindows>Draw windows and buttons in the text style</ASCIIWorld_ThemeWindows>

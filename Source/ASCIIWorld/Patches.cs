@@ -123,6 +123,7 @@ namespace ASCIIWorld
 			Interface.Corner.Apply(harmony);
 			Interface.ArchitectList.Apply(harmony);
 			Interface.Notifications.Apply(harmony);
+			Interface.CommandBar.Apply(harmony);
 			harmony.Patch(AccessTools.Method(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI)),
 				prefix: new HarmonyMethod(typeof(Patches), nameof(UIRootOnGUIPrefix)));
 			harmony.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentZoom)),
