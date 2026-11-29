@@ -141,10 +141,12 @@ namespace ASCIIWorld.Interface
 			overMap.Add(AccessTools.Method(typeof(Message), nameof(Message.Draw)));
 			var plain = new HarmonyMethod(typeof(GridText), nameof(Transpiler));
 			var backdrop = new HarmonyMethod(typeof(GridText), nameof(TranspilerOverMap));
+			var resource = new HarmonyMethod(typeof(GridText), nameof(TranspilerResource));
+			MethodBase resourceSimple = AccessTools.Method(typeof(ResourceReadout), nameof(ResourceReadout.DrawResourceSimple));
 			MethodBase dateOnGUI = AccessTools.Method(typeof(DateReadout), nameof(DateReadout.DateOnGUI));
 			foreach (MethodBase m in Targets())
 				if (m != null && m != dateOnGUI)
-					harmony.Patch(m, transpiler: overMap.Contains(m) ? backdrop : plain);
+					harmony.Patch(m, transpiler: m == resourceSimple ? resource : overMap.Contains(m) ? backdrop : plain);
 			// On 1.6 (Mono), patching DateReadout runs its static constructor, which translates
 			// its date strings before the languages have loaded and logs an error for each. Vanilla
 			// fills them again after loading, so the patch waits until then.
@@ -156,6 +158,9 @@ namespace ASCIIWorld.Interface
 
 		public static IEnumerable<CodeInstruction> TranspilerOverMap(IEnumerable<CodeInstruction> instructions) =>
 			Reroute(instructions, nameof(LabelOverMap));
+
+		public static IEnumerable<CodeInstruction> TranspilerResource(IEnumerable<CodeInstruction> instructions) =>
+			Reroute(instructions, nameof(LabelResource));
 
 		private static IEnumerable<CodeInstruction> Reroute(IEnumerable<CodeInstruction> instructions, string method)
 		{
@@ -180,6 +185,11 @@ namespace ASCIIWorld.Interface
 		public static void Label(Rect rect, string label) => Draw(rect, label, false);
 
 		public static void LabelOverMap(Rect rect, string label) => Draw(rect, label, true);
+
+		// The resource readout's counts: its rows are 24 units apart inside a group of their
+		// height, so a count snapped to the grid lands below its icon and is clipped. They keep
+		// vanilla's vertical place, beside the icon.
+		public static void LabelResource(Rect rect, string label) => Draw(rect, label, true, multiline: true);
 
 		// One row of text glyphs ending at x = right, at y, over a backdrop unless the caller
 		// has filled the row itself. Text outside CP437
