@@ -34,11 +34,66 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
+			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.BeginScrollView)),
+				transpiler: new HarmonyMethod(typeof(TextWidgets), nameof(ScrollViewTranspiler)));
 			harmony.Patch(DrawTextureTarget(), prefix: new HarmonyMethod(typeof(TextWidgets), nameof(DrawTexturePrefix)));
 			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawAtlas), new[] { typeof(Rect), typeof(Texture2D) }),
 				prefix: new HarmonyMethod(typeof(TextWidgets), nameof(DrawAtlasPrefix)));
 			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.FillableBar), new[] { typeof(Rect), typeof(float), typeof(Texture2D), typeof(Texture2D), typeof(bool) }),
 				prefix: new HarmonyMethod(typeof(TextWidgets), nameof(FillableBarPrefix)));
+		}
+
+		// Scroll views in whole rows of the grid: the wheel already moves in steps, and dragging
+		// the scroll bar is drawn at the nearest row too. The exact position is kept, so a drag
+		// of less than a row still adds up.
+		public static IEnumerable<CodeInstruction> ScrollViewTranspiler(IEnumerable<CodeInstruction> instructions)
+		{
+			MethodInfo plain = AccessTools.Method(typeof(GUI), nameof(GUI.BeginScrollView), new[] { typeof(Rect), typeof(Vector2), typeof(Rect) });
+			MethodInfo styled = AccessTools.Method(typeof(GUI), nameof(GUI.BeginScrollView), new[] { typeof(Rect), typeof(Vector2), typeof(Rect), typeof(GUIStyle), typeof(GUIStyle) });
+			foreach (CodeInstruction i in instructions)
+			{
+				if (i.Calls(plain))
+					i.operand = AccessTools.Method(typeof(TextWidgets), nameof(BeginScrollViewRows));
+				else if (i.Calls(styled))
+					i.operand = AccessTools.Method(typeof(TextWidgets), nameof(BeginScrollViewRowsStyled));
+				yield return i;
+			}
+		}
+
+		public static Vector2 BeginScrollViewRows(Rect outRect, Vector2 pos, Rect viewRect)
+		{
+			if (!Theme.On)
+				return GUI.BeginScrollView(outRect, pos, viewRect);
+			bool wheel = Event.current.type == EventType.ScrollWheel;
+			Vector2 shown = RowPosition(pos, outRect, viewRect);
+			Vector2 result = GUI.BeginScrollView(outRect, shown, viewRect);
+			return Scrolled(pos, shown, result, wheel);
+		}
+
+		public static Vector2 BeginScrollViewRowsStyled(Rect outRect, Vector2 pos, Rect viewRect, GUIStyle h, GUIStyle v)
+		{
+			if (!Theme.On)
+				return GUI.BeginScrollView(outRect, pos, viewRect, h, v);
+			bool wheel = Event.current.type == EventType.ScrollWheel;
+			Vector2 shown = RowPosition(pos, outRect, viewRect);
+			Vector2 result = GUI.BeginScrollView(outRect, shown, viewRect, h, v);
+			return Scrolled(pos, shown, result, wheel);
+		}
+
+		// A wheel step moves the exact position by its amount, so steps smaller than a row still
+		// add up; a drag of the scroll bar sets the position.
+		private static Vector2 Scrolled(Vector2 pos, Vector2 shown, Vector2 result, bool wheel) =>
+			result == shown ? pos : wheel ? pos + (result - shown) : result;
+
+		// The vertical position rounded to a whole cell, except at the bottom, which stays
+		// reachable when the content's height is not a whole number of cells.
+		private static Vector2 RowPosition(Vector2 pos, Rect outRect, Rect viewRect)
+		{
+			float cell = UiGlyphs.CellSize;
+			float max = Mathf.Max(0f, viewRect.height - outRect.height);
+			if (pos.y >= max - 0.5f)
+				return pos;
+			return new Vector2(pos.x, Mathf.Min(Mathf.Round(pos.y / cell) * cell, max));
 		}
 
 		private static void EnsurePainters()
