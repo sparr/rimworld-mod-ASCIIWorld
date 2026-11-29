@@ -124,6 +124,14 @@ namespace ASCIIWorld
 		public ColorRule ToRule() => new ColorRule { name = defName, priority = priority, match = match ?? new RuleMatch(), ansi = ansi ?? "", rgb = rgb ?? "" };
 	}
 
+	// The cell background of a designation (Marks): the cells and things a designation targets
+	// show their glyphs over this color. Designations no def lists use MarkColorDef "Default".
+	public class MarkColorDef : Def
+	{
+		public List<string> designations = new List<string>();
+		public ColorSpec bg = new ColorSpec();
+	}
+
 	// 16 colors in ANSI order (black, red, green, brown, blue, magenta, cyan, light gray,
 	// then the bright variants), plus the theme's background.
 	public class PaletteDef : Def

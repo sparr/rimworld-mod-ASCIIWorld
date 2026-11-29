@@ -23,6 +23,7 @@ namespace ASCIIWorld
 				else if (t.def.size.x > 1 || t.def.size.z > 1)
 					look.Code = PatternCode(t, cell, spec, look.Code);
 			}
+			look = Marks.Mark(look, t.Map, cell, t);
 			if (withStatuses)
 				look = Apply(look, Statuses.Compute(StatusesOf(t), Time.realtimeSinceStartup, ASCIIWorldMod.Settings.blinkPeriod));
 			return look;

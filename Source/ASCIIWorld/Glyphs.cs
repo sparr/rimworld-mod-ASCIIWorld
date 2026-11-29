@@ -27,6 +27,8 @@ namespace ASCIIWorld
 		public int Code;
 		public Color32 Fg;
 		public Color32 Bg;
+		// Bg is a mark's (a designation, plan, or zone; Marks), which lighting bands keep.
+		public bool Marked;
 	}
 
 	// Classification of every def, color resolution, and the current atlas. Rebuilt when
@@ -154,6 +156,32 @@ namespace ASCIIWorld
 				return c;
 			Palette pal = colorOptions.Palette ?? Palette.Vga;
 			return FactsBuilder.ToColor32(pal[pal.Nearest(Rgb.FromFloats(c.r, c.g, c.b))]);
+		}
+
+		// A game color (a zone's or plan's) as a cell background under glyphs: mixed toward the
+		// background in truecolor, so glyphs stay readable; in 16 colors, the nearest of the six
+		// dark palette colors (red to cyan), since bright backgrounds would hide the glyphs.
+		public static Color32 BackgroundFromGame(Color c)
+		{
+			Color32 ground = BackgroundColor;
+			if (!Sixteen)
+				return Color32.Lerp(ground, new Color(c.r, c.g, c.b, 1f), 0.4f);
+			Palette pal = colorOptions.Palette ?? Palette.Vga;
+			Rgb target = Rgb.FromFloats(c.r, c.g, c.b);
+			int best = 1;
+			long bestDistance = long.MaxValue;
+			for (int i = 1; i <= 6; i++)
+			{
+				Rgb p = pal.Colors[i];
+				long dr = p.R - target.R, dg = p.G - target.G, db = p.B - target.B;
+				long d = dr * dr + dg * dg + db * db;
+				if (d < bestDistance)
+				{
+					bestDistance = d;
+					best = i;
+				}
+			}
+			return FactsBuilder.ToColor32(pal.Colors[best]);
 		}
 
 		public static Color32 BackgroundColor => FactsBuilder.ToColor32(ColorResolver.BackgroundColor(colorOptions).Rgb);

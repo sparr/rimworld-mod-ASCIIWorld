@@ -26,7 +26,8 @@ namespace ASCIIWorld
 			if (look.Hidden || !Banded || map == null || !IsDark(map, c))
 				return look;
 			look.Fg = Glyphs.Literal("DarkGray", "");
-			look.Bg = Glyphs.BackgroundColor;
+			if (!look.Marked)
+				look.Bg = Glyphs.BackgroundColor;
 			return look;
 		}
 

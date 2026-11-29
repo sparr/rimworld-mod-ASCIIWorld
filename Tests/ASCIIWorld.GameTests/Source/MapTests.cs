@@ -507,6 +507,63 @@ namespace ASCIIWorld.GameTests
 				Check.True(l.Fg.r == dg.Fg.r && l.Fg.g == dg.Fg.g && l.Fg.b == dg.Fg.b, "a dark cell is not drawn in the remembered color");
 			}, 3));
 			steps.Add(("Screenshot_m3-2-16color", () => Screenshot("m3-2-16color"), 3));
+			// A stockpile, a mine designation on rock, and a haul designation on an item, as
+			// cell backgrounds, in a strip below the scene.
+			IntVec3 zoneCell = IntVec3.Invalid, rockCell = IntVec3.Invalid, haulCell = IntVec3.Invalid;
+			Zone_Stockpile stockpile = null;
+			Thing rock = null, hauled = null;
+			steps.Add((null, () =>
+			{
+				ASCIIWorldMod.Settings.display = new DisplayOptions();
+				Glyphs.Apply();
+				Find.PlaySettings.showZones = true;
+				int z = origin.z - 3;
+				// The strip can lie in unexplored rock below the scene, which fog hides.
+				foreach (IntVec3 c in new CellRect(origin.x, z - 1, 12, 3))
+				{
+					foreach (Thing t in c.GetThingList(map).ToList())
+						if (!(t is Pawn))
+							t.Destroy();
+					map.roofGrid.SetRoof(c, null);
+					map.terrainGrid.SetTerrain(c, TerrainDefOf.Soil);
+					map.fogGrid.Unfog(c);
+				}
+				stockpile = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, map.zoneManager);
+				map.zoneManager.RegisterZone(stockpile);
+				for (int x = 0; x < 4; x++)
+					stockpile.AddCell(new IntVec3(origin.x + x, 0, z));
+				zoneCell = new IntVec3(origin.x + 1, 0, z);
+				rockCell = new IntVec3(origin.x + 6, 0, z);
+				rock = GenSpawn.Spawn(ThingDefOf.Granite, rockCell, map);
+				map.designationManager.AddDesignation(new Designation(rockCell, DesignationDefOf.Mine));
+				haulCell = new IntVec3(origin.x + 9, 0, z);
+				hauled = GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Steel), haulCell, map);
+				map.designationManager.AddDesignation(new Designation(hauled, DesignationDefOf.Haul));
+				Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 5.5f, 0f, z + 0.5f), 7f);
+			}, 4));
+			steps.Add(("MarksAsBackgrounds", () =>
+			{
+				Look zone = Marks.Mark(Glyphs.ForTerrain(map.terrainGrid.TerrainAt(zoneCell)), map, zoneCell, null);
+				Color32 zoneBg = Glyphs.BackgroundFromGame(stockpile.color);
+				Check.True(zone.Marked && zone.Bg.Equals(zoneBg), $"a stockpile cell's background is {zone.Bg}, not the zone's {zoneBg}");
+				Look mined = CellLooks.For(rock, rockCell, withStatuses: false);
+				Look haul = CellLooks.For(hauled, haulCell, withStatuses: false);
+				Check.True(mined.Marked && haul.Marked, $"designated things not marked: mine {mined.Marked}, haul {haul.Marked}");
+				Check.True(!mined.Bg.Equals(haul.Bg), "mine and haul designations share a background");
+				Check.True(!Marks.DrawDesignationsPrefix(), "vanilla's designation icons are still drawn");
+				Section section = map.mapDrawer.SectionAt(zoneCell);
+				var layers = (List<SectionLayer>)AccessTools.Field(typeof(Section), "layers").GetValue(section);
+				SectionLayer zones = layers.FirstOrDefault(l => l.GetType().Name == "SectionLayer_Zones");
+				Check.True(zones != null && !Patches.DrawLayerPrefix(zones), "vanilla's zone layer is not suppressed");
+				Find.PlaySettings.showZones = false;
+			}, 3));
+			steps.Add(("ZonesHideWithTheSetting", () =>
+			{
+				Look zone = Marks.Mark(Glyphs.ForTerrain(map.terrainGrid.TerrainAt(zoneCell)), map, zoneCell, null);
+				Check.True(!zone.Marked, "a stockpile cell keeps its background with zones hidden");
+				Find.PlaySettings.showZones = true;
+			}, 3));
+			steps.Add(("Screenshot_m9-marks", () => Screenshot("m9-marks"), 3));
 			// Spikes, last because the world spike leaves the map.
 			steps.Add((null, () =>
 			{

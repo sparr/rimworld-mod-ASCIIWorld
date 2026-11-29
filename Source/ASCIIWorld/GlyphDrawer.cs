@@ -145,7 +145,7 @@ namespace ASCIIWorld
 				Look look = Glyphs.ForTerrain(t);
 				if (look.Hidden)
 					continue;
-				look = Lighting.Band(Covered(look, Map, c), Map, c);
+				look = Lighting.Band(Marks.Mark(Covered(look, Map, c), Map, c, null), Map, c);
 				GlyphDrawer.PrintCell(this, c.x + 0.5f, c.z + 0.5f, y, look);
 			}
 			FinalizeMesh(MeshParts.All);

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cell background of each designation (Marks.cs): the cells and things a designation
+     targets show their glyphs over this color. Designations not listed use "Default". Plans and
+     zones take their own colors. Background colors are dark, so glyphs stay readable over them;
+     in 16 colors, use the dark half of the palette (Red to Cyan). -->
+<Defs>
+	<ASCIIWorld.MarkColorDef>
+		<defName>Default</defName>
+		<bg><ansi>Cyan</ansi><rgb>1E5A64</rgb></bg>
+	</ASCIIWorld.MarkColorDef>
+	<ASCIIWorld.MarkColorDef>
+		<defName>Mining</defName>
+		<designations><li>Mine</li><li>MineVein</li></designations>
+		<bg><ansi>Brown</ansi><rgb>6E4A1E</rgb></bg>
+	</ASCIIWorld.MarkColorDef>
+	<ASCIIWorld.MarkColorDef>
+		<defName>Removal</defName>
+		<designations><li>Deconstruct</li><li>Uninstall</li><li>RemoveFloor</li><li>RemoveFoundation</li><li>RemovePaintBuilding</li><li>RemovePaintFloor</li><li>EjectFuel</li></designations>
+		<bg><ansi>Magenta</ansi><rgb>641E5A</rgb></bg>
+	</ASCIIWorld.MarkColorDef>
+	<ASCIIWorld.MarkColorDef>
+		<defName>Plants</defName>
+		<designations><li>CutPlant</li><li>HarvestPlant</li><li>ExtractTree</li></designations>
+		<bg><ansi>Green</ansi><rgb>1E5A1E</rgb></bg>
+	</ASCIIWorld.MarkColorDef>
+	<ASCIIWorld.MarkColorDef>
+		<defName>Hauling</defName>
+		<designations><li>Haul</li><li>Strip</li><li>Open</li><li>Flick</li><li>ExtractSkull</li></designations>
+		<bg><ansi>Blue</ansi><rgb>1E2D6E</rgb></bg>
+	</ASCIIWorld.MarkColorDef>
+	<ASCIIWorld.MarkColorDef>
+		<defName>Hunting</defName>
+		<designations><li>Hunt</li><li>Slaughter</li></designations>
+		<bg><ansi>Red</ansi><rgb>6E1E1E</rgb></bg>
+	</ASCIIWorld.MarkColorDef>
+	<ASCIIWorld.MarkColorDef>
+		<defName>Animals</defName>
+		<designations><li>Tame</li><li>ReleaseAnimalToWild</li></designations>
+		<bg><ansi>Cyan</ansi><rgb>1E5A5A</rgb></bg>
+	</ASCIIWorld.MarkColorDef>
+	<ASCIIWorld.MarkColorDef>
+		<defName>Work</defName>
+		<designations><li>SmoothFloor</li><li>SmoothWall</li><li>FillIn</li><li>PaintBuilding</li><li>PaintFloor</li><li>Plan</li></designations>
+		<bg><ansi>Brown</ansi><rgb>4A4632</rgb></bg>
+	</ASCIIWorld.MarkColorDef>
+</Defs>

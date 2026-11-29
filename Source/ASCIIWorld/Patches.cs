@@ -19,6 +19,8 @@ namespace ASCIIWorld
 			"Verse.SectionLayer_Sand", "Verse.SectionLayer_Watergen", "Verse.SectionLayer_EdgeShadows",
 			"Verse.SectionLayer_SunShadows", "Verse.SectionLayer_BuildingsDamage", "Verse.SectionLayer_PollutionCloud",
 			"Verse.SectionLayer_FogOfWar", "Verse.SectionLayer_LightingOverlay",
+			// Zones and plans show as cell backgrounds (Marks).
+			"Verse.SectionLayer_Zones", "Verse.SectionLayer_Plans",
 		};
 
 		private static readonly List<Type> suppressed = new List<Type>();
@@ -129,6 +131,7 @@ namespace ASCIIWorld
 			Interface.Menus.Apply(harmony);
 			FlatWorld.Apply(harmony);
 			DragHighlights.Apply(harmony);
+			Marks.Apply(harmony);
 			Interface.EdgeDeadZones.Apply(harmony);
 			Interface.ResearchList.Apply(harmony);
 			harmony.Patch(AccessTools.Method(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI)),
@@ -230,7 +233,11 @@ namespace ASCIIWorld
 			PixelPerfectCamera.DrawMargins();
 		}
 
-		public static void MapMeshDirtyPrefix(ref ulong __1) => Lighting.MapMeshDirtyPrefix(ref __1);
+		public static void MapMeshDirtyPrefix(ref ulong __1)
+		{
+			Lighting.MapMeshDirtyPrefix(ref __1);
+			Marks.MapMeshDirtyPrefix(ref __1);
+		}
 
 		public static bool NoSilhouette(ref bool __result)
 		{

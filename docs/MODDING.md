@@ -153,6 +153,20 @@ Icons drawn from a texture path are replaced by glyphs listed in a `UiIconDef` (
 
 An icon with no entry keeps its own texture. In a game run with `-asciiworldtest`, the test report lists the textures it drew without a glyph.
 
+## Designation colors: MarkColorDef
+
+The cells and things a designation targets show their glyphs over a background color (`Common/Defs/MarkColors.xml`). A mod that adds a `DesignationDef` can give it one; designations no def lists use the def named `Default`.
+
+```xml
+<ASCIIWorld.MarkColorDef>
+  <defName>MyMod_Marks</defName>
+  <designations><li>MyMod_Polish</li></designations>
+  <bg><ansi>Cyan</ansi><rgb>1E5A64</rgb></bg>
+</ASCIIWorld.MarkColorDef>
+```
+
+Keep these dark, so glyphs stay readable over them; in 16 colors, use the dark half of the palette (`Red` to `Cyan`). Zones and plans use their own colors.
+
 ## Font sets: FontSetDef
 
 A font set is a pair of glyph atlases (square glyphs for the map, and half-width glyphs for text) and, optionally, the fonts for vanilla's interface text. `tools/make_glyphs.py` renders them and writes `Common/Defs/FontSets.xml`; the defs are not written by hand.
