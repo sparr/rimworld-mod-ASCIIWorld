@@ -107,6 +107,7 @@ namespace ASCIIWorld
 		public bool researchList = true; // the research tab as a text list instead of the tree
 		public bool architectList = true; // the architect category's designators as a text list instead of buttons
 		public bool snapWindows = true; // window positions and sizes on the interface's cell grid
+		public bool oneTextSize = true; // vanilla's tiny, small, and medium text all in the small font, as on a terminal
 		public WorldViewMode worldView = WorldViewMode.Flat; // the world as a flat glyph map, or vanilla's globe
 		public Projection worldProjection = Projection.Equirectangular;
 		public WorldCentering worldCentering = WorldCentering.PrimeMeridian;
@@ -136,6 +137,7 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref showMapLabels, "showMapLabels", false);
 			Scribe_Values.Look(ref themeWindows, "themeWindows", true);
 			Scribe_Values.Look(ref snapWindows, "snapWindows", true);
+			Scribe_Values.Look(ref oneTextSize, "oneTextSize", true);
 			Scribe_Values.Look(ref statusLine, "statusLine", true);
 			Scribe_Values.Look(ref architectList, "architectList", true);
 			Scribe_Values.Look(ref researchList, "researchList", true);

@@ -226,7 +226,7 @@ namespace ASCIIWorld.Interface
 					Capture.Add(label);
 				return;
 			}
-			if (!On || label.NullOrEmpty() || Text.Font != GameFont.Small)
+			if (!On || label.NullOrEmpty() || Text.Font != GameFont.Small && !UiFonts.OneSize)
 			{
 				Widgets.Label(rect, label);
 				return;

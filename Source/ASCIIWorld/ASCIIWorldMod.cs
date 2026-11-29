@@ -157,6 +157,7 @@ namespace ASCIIWorld
 			Section(l, "ASCIIWorld_SectionInterface");
 			Toggle(l, "ASCIIWorld_ThemeWindows", () => Settings.themeWindows, v => Settings.themeWindows = v);
 			Toggle(l, "ASCIIWorld_SnapWindows", () => Settings.snapWindows, v => Settings.snapWindows = v);
+			Toggle(l, "ASCIIWorld_OneTextSize", () => Settings.oneTextSize, v => { Settings.oneTextSize = v; UiFonts.Apply(); });
 			Toggle(l, "ASCIIWorld_StatusLine", () => Settings.statusLine, v => Settings.statusLine = v);
 			Toggle(l, "ASCIIWorld_MessageLog", () => Settings.messageLog, v => Settings.messageLog = v);
 			Toggle(l, "ASCIIWorld_ColonistList", () => Settings.colonistList, v => Settings.colonistList = v);

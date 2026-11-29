@@ -31,12 +31,15 @@ namespace ASCIIWorld
 				FontSetDef set = o.InterfaceFontSetDef;
 				Font[] loaded = { Load(set, refs.Tiny, refs.TinySize), Load(set, refs.Small, refs.SmallSize), Load(set, refs.Medium, refs.MediumSize) };
 				if (loaded.All(f => f != null))
-					use = loaded;
+					use = OneSize ? new[] { loaded[1], loaded[1], loaded[1] } : loaded;
 				else
 					Log.Warning($"[ASCIIWorld] UI fonts for {set.defName} not found ({LastSource}); keeping vanilla's");
 			}
 			Set(use);
 		}
+
+		// Every size in the small font (Settings.oneTextSize), as GridText draws it on the grid.
+		public static bool OneSize => GlyphsState.Active && ASCIIWorldMod.Settings != null && ASCIIWorldMod.Settings.oneTextSize;
 
 		private static Font Load(FontSetDef set, string asset, float size)
 		{

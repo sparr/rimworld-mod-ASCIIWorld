@@ -53,6 +53,8 @@ namespace ASCIIWorld.GameTests
 				return new Dialog_Trade(Colonist(), ship);
 			});
 			Dialog(steps, "m6-dialog-infocard", () => new Dialog_InfoCard(spawned["rifle"]));
+			// Tiny, small, and medium text in one window, all one size (Settings.oneTextSize).
+			Dialog(steps, "m6-dialog-apparel", () => new Dialog_ManageApparelPolicies(Current.Game.outfitDatabase.DefaultOutfit()));
 
 			// A crafting spot with a bill on it: its bills tab, then the bill's own dialog.
 			Building_WorkTable bench = null;
