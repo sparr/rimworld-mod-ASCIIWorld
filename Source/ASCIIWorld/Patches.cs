@@ -227,6 +227,7 @@ namespace ASCIIWorld
 		{
 			if (GlyphsState.Initialized)
 				Interface.TextWidgets.UpdateSkin();
+			PixelPerfectCamera.DrawMargins();
 		}
 
 		public static void MapMeshDirtyPrefix(ref ulong __1) => Lighting.MapMeshDirtyPrefix(ref __1);
@@ -345,14 +346,40 @@ namespace ASCIIWorld
 			float pixelsPerCell = SnappedScale(cam.orthographicSize) * Glyphs.Atlas.CellPixels;
 			LastPixelsPerCell = pixelsPerCell;
 			cam.orthographicSize = Screen.height / (2f * pixelsPerCell);
-			// The camera moves in whole cells, with the screen's left and top edges on cell edges,
-			// so the cells cut off at the right and bottom edges are cut by the same amount at any
-			// scroll position. Vanilla's camera keeps its exact position, so panning adds up.
+			// The camera moves in whole cells, with the screen's whole columns and rows of cells
+			// centered, so the part of a cell left over at each edge is the same on both sides
+			// and at any scroll position; DrawMargins covers those parts. Vanilla's camera keeps
+			// its exact position, so panning adds up.
 			Vector3 p = cam.transform.position;
-			float halfWidth = Screen.width / (2f * pixelsPerCell), halfHeight = Screen.height / (2f * pixelsPerCell);
-			p.x = Mathf.Round(p.x - halfWidth) + halfWidth;
-			p.z = Mathf.Round(p.z + halfHeight) - halfHeight;
+			int cols = Mathf.FloorToInt(Screen.width / pixelsPerCell), rows = Mathf.FloorToInt(Screen.height / pixelsPerCell);
+			p.x = Mathf.Round(p.x - cols / 2f) + cols / 2f;
+			p.z = Mathf.Round(p.z - rows / 2f) + rows / 2f;
 			cam.transform.position = p;
+			marginX = (Screen.width - cols * pixelsPerCell) / 2f;
+			marginY = (Screen.height - rows * pixelsPerCell) / 2f;
+		}
+
+		// Screen pixels at each side (x) and at the top and bottom (y) where whole cells do not fit.
+		private static float marginX, marginY;
+
+		// The partly shown cells at the screen's edges, as the background, under the interface.
+		public static void DrawMargins()
+		{
+			if (!applied || !Active || Event.current.type != EventType.Repaint)
+				return;
+			float s = Prefs.UIScale;
+			float x = marginX / s, y = marginY / s, w = UI.screenWidth, h = UI.screenHeight;
+			Color bg = Glyphs.BackgroundColor;
+			if (x > 0.01f)
+			{
+				Interface.UiGlyphs.Fill(new Rect(0f, 0f, x, h), bg);
+				Interface.UiGlyphs.Fill(new Rect(w - x, 0f, x, h), bg);
+			}
+			if (y > 0.01f)
+			{
+				Interface.UiGlyphs.Fill(new Rect(0f, 0f, w, y), bg);
+				Interface.UiGlyphs.Fill(new Rect(0f, h - y, w, y), bg);
+			}
 		}
 
 		public static bool Active =>

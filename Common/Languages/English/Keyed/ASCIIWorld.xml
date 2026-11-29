@@ -12,7 +12,7 @@
 	<ASCIIWorld_BrightForegrounds>Bright foregrounds (16-color)</ASCIIWorld_BrightForegrounds>
 	<ASCIIWorld_Cp437>Code page 437</ASCIIWorld_Cp437>
 	<ASCIIWorld_PixelPerfect>Pixel-perfect zoom with bitmap fonts</ASCIIWorld_PixelPerfect>
-	<ASCIIWorld_PixelPerfectTip>Zoom snaps to sizes where each font pixel covers a whole number of screen pixels, and the view scrolls in whole cells, with the screen's left and top edges on cell edges.</ASCIIWorld_PixelPerfectTip>
+	<ASCIIWorld_PixelPerfectTip>Zoom snaps to sizes where each font pixel covers a whole number of screen pixels, and the view scrolls in whole cells, centered, with the cells cut off at the screen's edges left blank.</ASCIIWorld_PixelPerfectTip>
 	<ASCIIWorld_SnapPawns>Pawns snap to their cell</ASCIIWorld_SnapPawns>
 	<ASCIIWorld_SizeThreshold>Creatures use upper case at body size {0} and above</ASCIIWorld_SizeThreshold>
 	<ASCIIWorld_Presets>Presets</ASCIIWorld_Presets>
