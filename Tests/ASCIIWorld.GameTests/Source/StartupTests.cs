@@ -82,7 +82,7 @@ namespace ASCIIWorld.GameTests
 				Check.True(problems.Count == 0, string.Join("\n", problems));
 			});
 			if (!GenCommandLine.CommandLineArgPassed("quicktest"))
-				Runner.Finish("startup tests only (no -quicktest)");
+				MainMenuShot.Begin();
 		}
 	}
 }

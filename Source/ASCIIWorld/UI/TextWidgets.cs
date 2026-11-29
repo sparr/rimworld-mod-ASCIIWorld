@@ -69,6 +69,7 @@ namespace ASCIIWorld.Interface
 					bg.a = 0.75f * GUI.color.a;
 					UiGlyphs.Fill(r, bg);
 				};
+			MainMenu.Register(painters);
 			// The colonist bar's background, the same texture as a gizmo's.
 			painters[ColonistBar.BGTex] = r => Chrome.Gizmo(r, false, null);
 			painters[Widgets.CheckboxPartialTex] = r => Boxed(r, '[', '-', ']', Glyphs.Literal("Yellow", "E6D25A"));

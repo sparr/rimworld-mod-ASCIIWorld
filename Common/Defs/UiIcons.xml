@@ -196,4 +196,17 @@ Things and terrain need no entry here: their icons show their map glyphs.
 			<li><tex>UI/Widgets/WorkBoxCheck</tex><glyph>√</glyph><ascii>v</ascii><text>true</text><fg><ansi>LightGreen</ansi><rgb>64DC64</rgb></fg></li>
 		</icons>
 	</ASCIIWorld.Interface.UiIconDef>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_MainMenu</defName>
+		<icons>
+			<li><tex>UI/HeroArt/WebIcons/Blog</tex><glyph>¶</glyph><ascii>P</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/HeroArt/WebIcons/Book</tex><glyph>§</glyph><ascii>S</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/HeroArt/WebIcons/Forums</tex><glyph>≡</glyph><ascii>=</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/HeroArt/WebIcons/Reddit</tex><glyph>r</glyph><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/HeroArt/WebIcons/Soundtrack</tex><glyph>♫</glyph><ascii>m</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/HeroArt/WebIcons/Twitter</tex><glyph>t</glyph><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/HeroArt/WebIcons/Wiki</tex><glyph>W</glyph><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/HeroArt/WebIcons/X</tex><glyph>X</glyph><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
 </Defs>

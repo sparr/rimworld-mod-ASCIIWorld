@@ -67,6 +67,55 @@ namespace ASCIIWorld.GameTests
 		}
 	}
 
+	// Without -quicktest the game stops at the main menu: one screenshot of it, then finish.
+	// Without OnGUI (-Headless) there is nothing to draw, so it finishes at once.
+	public static class MainMenuShot
+	{
+		private static bool shot;
+		private static int frames;
+		private static float start;
+
+		public static void Begin()
+		{
+			if (GenCommandLine.CommandLineArgPassed("Headless"))
+			{
+				Runner.Finish("startup tests only (headless, no main menu screenshot)");
+				return;
+			}
+			// UIRoot_Entry draws the main menu only while no dialog is open, and a fresh profile
+			// opens with one, so the postfix is on the root and closes dialogs first.
+			new Harmony("sparr.asciiworld.tests").Patch(AccessTools.Method(typeof(UIRoot_Entry), nameof(UIRoot_Entry.UIRootOnGUI)),
+				postfix: new HarmonyMethod(typeof(MainMenuShot), nameof(Postfix)));
+			start = Time.realtimeSinceStartup;
+		}
+
+		public static void Postfix()
+		{
+			if (Event.current.type != EventType.Repaint || LongEventHandler.AnyEventNowOrWaiting)
+				return;
+			foreach (Window w in Find.WindowStack.Windows.ToList())
+			{
+				if (w.layer == WindowLayer.Dialog && !w.IsDebug)
+				{
+					Log.Message($"{Runner.LogPrefix} closing {w.GetType().Name} for the main menu screenshot");
+					Find.WindowStack.TryRemove(w, doCloseSound: false);
+					frames = 0;
+				}
+			}
+			frames++;
+			if (!shot && frames > 30 && Time.realtimeSinceStartup > start + 2f)
+			{
+				MapTests.Screenshot("m4-main-menu");
+				shot = true;
+				frames = 0;
+			}
+			else if (shot && frames > 10)
+			{
+				Runner.Finish("startup tests and the main menu");
+			}
+		}
+	}
+
 	public static class MapTests
 	{
 		private static IntVec3 origin;
@@ -74,7 +123,17 @@ namespace ASCIIWorld.GameTests
 		// Steps can also wait for real time (blinks and cycling run on real time, paused or not).
 		public static float WaitUntilRealtime;
 		private static readonly Dictionary<string, Thing> spawned = new Dictionary<string, Thing>();
-		private static string ShotDir => Path.Combine(Path.GetDirectoryName(Runner.ReportPath), "screenshots");
+		// Next to the report, or for the main menu run (report in <run>/menu/), next to the map run's.
+		private static string ShotDir
+		{
+			get
+			{
+				string dir = Path.GetDirectoryName(Runner.ReportPath);
+				if (Path.GetFileName(dir) == "menu")
+					dir = Path.GetDirectoryName(dir);
+				return Path.Combine(dir, "screenshots");
+			}
+		}
 
 		// The scene, top row at the highest z. Terrain: . soil, ~ shallow water, = deep water,
 		// : sand, ; marsh, _ concrete floor. Things are placed over it by Place below.
@@ -477,7 +536,7 @@ namespace ASCIIWorld.GameTests
 			yield return ("m1-5-vanilla", o => { }, false);
 		}
 
-		private static void Screenshot(string name)
+		public static void Screenshot(string name)
 		{
 			Directory.CreateDirectory(ShotDir);
 			string path = Path.Combine(ShotDir, name + ".png");

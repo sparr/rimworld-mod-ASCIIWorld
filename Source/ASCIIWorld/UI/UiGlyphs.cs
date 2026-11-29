@@ -19,6 +19,8 @@ namespace ASCIIWorld.Interface
 		// the UI scale, so bitmap glyphs stay pixel perfect.
 		public static float CellSize => 16f * Mathf.Max(1f, Mathf.Round(Prefs.UIScale)) / Prefs.UIScale;
 
+		public static Texture2D SquareAtlas => Ready ? square : null;
+
 		public static bool LineDrawing => ASCIIWorldMod.Settings.display.cp437 != Cp437Level.Off;
 
 		public static bool Ready

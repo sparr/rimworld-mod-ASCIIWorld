@@ -69,15 +69,35 @@ run_game() {
 		echo "FAIL no report (game exit status $status); see $run/Player.log"
 		return 1
 	fi
-	python3 -I - "$run/report.json" <<-'EOF'
+	check_report "$run/report.json" || return 1
+	# A second, short run without -quicktest stops at the main menu for its screenshot.
+	if [ "${HEADLESS:-0}" != 1 ]; then
+		echo "== stage 4, main menu: $copyname"
+		rw_prepare "$copy" "$run/menu" "${MODS[@]}"
+		status=0
+		rw_launch "$copy" "$run/menu" offscreen "$GAME_TIMEOUT" \
+			-savedatafolder="$run/menu/data" -asciiworldtest="$run/menu/report.json" || status=$?
+		rw_cleanup
+		[ "$rw_steam_ok" = 1 ] || return 1
+		if [ ! -f "$run/menu/report.json" ]; then
+			echo "FAIL no main menu report (game exit status $status); see $run/menu/Player.log"
+			return 1
+		fi
+		check_report "$run/menu/report.json" || return 1
+	fi
+	ls "$run/screenshots" 2>/dev/null | sed 's/^/screenshot: /' || true
+}
+
+check_report() {
+	python3 -I - "$1" <<-'EOF'
 		import json, sys
 		r = json.load(open(sys.argv[1]))
 		for t in r["results"]:
-		    print(f"{'PASS' if t['passed'] else 'FAIL'} {t['stage']} {t['name']}" + ("" if t["passed"] else f": {t['message']}"))
+		    if not t["passed"]:
+		        print(f"FAIL {t['stage']} {t['name']}: {t['message']}")
 		print(f"{r['gameVersion']}: {r['total'] - r['failed']}/{r['total']} passed ({r['finishedBy']})")
 		sys.exit(0 if r["passed"] else 1)
 	EOF
-	ls "$run/screenshots" 2>/dev/null | sed 's/^/screenshot: /' || true
 }
 
 for v in "${VERSIONS[@]}"; do
