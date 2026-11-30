@@ -35,13 +35,13 @@ namespace ASCIIWorld
 		// Vanilla's outline box is drawn by DraggerOnGUI; the perimeter cells replace it.
 		public static bool SuppressBox => inDraggerOnGUI;
 
-		public static void DraggerOnGUIPrefix() => inDraggerOnGUI = Glyphs.Active;
+		public static void DraggerOnGUIPrefix() => inDraggerOnGUI = GlyphsState.Active;
 
 		public static void DraggerOnGUIFinalizer() => inDraggerOnGUI = false;
 
 		public static bool CellsPrefix(Designator designator, List<IntVec3> dragCells)
 		{
-			if (!Glyphs.Active)
+			if (!GlyphsState.Active)
 				return true;
 			Map map = designator.Map;
 			foreach (IntVec3 c in dragCells)
@@ -53,7 +53,7 @@ namespace ASCIIWorld
 
 		public static bool ThingsPrefix(Designator designator, List<IntVec3> dragCells)
 		{
-			if (!Glyphs.Active)
+			if (!GlyphsState.Active)
 				return true;
 			Map map = designator.Map;
 			thingCells.Clear();
@@ -74,7 +74,7 @@ namespace ASCIIWorld
 
 		public static void DraggerUpdatePostfix(DesignationDragger __instance)
 		{
-			if (!Glyphs.Active || !__instance.Dragging)
+			if (!GlyphsState.Active || !__instance.Dragging)
 				return;
 			DrawStyleDef style = Find.DesignatorManager.SelectedStyle;
 			if (style?.DrawStyleWorker == null || style.DrawStyleWorker.SingleCell || !style.drawOutline)
@@ -100,7 +100,7 @@ namespace ASCIIWorld
 		// under the drag's own highlights.
 		public static void DesignatorManagerUpdatePostfix(DesignatorManager __instance)
 		{
-			if (!Glyphs.Active || !(__instance.SelectedDesignator is Designator_Forbid || __instance.SelectedDesignator is Designator_Unforbid))
+			if (!GlyphsState.Active || !(__instance.SelectedDesignator is Designator_Forbid || __instance.SelectedDesignator is Designator_Unforbid))
 				return;
 			Map map = Find.CurrentMap;
 			if (map == null)

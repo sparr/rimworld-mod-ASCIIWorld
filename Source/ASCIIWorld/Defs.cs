@@ -74,12 +74,7 @@ namespace ASCIIWorld
 		// The rules' spec with this extension's fields over it.
 		public GlyphSpec Apply(GlyphSpec s)
 		{
-			var r = new GlyphSpec
-			{
-				Glyph = s.Glyph, Ascii = s.Ascii, GlyphLarge = s.GlyphLarge, AsciiLarge = s.AsciiLarge,
-				Fg = s.Fg, Bg = s.Bg, Hidden = s.Hidden, Fallback = s.Fallback, Link = s.Link, Pattern = s.Pattern,
-				GlyphRule = s.GlyphRule, FgRule = s.FgRule, BgRule = s.BgRule,
-			};
+			GlyphSpec r = s.Clone();
 			if (!glyph.NullOrEmpty())
 			{
 				r.Glyph = glyph[0];

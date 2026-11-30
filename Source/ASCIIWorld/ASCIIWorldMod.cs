@@ -19,6 +19,8 @@ namespace ASCIIWorld
 
 		private string newPresetName = "";
 		private Vector2 scroll;
+		// The settings' height in the last draw (the taller column), for the scroll view.
+		private float contentHeight = 1000f;
 
 		public ASCIIWorldMod(ModContentPack content) : base(content)
 		{
@@ -85,7 +87,7 @@ namespace ASCIIWorld
 		public override void DoSettingsWindowContents(Rect inRect)
 		{
 			DisplayOptions o = Settings.display;
-			Rect view = new Rect(0f, 0f, inRect.width - 20f, 1000f);
+			Rect view = new Rect(0f, 0f, inRect.width - 20f, contentHeight);
 			Widgets.BeginScrollView(inRect, ref scroll, view);
 			var l = new Listing_Standard { ColumnWidth = (view.width - 34f) / 2f };
 			l.Begin(view);
@@ -160,6 +162,7 @@ namespace ASCIIWorld
 				Instance.WriteSettings();
 			}
 
+			float leftHeight = l.CurHeight;
 			l.NewColumn();
 			Section(l, "ASCIIWorld_SectionInterface");
 			Toggle(l, "ASCIIWorld_ThemeWindows", () => Settings.themeWindows, v => Settings.themeWindows = v);
@@ -184,6 +187,7 @@ namespace ASCIIWorld
 			Section(l, "ASCIIWorld_SectionTools");
 			if (l.ButtonText("ASCIIWorld_FallbackReport".Translate()))
 				Log.Message(Glyphs.FallbackReport());
+			contentHeight = Mathf.Max(leftHeight, l.CurHeight) + 12f;
 			l.End();
 			Widgets.EndScrollView();
 		}

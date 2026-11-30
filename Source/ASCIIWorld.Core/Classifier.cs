@@ -21,6 +21,8 @@ namespace ASCIIWorld.Core
 		public string FgRule = "";
 		public string BgRule = "";
 
+		public GlyphSpec Clone() => (GlyphSpec)MemberwiseClone();
+
 		// The character to draw. cp437 false means the ASCII fallback.
 		public char Char(bool large, bool cp437)
 		{

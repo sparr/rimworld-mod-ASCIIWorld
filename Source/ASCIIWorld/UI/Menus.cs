@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -21,6 +22,7 @@ namespace ASCIIWorld.Interface
 		{
 			var p = new Patcher(harmony, typeof(Menus));
 			p.Patch(typeof(FloatMenu), nameof(FloatMenu.DoWindowContents), prefix: nameof(DoWindowContentsPrefix), postfix: nameof(DoWindowContentsPostfix));
+			p.Patch(typeof(FloatMenuOption), nameof(FloatMenuOption.DoGUI), prefix: nameof(OptionDoGUIPrefix), finalizer: nameof(OptionDoGUIFinalizer));
 			p.Patch(typeof(FloatMenuOption), nameof(FloatMenuOption.SetSizeMode), postfix: nameof(SetSizeModePostfix));
 			// The open float menu's letters come before everything else that reads keys (command
 			// hotkeys draw before windows, and Misc1 is B), so the roots offer them to it first.
@@ -70,6 +72,18 @@ namespace ASCIIWorld.Interface
 		}
 
 		public static void DoWindowContentsPostfix() => drawing = -1;
+
+		// The option whose DoGUI is running, so its background (TextWidgets.DrawAtlasPrefix) knows
+		// whether it is disabled.
+		public static FloatMenuOption DrawingOption { get; private set; }
+
+		public static void OptionDoGUIPrefix(FloatMenuOption __instance) => DrawingOption = __instance;
+
+		public static Exception OptionDoGUIFinalizer(Exception __exception)
+		{
+			DrawingOption = null;
+			return __exception;
+		}
 
 		// Called for each option as its background is drawn, in order.
 		public static void OptionLetter(Rect rect, bool disabled)

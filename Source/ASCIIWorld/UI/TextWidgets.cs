@@ -210,10 +210,11 @@ namespace ASCIIWorld.Interface
 			}
 			if (atlas == TexUI.FloatMenuOptionBG)
 			{
-				// Drawn over vanilla's fill, before the label: flat, by state. Vanilla dims the
-				// text color of disabled options, which is set by now.
+				// Drawn over vanilla's fill, before the label: flat, by state. An option drawn
+				// other than by FloatMenuOption.DoGUI is judged by the text color vanilla dims
+				// for disabled options, which is set by now.
 				Color c = GUI.color;
-				bool disabled = c.r < 0.95f || c.g < 0.95f;
+				bool disabled = Menus.DrawingOption?.Disabled ?? (c.r < 0.95f || c.g < 0.95f);
 				Color bg = disabled ? Theme.WindowBg : Mouse.IsOver(rect) ? Theme.ButtonOver : Theme.ButtonBg;
 				bg.a = c.a;
 				UiGlyphs.Fill(rect, bg);

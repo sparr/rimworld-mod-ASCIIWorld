@@ -28,20 +28,23 @@ namespace ASCIIWorld
 		public string interfaceFontSet = ""; // empty: the map's font set
 		public bool replaceVanillaText = true; // vanilla windows use the interface set's text fonts
 
+		// The defaults, from the field initializers above, for loading settings that lack a value.
+		private static readonly DisplayOptions Defaults = new DisplayOptions();
+
 		public void ExposeData()
 		{
-			Scribe_Values.Look(ref name, "name", "");
-			Scribe_Values.Look(ref fontSet, "fontSet", "VGA");
-			Scribe_Values.Look(ref squareVariant, "squareVariant", SquareVariant.Mixed);
-			Scribe_Values.Look(ref squareVariantPerSet, "squareVariantPerSet", true);
-			Scribe_Values.Look(ref paletteMode, "paletteMode", PaletteMode.Truecolor);
-			Scribe_Values.Look(ref palette, "palette", "VGA");
-			Scribe_Values.Look(ref background, "background", BackgroundMode.Black);
-			Scribe_Values.Look(ref truecolorSource, "truecolorSource", TruecolorSource.GameColors);
-			Scribe_Values.Look(ref brightForegrounds, "brightForegrounds", true);
-			Scribe_Values.Look(ref cp437, "cp437", Cp437Level.On);
-			Scribe_Values.Look(ref interfaceFontSet, "interfaceFontSet", "");
-			Scribe_Values.Look(ref replaceVanillaText, "replaceVanillaText", true);
+			Scribe_Values.Look(ref name, "name", Defaults.name);
+			Scribe_Values.Look(ref fontSet, "fontSet", Defaults.fontSet);
+			Scribe_Values.Look(ref squareVariant, "squareVariant", Defaults.squareVariant);
+			Scribe_Values.Look(ref squareVariantPerSet, "squareVariantPerSet", Defaults.squareVariantPerSet);
+			Scribe_Values.Look(ref paletteMode, "paletteMode", Defaults.paletteMode);
+			Scribe_Values.Look(ref palette, "palette", Defaults.palette);
+			Scribe_Values.Look(ref background, "background", Defaults.background);
+			Scribe_Values.Look(ref truecolorSource, "truecolorSource", Defaults.truecolorSource);
+			Scribe_Values.Look(ref brightForegrounds, "brightForegrounds", Defaults.brightForegrounds);
+			Scribe_Values.Look(ref cp437, "cp437", Defaults.cp437);
+			Scribe_Values.Look(ref interfaceFontSet, "interfaceFontSet", Defaults.interfaceFontSet);
+			Scribe_Values.Look(ref replaceVanillaText, "replaceVanillaText", Defaults.replaceVanillaText);
 		}
 
 		public DisplayOptions Copy(string newName = null)
@@ -124,35 +127,38 @@ namespace ASCIIWorld
 					f.SetValue(this, f.GetValue(fresh));
 		}
 
+		// The defaults, from the field initializers above, for loading settings that lack a value.
+		private static readonly ASCIIWorldSettings Defaults = new ASCIIWorldSettings();
+
 		public override void ExposeData()
 		{
 			base.ExposeData();
-			Scribe_Values.Look(ref enabled, "enabled", true);
+			Scribe_Values.Look(ref enabled, "enabled", Defaults.enabled);
 			Scribe_Deep.Look(ref display, "display");
 			Scribe_Collections.Look(ref presets, "presets", LookMode.Deep);
-			Scribe_Values.Look(ref pixelPerfectZoom, "pixelPerfectZoom", true);
-			Scribe_Values.Look(ref snapPawns, "snapPawns", true);
-			Scribe_Values.Look(ref creatureSizeThreshold, "creatureSizeThreshold", 1f);
-			Scribe_Values.Look(ref blinkPeriod, "blinkPeriod", 0.5f);
-			Scribe_Values.Look(ref cellCycling, "cellCycling", true);
-			Scribe_Values.Look(ref cycleInterval, "cycleInterval", 1f);
-			Scribe_Values.Look(ref showMapLabels, "showMapLabels", false);
-			Scribe_Values.Look(ref themeWindows, "themeWindows", true);
-			Scribe_Values.Look(ref snapWindows, "snapWindows", true);
-			Scribe_Values.Look(ref oneTextSize, "oneTextSize", true);
-			Scribe_Values.Look(ref iconInCursor, "iconInCursor", true);
-			Scribe_Values.Look(ref statusLine, "statusLine", true);
-			Scribe_Values.Look(ref architectList, "architectList", true);
-			Scribe_Values.Look(ref researchList, "researchList", true);
-			Scribe_Values.Look(ref commandBar, "commandBar", true);
-			Scribe_Values.Look(ref colonistList, "colonistList", true);
-			Scribe_Values.Look(ref messageLog, "messageLog", true);
-			Scribe_Values.Look(ref worldView, "worldView", WorldViewMode.Flat);
-			Scribe_Values.Look(ref worldProjection, "worldProjection", Projection.Equirectangular);
-			Scribe_Values.Look(ref worldCentering, "worldCentering", WorldCentering.PrimeMeridian);
-			Scribe_Values.Look(ref worldLabels, "worldLabels", true);
-			Scribe_Values.Look(ref sidePanel, "sidePanel", true);
-			Scribe_Values.Look(ref letteredMenus, "letteredMenus", true);
+			Scribe_Values.Look(ref pixelPerfectZoom, "pixelPerfectZoom", Defaults.pixelPerfectZoom);
+			Scribe_Values.Look(ref snapPawns, "snapPawns", Defaults.snapPawns);
+			Scribe_Values.Look(ref creatureSizeThreshold, "creatureSizeThreshold", Defaults.creatureSizeThreshold);
+			Scribe_Values.Look(ref blinkPeriod, "blinkPeriod", Defaults.blinkPeriod);
+			Scribe_Values.Look(ref cellCycling, "cellCycling", Defaults.cellCycling);
+			Scribe_Values.Look(ref cycleInterval, "cycleInterval", Defaults.cycleInterval);
+			Scribe_Values.Look(ref showMapLabels, "showMapLabels", Defaults.showMapLabels);
+			Scribe_Values.Look(ref themeWindows, "themeWindows", Defaults.themeWindows);
+			Scribe_Values.Look(ref snapWindows, "snapWindows", Defaults.snapWindows);
+			Scribe_Values.Look(ref oneTextSize, "oneTextSize", Defaults.oneTextSize);
+			Scribe_Values.Look(ref iconInCursor, "iconInCursor", Defaults.iconInCursor);
+			Scribe_Values.Look(ref statusLine, "statusLine", Defaults.statusLine);
+			Scribe_Values.Look(ref architectList, "architectList", Defaults.architectList);
+			Scribe_Values.Look(ref researchList, "researchList", Defaults.researchList);
+			Scribe_Values.Look(ref commandBar, "commandBar", Defaults.commandBar);
+			Scribe_Values.Look(ref colonistList, "colonistList", Defaults.colonistList);
+			Scribe_Values.Look(ref messageLog, "messageLog", Defaults.messageLog);
+			Scribe_Values.Look(ref worldView, "worldView", Defaults.worldView);
+			Scribe_Values.Look(ref worldProjection, "worldProjection", Defaults.worldProjection);
+			Scribe_Values.Look(ref worldCentering, "worldCentering", Defaults.worldCentering);
+			Scribe_Values.Look(ref worldLabels, "worldLabels", Defaults.worldLabels);
+			Scribe_Values.Look(ref sidePanel, "sidePanel", Defaults.sidePanel);
+			Scribe_Values.Look(ref letteredMenus, "letteredMenus", Defaults.letteredMenus);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
 			{
 				display = display ?? new DisplayOptions();
