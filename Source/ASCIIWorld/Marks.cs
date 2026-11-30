@@ -16,8 +16,6 @@ namespace ASCIIWorld
 	// and when zones are shown or hidden.
 	public static class Marks
 	{
-		private static ulong ReprintFlags => (ulong)MapMeshFlagDefOf.Things | (ulong)MapMeshFlagDefOf.Buildings | (ulong)MapMeshFlagDefOf.Terrain;
-
 		private static readonly Dictionary<DesignationDef, Color32> colors = new Dictionary<DesignationDef, Color32>();
 		private static int colorsBuiltFor = -1;
 
@@ -46,38 +44,24 @@ namespace ASCIIWorld
 				if (target.Thing.Spawned)
 					foreach (IntVec3 c in target.Thing.OccupiedRect())
 						if (c.InBounds(map))
-							map.mapDrawer.MapMeshDirty(c, ReprintFlags);
+							map.mapDrawer.MapMeshDirty(c, MapReprint.Flags);
 			}
 			else if (target.Cell.InBounds(map))
-				map.mapDrawer.MapMeshDirty(target.Cell, ReprintFlags);
+				map.mapDrawer.MapMeshDirty(target.Cell, MapReprint.Flags);
 		}
 
 		// Zone and plan changes reprint the glyphs in their cells. Called from the MapMeshDirty prefix.
 		public static void MapMeshDirtyPrefix(ref ulong dirtyFlags)
 		{
 			if (Active && (dirtyFlags & ((ulong)MapMeshFlagDefOf.Zone | (ulong)MapMeshFlagDefOf.Plan)) != 0)
-				dirtyFlags |= ReprintFlags;
+				dirtyFlags |= MapReprint.Flags;
 		}
 
-		private static readonly Dictionary<Map, bool> zonesShown = new Dictionary<Map, bool>();
+		private static readonly MapReprint.Tracker zonesShown = new MapReprint.Tracker();
 
 		// Vanilla shows zones while its "show zones" setting is on or a zone tool is in use; the
 		// map is reprinted when that changes. Called each frame.
-		public static void TrackZones(Map map)
-		{
-			if (!Active)
-			{
-				zonesShown.Remove(map);
-				return;
-			}
-			bool shown = ZonesShown;
-			if (zonesShown.TryGetValue(map, out bool was) && was == shown)
-				return;
-			bool first = !zonesShown.ContainsKey(map);
-			zonesShown[map] = shown;
-			if (!first)
-				map.mapDrawer.WholeMapChanged(ReprintFlags);
-		}
+		public static void TrackZones(Map map) => zonesShown.Update(map, Active, Active && ZonesShown);
 
 		// The setting, or a zone tool in use this frame or the last (as OverlayDrawHandler decides).
 		private static bool ZonesShown => OverlayDrawHandler.ShouldDrawZones || Find.DesignatorManager?.SelectedDesignator is Designator_Zone;

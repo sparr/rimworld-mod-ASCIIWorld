@@ -35,7 +35,8 @@ namespace ASCIIWorld
 			Instance.WriteSettings();
 		}
 
-		private static void Button<T>(Listing_Standard l, string label, T current, IEnumerable<(string text, T value)> options, Action<T> set)
+		// A choice of one setting, saved when it changes; apply also rebuilds the glyphs.
+		private static void Button<T>(Listing_Standard l, string label, T current, IEnumerable<(string text, T value)> options, Action<T> set, bool apply = true)
 		{
 			Rect row = l.GetRect(Text.LineHeight + 4f);
 			Widgets.Label(row.LeftHalf(), label);
@@ -44,7 +45,10 @@ namespace ASCIIWorld
 				Find.WindowStack.Add(new FloatMenu(options.Select(o => new FloatMenuOption(o.text, () =>
 				{
 					set(o.value);
-					Changed();
+					if (apply)
+						Changed();
+					else
+						Instance.WriteSettings();
 				})).ToList()));
 			l.Gap(2f);
 		}
@@ -130,8 +134,8 @@ namespace ASCIIWorld
 			}
 
 			Section(l, "ASCIIWorld_SectionMap");
-			Toggle(l, "ASCIIWorld_PixelPerfect", () => Settings.pixelPerfectZoom, v => Settings.pixelPerfectZoom = v, apply: true);
-			Toggle(l, "ASCIIWorld_SnapPawns", () => Settings.snapPawns, v => Settings.snapPawns = v, apply: true);
+			Toggle(l, "ASCIIWorld_PixelPerfect", () => Settings.pixelPerfectZoom, v => Settings.pixelPerfectZoom = v);
+			Toggle(l, "ASCIIWorld_SnapPawns", () => Settings.snapPawns, v => Settings.snapPawns = v);
 			Toggle(l, "ASCIIWorld_ShowMapLabels", () => Settings.showMapLabels, v => Settings.showMapLabels = v);
 			Toggle(l, "ASCIIWorld_CellCycling", () => Settings.cellCycling, v => Settings.cellCycling = v);
 			l.Label("ASCIIWorld_SizeThreshold".Translate(Settings.creatureSizeThreshold.ToString("0.00")));
@@ -146,10 +150,12 @@ namespace ASCIIWorld
 				Settings.cycleInterval = interval;
 				Instance.WriteSettings();
 			}
+			// The threshold is read as pawns and corpses are drawn; corpses may be printed.
 			if (threshold != Settings.creatureSizeThreshold)
 			{
 				Settings.creatureSizeThreshold = threshold;
-				Changed();
+				MapReprint.AllMaps();
+				Instance.WriteSettings();
 			}
 
 			l.NewColumn();
@@ -168,9 +174,9 @@ namespace ASCIIWorld
 			Toggle(l, "ASCIIWorld_LetteredMenus", () => Settings.letteredMenus, v => Settings.letteredMenus = v);
 
 			Section(l, "ASCIIWorld_SectionWorld");
-			Button(l, "ASCIIWorld_WorldView".Translate(), Settings.worldView, EnumOptions<WorldViewMode>(), v => Settings.worldView = v);
-			Button(l, "ASCIIWorld_WorldProjection".Translate(), Settings.worldProjection, EnumOptions<Projection>(), v => Settings.worldProjection = v);
-			Button(l, "ASCIIWorld_WorldCentering".Translate(), Settings.worldCentering, EnumOptions<WorldCentering>(), v => Settings.worldCentering = v);
+			Button(l, "ASCIIWorld_WorldView".Translate(), Settings.worldView, EnumOptions<WorldViewMode>(), v => Settings.worldView = v, apply: false);
+			Button(l, "ASCIIWorld_WorldProjection".Translate(), Settings.worldProjection, EnumOptions<Projection>(), v => Settings.worldProjection = v, apply: false);
+			Button(l, "ASCIIWorld_WorldCentering".Translate(), Settings.worldCentering, EnumOptions<WorldCentering>(), v => Settings.worldCentering = v, apply: false);
 			Toggle(l, "ASCIIWorld_WorldLabels", () => Settings.worldLabels, v => Settings.worldLabels = v);
 
 			Section(l, "ASCIIWorld_SectionTools");
@@ -184,22 +190,31 @@ namespace ASCIIWorld
 		[DebugAction("ASCIIWorld", "Glyph fallback report", allowedGameStates = AllowedGameStates.Entry | AllowedGameStates.Playing)]
 		public static void DebugFallbackReport() => Log.Message(Glyphs.FallbackReport());
 
-		// The experiment keys: each steps one option and reports the new value.
+		// The experiment keys: each steps one option and reports the new value. A display option
+		// stepped on its own no longer matches a preset; the world map's options print nothing.
 		public static void HandleKeys()
 		{
 			if (Event.current == null || Event.current.type != EventType.KeyDown)
 				return;
 			DisplayOptions o = Settings.display;
 			string changed = null;
+			bool display = true, rebuild = true;
 			if (ASCIIWorldDefOf.ASCIIWorld_Toggle.KeyDownEvent)
 			{
 				Settings.enabled = !Settings.enabled;
 				changed = Settings.enabled ? "on" : "off";
+				display = false;
 			}
 			else if (ASCIIWorldDefOf.ASCIIWorld_ToggleWorldView.KeyDownEvent)
+			{
 				changed = "world view " + (Settings.worldView = Cycle.Next(Settings.worldView));
+				display = rebuild = false;
+			}
 			else if (ASCIIWorldDefOf.ASCIIWorld_CycleWorldProjection.KeyDownEvent)
+			{
 				changed = "world projection " + (Settings.worldProjection = Cycle.Next(Settings.worldProjection));
+				display = rebuild = false;
+			}
 			else if (ASCIIWorldDefOf.ASCIIWorld_CycleFontSet.KeyDownEvent)
 				changed = "font set " + (o.fontSet = Cycle.NextDef<FontSetDef>(o.fontSet));
 			else if (ASCIIWorldDefOf.ASCIIWorld_CycleSquareVariant.KeyDownEvent)
@@ -234,13 +249,17 @@ namespace ASCIIWorld
 				DisplayOptions next = Settings.presets[(i + 1) % Settings.presets.Count];
 				Settings.display = next.Copy();
 				changed = "preset " + next.name;
+				display = false;
 			}
 			if (changed == null)
 				return;
 			Event.current.Use();
-			if (!changed.StartsWith("preset") && !changed.StartsWith("world"))
+			if (display)
 				Settings.display.name = "";
-			Changed();
+			if (rebuild)
+				Changed();
+			else
+				Instance.WriteSettings();
 			Messages.Message($"ASCIIWorld: {changed} ({Settings.display.Describe()})", MessageTypeDefOf.SilentInput, historical: false);
 		}
 	}

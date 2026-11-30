@@ -31,25 +31,11 @@ namespace ASCIIWorld
 			return look;
 		}
 
-		private static readonly Dictionary<Map, bool> skyDark = new Dictionary<Map, bool>();
+		private static readonly MapReprint.Tracker skyDark = new MapReprint.Tracker();
 
 		// In 16-color mode, the bands of every unroofed cell change when the sky crosses vanilla's
 		// dark threshold, so the map is reprinted then. Called each frame.
-		public static void TrackSky(Map map)
-		{
-			if (!Banded)
-			{
-				skyDark.Remove(map);
-				return;
-			}
-			bool dark = PsychGlowDark(map.skyManager.CurSkyGlow);
-			if (skyDark.TryGetValue(map, out bool was) && was == dark)
-				return;
-			bool first = !skyDark.ContainsKey(map);
-			skyDark[map] = dark;
-			if (!first)
-				map.mapDrawer.WholeMapChanged((ulong)MapMeshFlagDefOf.Things | (ulong)MapMeshFlagDefOf.Terrain | (ulong)MapMeshFlagDefOf.Buildings);
-		}
+		public static void TrackSky(Map map) => skyDark.Update(map, Banded, Banded && PsychGlowDark(map.skyManager.CurSkyGlow));
 
 		private static bool PsychGlowDark(float glow) => GlowGrid.PsychGlowAtGlow(glow) == PsychGlow.Dark;
 
@@ -58,7 +44,7 @@ namespace ASCIIWorld
 		public static void MapMeshDirtyPrefix(ref ulong dirtyFlags)
 		{
 			if (Banded && (dirtyFlags & ((ulong)MapMeshFlagDefOf.GroundGlow | (ulong)MapMeshFlagDefOf.Roofs)) != 0)
-				dirtyFlags |= (ulong)MapMeshFlagDefOf.Things | (ulong)MapMeshFlagDefOf.Buildings | (ulong)MapMeshFlagDefOf.Terrain;
+				dirtyFlags |= MapReprint.Flags;
 		}
 	}
 

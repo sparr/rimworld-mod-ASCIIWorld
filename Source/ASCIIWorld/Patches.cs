@@ -33,7 +33,7 @@ namespace ASCIIWorld
 			// Each class registers its own patches; one that throws is reported, and the rest still apply.
 			var classes = new Action<Harmony>[]
 			{
-				ApplyMap, Effects.Apply, Overlays.Apply, PawnSnapping.Apply, PawnLabels.Apply, PixelPerfectCamera.Apply,
+				ApplyMap, Caches.Apply, Effects.Apply, Overlays.Apply, PawnSnapping.Apply, PawnLabels.Apply, PixelPerfectCamera.Apply,
 				Interface.Theme.Apply, Interface.TextWidgets.Apply, Interface.Chrome.Apply, Interface.Icons.Apply,
 				Interface.GridText.Apply, Interface.Corner.Apply, Interface.ArchitectList.Apply, Interface.Notifications.Apply,
 				Interface.Tooltips.Apply, Interface.MouseAttachment.Apply, Interface.CommandBar.Apply, Interface.ColonistList.Apply,
