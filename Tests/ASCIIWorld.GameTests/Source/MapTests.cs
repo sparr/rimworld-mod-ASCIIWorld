@@ -267,7 +267,7 @@ namespace ASCIIWorld.GameTests
 		public static float WaitUntilRealtime;
 		private static readonly Dictionary<string, Thing> spawned = new Dictionary<string, Thing>();
 		// Next to the report, or for the main menu run (report in <run>/menu/), next to the map run's.
-		private static string ShotDir
+		public static string ShotDir
 		{
 			get
 			{

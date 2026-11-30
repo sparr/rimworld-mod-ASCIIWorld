@@ -126,6 +126,7 @@ namespace ASCIIWorld
 			Interface.ArchitectList.Apply(harmony);
 			Interface.Notifications.Apply(harmony);
 			Interface.Tooltips.Apply(harmony);
+			Interface.MouseAttachment.Apply(harmony);
 			Interface.CommandBar.Apply(harmony);
 			Interface.ColonistList.Apply(harmony);
 			Interface.MessageLog.Apply(harmony);
@@ -238,6 +239,7 @@ namespace ASCIIWorld
 				ASCIIWorldMod.HandleKeys();
 			}
 			PixelPerfectCamera.DrawMargins();
+			Interface.MouseAttachment.Update();
 		}
 
 		public static void MapMeshDirtyPrefix(ref ulong __1)

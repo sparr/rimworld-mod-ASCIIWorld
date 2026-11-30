@@ -28,6 +28,8 @@
 	<ASCIIWorld_SnapWindowsTip>Window positions and sizes in whole cells, so frames line up with each other. A dragged window snaps when it is let go.</ASCIIWorld_SnapWindowsTip>
 	<ASCIIWorld_OneTextSize>One text size</ASCIIWorld_OneTextSize>
 	<ASCIIWorld_OneTextSizeTip>All interface text in the same font and size, as on a text terminal, instead of the game's tiny, small, and medium text. The size follows the game's interface scale, in whole steps.</ASCIIWorld_OneTextSizeTip>
+	<ASCIIWorld_IconInCursor>Tool icon in the cursor</ASCIIWorld_IconInCursor>
+	<ASCIIWorld_IconInCursorTip>A selected tool's glyph is drawn into the mouse cursor, so it moves with the cursor instead of trailing it. Needs the game's custom cursor option. Off: the game draws the icon beside the cursor.</ASCIIWorld_IconInCursorTip>
 	<ASCIIWorld_WorldLabels>Labels on the flat world map</ASCIIWorld_WorldLabels>
 	<ASCIIWorld_WorldLabelsTip>Names of settlements and sites beside them when zoomed well in, and of seas, mountain ranges, and other world features while they fit on screen.</ASCIIWorld_WorldLabelsTip>
 	<ASCIIWorld_StatusLine>Draw the status readouts on the text grid</ASCIIWorld_StatusLine>

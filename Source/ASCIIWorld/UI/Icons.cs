@@ -145,6 +145,25 @@ namespace ASCIIWorld.Interface
 				portraits[__result] = pawn;
 		}
 
+		// The single glyph tex draws as, with tint as GUI.color for textures vanilla tints, or false
+		// for a texture with none, or one drawn as text or a block.
+		public static bool TryLook(Texture tex, Color tint, out Look look)
+		{
+			look = default;
+			if (tex == null || !Theme.On || portraits.ContainsKey(tex))
+				return false;
+			EnsureBuilt();
+			if (!byTexture.TryGetValue(tex, out Entry e) || e.Text != null || e.Block)
+				return false;
+			look = e.Look;
+			if (e.Tint)
+				look.Fg = (Color32)new Color(tint.r, tint.g, tint.b, 1f);
+			return true;
+		}
+
+		// The rect inside r an icon's square glyph fills.
+		public static Rect GlyphRectIn(Rect r) => GlyphRect(r);
+
 		// Draws tex's glyph in r, or returns false for a texture with none.
 		public static bool TryDraw(Rect r, Texture tex, bool dim = false)
 		{

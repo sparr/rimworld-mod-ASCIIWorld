@@ -437,6 +437,15 @@ namespace ASCIIWorld.GameTests
 				Find.DesignatorManager.Select(DesignatorUtility.FindAllowedDesignator<Designator_Forbid>());
 			}, 4));
 			steps.Add((null, () => InputDriver.Move(CellUI(from)), 3));
+			// The designator's icon is in the hardware cursor, not in vanilla's window beside it.
+			steps.Add(("AttachmentInCursor", () =>
+			{
+				Check.True(Interface.MouseAttachment.InCursor, "the cursor does not carry the designator's glyph");
+				Check.True(!Find.WindowStack.Windows.Any(w => w.ID == -34003428), "vanilla's mouse attachment window is open");
+				Texture2D cursor = Interface.MouseAttachment.LastCursor;
+				System.IO.Directory.CreateDirectory(MapTests.ShotDir);
+				System.IO.File.WriteAllBytes(System.IO.Path.Combine(MapTests.ShotDir, "m9-cursor-forbid.png"), cursor.EncodeToPNG());
+			}, 0));
 			steps.Add((null, () => InputDriver.Button(CellUI(from), true), 3));
 			steps.Add((null, () => InputDriver.Move(CellUI(to)), 4));
 			steps.Add(("DragShowsCells", () =>
