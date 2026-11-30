@@ -33,7 +33,8 @@ namespace ASCIIWorld.Interface
 		// Layout of the current pass, and the previous pass's totals, which place this pass's rows.
 		private static float startX;
 		private static int rowIndex, lastRows = 1, lastColumns = 1;
-		private static float slotX, labelWidth = 12f, lastColumnWidth = 160f;
+		private static float slotX, lastColumnWidth = 160f;
+		private static int labelWidth = 12;
 		private static bool drawing;
 
 		public static bool On => Theme.On && ASCIIWorldMod.Settings.commandBar;
@@ -186,47 +187,12 @@ namespace ASCIIWorld.Interface
 				Rows.Add((c, r));
 			bool over = Mouse.IsOver(r);
 			bool disabled = c.Disabled;
-			if (parms.highLight)
-				UiGlyphs.Fill(r, Theme.ButtonOver);
-			else if (over && !disabled)
-				UiGlyphs.Fill(r, Theme.ButtonOver);
+			TextList.Background(r, false, parms.highLight || over && !disabled);
 			bool dim = disabled || parms.lowLight;
-
-			// The hotkey, once per key as vanilla shows it.
-			KeyCode key = c.hotKey?.MainKey ?? KeyCode.None;
-			string keyText = "";
-			bool keyPressed = false;
-			if (key != KeyCode.None && !GizmoGridDrawer.drawnHotKeys.Contains(key))
-			{
-				GizmoGridDrawer.drawnHotKeys.Add(key);
-				keyText = key.ToStringReadable();
-				if (keyText.Length > 3)
-					keyText = keyText.Substring(0, 3);
-				if (c.hotKey.KeyDownEvent)
-				{
-					keyPressed = true;
-					Event.current.Use();
-				}
-			}
-			Color keyColor = dim ? Ink.DarkGray : Ink.Yellow;
-			Color labelColor = dim ? Ink.DarkGray : Ink.White;
-			UiGlyphs.Text(r.x + (3 - keyText.Length) * w, r.y, keyText, keyColor);
-			string text = RowText(c);
-			if (text.Length > labelWidth)
-				text = text.Substring(0, (int)labelWidth);
-			UiGlyphs.Text(r.x + 4f * w, r.y, text, labelColor);
-
-			if (over)
-			{
-				MouseoverSounds.DoRegion(r, SoundDefOf.Mouseover_Command);
-				TipSignal tip = c.Desc;
-				if (disabled && !c.disabledReason.NullOrEmpty())
-					tip.text += ("\n\n" + "DisabledCommand".Translate() + ": " + c.disabledReason).Colorize(ColorLibrary.RedReadable);
-				tip.text += c.DescPostfix;
-				TooltipHandler.TipRegion(r, tip);
-			}
-			if (!c.HighlightTag.NullOrEmpty())
-				UIHighlighter.HighlightOpportunity(r, c.HighlightTag);
+			string keyText = TextList.HotKey(c, 3, out bool keyPressed);
+			TextList.Key(r, 3, keyText, dim);
+			UiGlyphs.Text(r.x + 4f * w, r.y, UiGlyphs.Fit(RowText(c), labelWidth), TextList.LabelColor(dim));
+			TextList.CommandRow(r, c, over);
 
 			bool clicked = keyPressed;
 			if (GizmoGridDrawer.customActivator != null && GizmoGridDrawer.customActivator(c))
@@ -241,8 +207,7 @@ namespace ASCIIWorld.Interface
 			{
 				if (disabled)
 				{
-					if (!c.disabledReason.NullOrEmpty())
-						Messages.Message("DisabledCommand".Translate() + ": " + c.disabledReason, MessageTypeDefOf.RejectInput, historical: false);
+					TextList.Refuse(c);
 					if (Event.current.type == EventType.MouseDown)
 						Event.current.Use();
 					return new GizmoResult(GizmoState.Mouseover, null);

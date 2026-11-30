@@ -67,69 +67,45 @@ namespace ASCIIWorld.Interface
 			return false;
 		}
 
-		// The designators that own their hotkey: as in vanilla's GizmoGridDrawer, only the first
-		// designator with a key shows it and responds to it.
-		private static readonly HashSet<Designator> keyOwners = new HashSet<Designator>();
-
-		private static void FindKeyOwners(List<Designator> items)
-		{
-			keyOwners.Clear();
-			var seen = new HashSet<KeyCode>();
-			foreach (Designator d in items)
-			{
-				KeyCode k = d.hotKey?.MainKey ?? KeyCode.None;
-				if (k != KeyCode.None && seen.Add(k))
-					keyOwners.Add(d);
-			}
-		}
-
-		private static string KeyLabel(Designator d) =>
-			keyOwners.Contains(d) ? d.hotKey.MainKey.ToStringReadable() : "";
+		private static int KeyLength(Designator d) =>
+			d.hotKey != null && d.hotKey.MainKey != KeyCode.None ? d.hotKey.MainKey.ToStringReadable().Length : 0;
 
 		private static Designator Draw(List<Designator> items, QuickSearchFilter filter, Designator forced)
 		{
 			if (items.Count == 0)
 				return null;
-			FindKeyOwners(items);
-			float cell = UiGlyphs.CellSize, w = cell / 2f;
+			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			float bottom = UiGlyphs.SnapY(UI.screenHeight - 35f);
 			int maxRows = Mathf.Max(4, Mathf.FloorToInt((bottom - ArchitectCategoryTab.InfoRect.y) / cell) - 2);
 			int rows = Mathf.Min(items.Count, maxRows), cols = Mathf.CeilToInt(items.Count / (float)rows);
-			int keyWidth = Mathf.Max(1, items.Max(d => KeyLabel(d).Length));
+			int keyWidth = Mathf.Max(1, items.Max(KeyLength));
 			int labelWidth = items.Max(d => d.LabelCap.Length);
 			float colWidth = (keyWidth + 1 + 2 + labelWidth + 2) * w;
 			// To the right of the architect window, which ends at 200 (a whole number of text cells).
 			var panel = new Rect(Mathf.Ceil(Window.windowRect.xMax / w) * w, bottom - (rows + 2) * cell, cols * colWidth + 2f * w, (rows + 2) * cell);
-			UiGlyphs.Fill(panel, Theme.WindowBg);
-			UiGlyphs.Frame(panel, UiGlyphs.Lines.Single, Theme.WindowFrame);
+			TextList.Panel(panel);
 
 			Designator mouseover = null;
 			Designator selected = Find.DesignatorManager.SelectedDesignator;
+			bool searching = filter != null && filter.Active;
 			if (Event.current.type == EventType.Repaint)
 				Rows.Clear();
+			// Each key shows on the first designator that has it, as vanilla's gizmo grid does.
+			GizmoGridDrawer.drawnHotKeys.Clear();
 			for (int i = 0; i < items.Count; i++)
 			{
 				Designator d = items[i];
-				int col = i / rows, row = i % rows;
-				var r = new Rect(panel.x + w + col * colWidth, panel.y + cell + row * cell, colWidth, cell);
+				Rect r = TextList.RowRect(panel.x + w, panel.y + cell, i, rows, colWidth);
 				if (Event.current.type == EventType.Repaint)
 					Rows.Add((d, r));
 				bool over = Mouse.IsOver(r);
 				if (over)
 					mouseover = d;
 				bool disabled = d.Disabled;
-				bool searching = filter != null && filter.Active;
 				bool match = !searching || filter.Matches(d.Label);
-				if (d == selected)
-					UiGlyphs.Fill(r, Theme.ButtonDown);
-				else if (over && !disabled)
-					UiGlyphs.Fill(r, Theme.ButtonOver);
-				else if (searching && match)
-					UiGlyphs.Fill(r, Theme.ButtonOver);
-				string key = KeyLabel(d);
-				Color keyColor = disabled || !match ? Ink.DarkGray : Ink.Yellow;
-				Color labelColor = disabled || !match ? Ink.DarkGray : Ink.White;
-				UiGlyphs.Text(r.x + (keyWidth - key.Length) * w, r.y, key, keyColor);
+				TextList.Background(r, d == selected, over && !disabled || searching && match);
+				bool dim = disabled || !match;
+				TextList.Key(r, keyWidth, TextList.HotKey(d, keyWidth, out bool keyPressed), dim);
 				// The thing a build designator places, in its map glyph and colors.
 				if (d is Designator_Build b && b.PlacingDef != null)
 				{
@@ -139,19 +115,11 @@ namespace ASCIIWorld.Interface
 					{
 						var g = new Rect(r.x + (keyWidth + 1) * w, r.y, w, cell);
 						UiGlyphs.Fill(g, look.Bg);
-						UiGlyphs.TextGlyph(g, Core.Cp437.Char(look.Code), disabled || !match ? (Color)Ink.DarkGray : (Color)look.Fg);
+						UiGlyphs.TextGlyph(g, Core.Cp437.Char(look.Code), dim ? (Color)Ink.DarkGray : (Color)look.Fg);
 					}
 				}
-				UiGlyphs.Text(r.x + (keyWidth + 3) * w, r.y, d.LabelCap, labelColor);
-				if (!d.tutorTag.NullOrEmpty())
-					UIHighlighter.HighlightOpportunity(r, d.tutorTag);
-				if (over)
-				{
-					string tip = disabled && !d.disabledReason.NullOrEmpty() ? d.disabledReason : null;
-					if (tip != null)
-						TooltipHandler.TipRegion(r, tip);
-					MouseoverSounds.DoRegion(r, SoundDefOf.Mouseover_Command);
-				}
+				UiGlyphs.Text(r.x + (keyWidth + 3) * w, r.y, d.LabelCap, TextList.LabelColor(dim));
+				TextList.CommandRow(r, d, over);
 				if (over && Event.current.type == EventType.MouseDown)
 				{
 					if (Event.current.button == 0)
@@ -164,12 +132,7 @@ namespace ASCIIWorld.Interface
 					}
 					Event.current.Use();
 				}
-				if (keyOwners.Contains(d) && d.hotKey.KeyDownEvent)
-				{
-					Activate(d);
-					Event.current.Use();
-				}
-				if (d == forced)
+				if (keyPressed || d == forced)
 					Activate(d);
 			}
 			GenUI.AbsorbClicksInRect(panel);
@@ -180,8 +143,7 @@ namespace ASCIIWorld.Interface
 		{
 			if (d.Disabled)
 			{
-				if (!d.disabledReason.NullOrEmpty())
-					Messages.Message(d.disabledReason, MessageTypeDefOf.RejectInput, historical: false);
+				TextList.Refuse(d);
 				return;
 			}
 			d.ProcessInput(Event.current);

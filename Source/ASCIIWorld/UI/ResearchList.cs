@@ -49,7 +49,7 @@ namespace ASCIIWorld.Interface
 
 		private static void Draw(MainTabWindow_Research window, Rect area)
 		{
-			float cell = UiGlyphs.CellSize, w = cell / 2f;
+			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			ResearchTabDef tab = window.CurTab;
 			var selected = (ResearchProjectDef)selectedField.GetValue(window);
 			var search = searchField.GetValue(window) as QuickSearchWidget;
@@ -83,7 +83,7 @@ namespace ASCIIWorld.Interface
 				(ResearchProjectDef p, string header) = lines[i];
 				if (p == null)
 				{
-					UiGlyphs.Text(r.x, r.y, header.Length > chars ? header.Substring(0, chars) : header, Ink.Yellow);
+					UiGlyphs.Text(r.x, r.y, UiGlyphs.Fit(header, chars), Ink.Yellow);
 					continue;
 				}
 				if (Event.current.type == EventType.Repaint)
@@ -91,22 +91,14 @@ namespace ASCIIWorld.Interface
 				bool over = Mouse.IsOver(r);
 				bool current = Find.ResearchManager.IsCurrentProject(p);
 				bool match = !searching || search.filter.Matches(p.LabelCap);
-				if (p == selected)
-					UiGlyphs.Fill(r, Theme.ButtonDown);
-				else if (over)
-					UiGlyphs.Fill(r, Theme.ButtonOver);
-				else if (searching && match)
-					UiGlyphs.Fill(r, Theme.ButtonOver);
+				TextList.Background(r, p == selected, over || searching && match);
 				bool line = UiGlyphs.LineDrawing;
 				(char mark, Color markColor) = p.IsFinished ? (line ? '√' : 'v', (Color)Ink.LightGreen)
 					: current ? (line ? '►' : '>', (Color)Ink.LightCyan)
 					: p.CanStartNow ? (line ? '·' : '.', (Color)Ink.White)
 					: ('x', dim);
 				string amount = p.IsFinished ? "" : current || p.ProgressPercent > 0f ? $"{p.ProgressPercent * 100f:0}%" : $"{p.CostApparent:0}";
-				string name = p.LabelCap.RawText ?? p.defName;
-				int room = chars - 2 - amount.Length - 1;
-				if (name.Length > room)
-					name = name.Substring(0, Mathf.Max(0, room - 2)) + "..";
+				string name = UiGlyphs.Ellipsis(p.LabelCap.RawText ?? p.defName, Mathf.Max(2, chars - 2 - amount.Length - 1));
 				Color text = !match || !p.IsFinished && !p.CanStartNow && !current ? dim : Ink.White;
 				UiGlyphs.TextGlyph(new Rect(r.x, r.y, w, cell), mark, markColor);
 				UiGlyphs.Text(r.x + 2f * w, r.y, name, text);

@@ -19,6 +19,15 @@ namespace ASCIIWorld.Interface
 		// the UI scale, so bitmap glyphs stay pixel perfect.
 		public static float CellSize => 16f * Mathf.Max(1f, Mathf.Round(Prefs.UIScale)) / Prefs.UIScale;
 
+		// The width of a text glyph: half a cell.
+		public static float TextWidth => CellSize / 2f;
+
+		// s cut to at most n characters.
+		public static string Fit(string s, int n) => s == null || s.Length <= n ? s : s.Substring(0, Mathf.Max(0, n));
+
+		// s cut to at most n characters, ending in ".." when cut.
+		public static string Ellipsis(string s, int n) => s == null || s.Length <= n ? s : Fit(s, n - 2) + "..";
+
 		// The grid's rows start where they meet the top of vanilla's main-button bar (35 units
 		// above the screen's bottom), so that windows, panels, and readouts resting on the bar
 		// line up with the rest of the grid. Columns start at the screen's left edge.
