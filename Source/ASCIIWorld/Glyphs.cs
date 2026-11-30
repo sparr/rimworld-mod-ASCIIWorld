@@ -196,21 +196,7 @@ namespace ASCIIWorld
 			if (!Sixteen)
 				return Color32.Lerp(ground, new Color(c.r, c.g, c.b, 1f), 0.4f);
 			Palette pal = colorOptions.Palette ?? Palette.Vga;
-			Rgb target = Rgb.FromFloats(c.r, c.g, c.b);
-			int best = 1;
-			long bestDistance = long.MaxValue;
-			for (int i = 1; i <= 6; i++)
-			{
-				Rgb p = pal.Colors[i];
-				long dr = p.R - target.R, dg = p.G - target.G, db = p.B - target.B;
-				long d = dr * dr + dg * dg + db * db;
-				if (d < bestDistance)
-				{
-					bestDistance = d;
-					best = i;
-				}
-			}
-			return FactsBuilder.ToColor32(pal.Colors[best]);
+			return FactsBuilder.ToColor32(pal[pal.Nearest(Rgb.FromFloats(c.r, c.g, c.b), (int)Ansi.Red, (int)Ansi.Cyan)]);
 		}
 
 		public static Color32 BackgroundColor => FactsBuilder.ToColor32(ColorResolver.BackgroundColor(colorOptions).Rgb);
@@ -222,15 +208,9 @@ namespace ASCIIWorld
 
 		public static Color32 Dim(Color32 c, float f) => new Color32((byte)(c.r * f), (byte)(c.g * f), (byte)(c.b * f), 255);
 
-		public static Look ForTerrain(TerrainDef t)
-		{
-			GlyphSpec s = SpecFor(t);
-			if (s.Hidden)
-				return new Look { Hidden = true };
-			return new Look { Code = CodeFor(s, false), Fg = Resolve(s.Fg, t, null, false), Bg = Resolve(s.Bg, t, null, true) };
-		}
+		public static Look ForTerrain(TerrainDef t) => ForDef(t);
 
-		public static Look ForDef(ThingDef def, ThingDef stuff, bool large = false)
+		public static Look ForDef(BuildableDef def, ThingDef stuff = null, bool large = false)
 		{
 			GlyphSpec s = SpecFor(def);
 			if (s.Hidden)
@@ -284,7 +264,7 @@ namespace ASCIIWorld
 
 		private static Look ForBuilt(BuildableDef built, ThingDef stuff, bool blueprint)
 		{
-			Look l = built is TerrainDef ter ? ForTerrain(ter) : built is ThingDef td ? ForDef(td, stuff) : new Look { Code = Code('?') };
+			Look l = built != null ? ForDef(built, built is ThingDef ? stuff : null) : new Look { Code = Code('?') };
 			if (l.Hidden)
 				return l;
 			l.Fg = blueprint ? Literal("LightBlue", "5A8CFF") : Sixteen ? Literal("DarkGray", "") : Dim(l.Fg, 0.5f);

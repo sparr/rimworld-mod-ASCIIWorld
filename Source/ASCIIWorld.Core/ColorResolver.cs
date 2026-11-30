@@ -44,7 +44,8 @@ namespace ASCIIWorld.Core
 
 		public ColorResolver(IEnumerable<ColorRule> colorRules)
 		{
-			rules = colorRules.Select((r, i) => (r, i)).OrderByDescending(p => p.r.priority).ThenBy(p => p.i).Select(p => p.r).ToList();
+			// As the Classifier orders glyph rules.
+			rules = colorRules.OrderByDescending(r => r.priority).ToList();
 			foreach (ColorRule r in rules)
 			{
 				if (r.match == null || r.match.IsEmpty)
@@ -90,7 +91,7 @@ namespace ASCIIWorld.Core
 			// 16-color index.
 			bool fallback = false;
 			Ansi ansi;
-			DefFacts source = spec.ansi == "FromStuff" ? (ctx.Stuff ?? ctx.Def) : spec.ansi == "FromDef" ? ctx.Def : null;
+			DefFacts source = spec.ansi == ColorSpec.FromStuff ? (ctx.Stuff ?? ctx.Def) : spec.ansi == ColorSpec.FromDef ? ctx.Def : null;
 			if (source != null)
 			{
 				if (!TryAuthoredAnsi(source, out ansi))
@@ -130,9 +131,9 @@ namespace ASCIIWorld.Core
 			{
 				rgb = literal;
 			}
-			else if (spec.rgb == "FromStuff" || spec.rgb == "FromDef")
+			else if (ColorSpec.IsSource(spec.rgb))
 			{
-				bool stuff = spec.rgb == "FromStuff" && ctx.Stuff != null;
+				bool stuff = spec.rgb == ColorSpec.FromStuff && ctx.Stuff != null;
 				DefFacts src = stuff ? ctx.Stuff : ctx.Def;
 				Rgb? game = o.Source == TruecolorSource.GameColors ? (stuff ? ctx.StuffColor : ctx.DefColor) ?? src?.DefColor : null;
 				rgb = game ?? AuthoredRgb(src) ?? pal[ansi];

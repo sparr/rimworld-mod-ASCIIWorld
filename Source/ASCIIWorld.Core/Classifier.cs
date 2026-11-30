@@ -11,7 +11,7 @@ namespace ASCIIWorld.Core
 		public char Ascii = '?';
 		public char GlyphLarge;
 		public char AsciiLarge;
-		public ColorSpec Fg = new ColorSpec("FromDef", "FromDef");
+		public ColorSpec Fg = new ColorSpec(ColorSpec.FromDef, ColorSpec.FromDef);
 		public ColorSpec Bg = new ColorSpec();
 		public bool Hidden;
 		public bool Fallback;
@@ -41,8 +41,8 @@ namespace ASCIIWorld.Core
 
 		public Classifier(IEnumerable<GlyphRule> glyphRules)
 		{
-			// Highest priority first; equal priorities keep load order.
-			rules = glyphRules.Select((r, i) => (r, i)).OrderByDescending(p => p.r.priority).ThenBy(p => p.i).Select(p => p.r).ToList();
+			// Highest priority first; OrderBy is stable, so equal priorities keep load order.
+			rules = glyphRules.OrderByDescending(r => r.priority).ToList();
 			foreach (GlyphRule r in rules)
 				CheckRule(r);
 		}
@@ -77,9 +77,9 @@ namespace ASCIIWorld.Core
 		{
 			if (c == null || c.IsEmpty)
 				return;
-			if (!string.IsNullOrEmpty(c.ansi) && c.ansi != "FromStuff" && c.ansi != "FromDef" && !AnsiNames.TryParse(c.ansi, out _))
+			if (!string.IsNullOrEmpty(c.ansi) && !ColorSpec.IsSource(c.ansi) && !AnsiNames.TryParse(c.ansi, out _))
 				RuleErrors.Add($"{r.name}: {field} ansi '{c.ansi}' is not a color name, FromStuff, or FromDef");
-			if (!string.IsNullOrEmpty(c.rgb) && c.rgb != "FromStuff" && c.rgb != "FromDef" && !Rgb.TryParse(c.rgb, out _))
+			if (!string.IsNullOrEmpty(c.rgb) && !ColorSpec.IsSource(c.rgb) && !Rgb.TryParse(c.rgb, out _))
 				RuleErrors.Add($"{r.name}: {field} rgb '{c.rgb}' is not RRGGBB, FromStuff, or FromDef");
 		}
 

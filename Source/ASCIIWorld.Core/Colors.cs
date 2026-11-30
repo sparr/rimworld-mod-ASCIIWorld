@@ -95,10 +95,11 @@ namespace ASCIIWorld.Core
 
 		public Rgb this[Ansi a] => Colors[(int)a];
 
-		public Ansi Nearest(Rgb c)
+		// The nearest of the palette's colors first to last.
+		public Ansi Nearest(Rgb c, int first = 0, int last = 15)
 		{
-			int best = 0, bestD = int.MaxValue;
-			for (int i = 0; i < 16; i++)
+			int best = first, bestD = int.MaxValue;
+			for (int i = first; i <= last; i++)
 			{
 				int d = Colors[i].DistanceSquared(c);
 				if (d < bestD)

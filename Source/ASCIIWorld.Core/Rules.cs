@@ -54,6 +54,10 @@ namespace ASCIIWorld.Core
 			this.rgb = rgb;
 		}
 
+		public const string FromStuff = "FromStuff", FromDef = "FromDef";
+
+		public static bool IsSource(string s) => s == FromStuff || s == FromDef;
+
 		public bool IsEmpty => string.IsNullOrEmpty(ansi) && string.IsNullOrEmpty(rgb);
 
 		public override string ToString() => $"{ansi}/{rgb}";

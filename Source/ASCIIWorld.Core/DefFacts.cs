@@ -122,6 +122,8 @@ namespace ASCIIWorld.Core
 			}
 
 			t.Add("thing");
+			// Every category as category:<name>, and the common ones also by a short tag, which
+			// most rules use.
 			t.Add("category:" + f.Category);
 			switch (f.Category)
 			{
@@ -154,7 +156,7 @@ namespace ASCIIWorld.Core
 			if (f.HasClass("Blueprint")) t.Add("blueprint");
 			if (f.HasClass("Frame")) t.Add("frame");
 			if (f.HasClass("Fire")) t.Add("fire");
-			if (f.HasClass("Mote") || f.Category == "Mote") t.Add("mote");
+			if (f.HasClass("Mote")) t.Add("mote");
 
 			if (f.HasClass("Building_Door")) t.Add("door");
 			if (f.HasClass("Building_Bed")) t.Add("bed");
@@ -169,7 +171,7 @@ namespace ASCIIWorld.Core
 			if (f.LinkFlags.Contains("Fences")) t.Add("fence");
 			if (f.LinkFlags.Contains("PowerConduit")) t.Add("conduit");
 			if (f.Comps.Contains("CompProperties_Glower")) t.Add("light");
-			if (f.Comps.Contains("CompProperties_Power") || f.Comps.Any(c => c.StartsWith("CompProperties_Power"))) t.Add("powered");
+			if (f.Comps.Any(c => c.StartsWith("CompProperties_Power"))) t.Add("powered");
 
 			if (f.HasPlant)
 			{

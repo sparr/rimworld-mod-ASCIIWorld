@@ -35,40 +35,37 @@ namespace ASCIIWorld
 			return look;
 		}
 
-		// The spec whose glyph the thing shows: the built def's for blueprints and frames.
+		// The def whose glyph the thing shows: the built def for blueprints and frames.
+		private static BuildableDef ShownDef(Thing t) => t is Blueprint || t is Frame ? t.def.entityDefToBuild : t.def;
+
+		// The spec whose links and patterns the thing shows; a floor's blueprint keeps its own.
 		private static GlyphSpec SpecShown(Thing t)
 		{
-			if ((t is Blueprint || t is Frame) && t.def.entityDefToBuild is ThingDef built)
-				return Glyphs.SpecFor(built);
+			if (ShownDef(t) is ThingDef shown && shown != t.def)
+				return Glyphs.SpecFor(shown);
 			return t is Pawn || t is Corpse || t is MinifiedThing ? null : Glyphs.SpecFor(t.def);
 		}
 
-		private static LinkFlags LinkFlagsOf(Thing t)
-		{
-			ThingDef d = (t is Blueprint || t is Frame) ? t.def.entityDefToBuild as ThingDef : t.def;
-			return d?.graphicData?.linkFlags ?? LinkFlags.None;
-		}
+		private static LinkFlags LinkFlagsOf(Thing t) => (ShownDef(t) as ThingDef)?.graphicData?.linkFlags ?? LinkFlags.None;
 
 		// Neighbors this cell links to: things whose link flags overlap ours, as vanilla's linked
 		// graphics decide, and for double-lined walls also doors, so walls run through them.
 		public static int LinkMask(Thing t, IntVec3 cell)
 		{
 			LinkFlags mine = LinkFlagsOf(t) & ~LinkFlags.MapEdge;
-			bool wall = Glyphs.SpecFor(t is Blueprint || t is Frame ? (Def)t.def.entityDefToBuild : t.def)?.Link == LinkStyle.Double;
+			bool wall = Glyphs.SpecFor(ShownDef(t))?.Link == LinkStyle.Double;
 			Map map = t.Map;
+			CellRect occupied = t.OccupiedRect();
 			int mask = 0;
+			// GenAdj.CardinalDirections runs north, east, south, west, as LinkDir's bits do.
 			for (int i = 0; i < 4; i++)
 			{
 				IntVec3 c = cell + GenAdj.CardinalDirections[i];
-				if (!c.InBounds(map))
-					continue;
-				if (OccupiedBy(t, c) || LinksAt(map, c, mine, wall))
-					mask |= i == 0 ? LinkDir.North : i == 1 ? LinkDir.East : i == 2 ? LinkDir.South : LinkDir.West;
+				if (c.InBounds(map) && (occupied.Contains(c) || LinksAt(map, c, mine, wall)))
+					mask |= 1 << i;
 			}
 			return mask;
 		}
-
-		private static bool OccupiedBy(Thing t, IntVec3 c) => t.OccupiedRect().Contains(c);
 
 		private static bool LinksAt(Map map, IntVec3 c, LinkFlags mine, bool wall)
 		{
@@ -86,9 +83,10 @@ namespace ASCIIWorld
 
 		private static int PatternCode(Thing t, IntVec3 cell, GlyphSpec spec, int code)
 		{
+			// Patterns.Char gives back the glyph passed for cells the pattern leaves alone.
 			CellRect r = t.OccupiedRect();
-			char glyph = Cp437.Chars[code & 255];
-			return Glyphs.Code(Patterns.Char(spec.Pattern, r.Width, r.Height, cell.x - r.minX, cell.z - r.minZ, glyph, Glyphs.MapCp437));
+			char c = Patterns.Char(spec.Pattern, r.Width, r.Height, cell.x - r.minX, cell.z - r.minZ, '\0', Glyphs.MapCp437);
+			return c == '\0' ? code : Glyphs.Code(c);
 		}
 
 		// Overlay types drawn this frame, by thing (OverlayDrawer, read in Patches.DrawAllOverlaysPrefix).

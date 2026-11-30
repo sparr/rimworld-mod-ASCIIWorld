@@ -17,25 +17,21 @@ namespace ASCIIWorld.Core
 		// The projected extent: half the width and half the height.
 		public static (double halfWidth, double halfHeight) Extent(Projection p)
 		{
-			switch (p)
-			{
-				case Projection.EqualArea:
-					return (180.0 * Cos30, 1.0 / Cos30 / Deg);
-				case Projection.Mollweide:
-					return (180.0, 90.0);
-				default:
-					return (180.0, 90.0);
-			}
+			// Equirectangular and Mollweide (scaled to match) span 360 by 180 degrees.
+			return p == Projection.EqualArea ? (180.0 * Cos30, 1.0 / Cos30 / Deg) : (180.0, 90.0);
+		}
+
+		// v in [-half, half), by whole periods of 2 * half.
+		public static double Wrap(double v, double half)
+		{
+			v = (v + half) % (2.0 * half);
+			if (v < 0)
+				v += 2.0 * half;
+			return v - half;
 		}
 
 		// Longitude in [-180, 180).
-		public static double WrapLongitude(double lon)
-		{
-			lon = (lon + 180.0) % 360.0;
-			if (lon < 0)
-				lon += 360.0;
-			return lon - 180.0;
-		}
+		public static double WrapLongitude(double lon) => Wrap(lon, 180.0);
 
 		public static (double x, double y) Forward(Projection p, double lon, double lat)
 		{
@@ -142,12 +138,7 @@ namespace ASCIIWorld.Core
 			double x = CenterX + dc * DegreesPerCell, y = CenterY - dr * DegreesPerCell;
 			(double hw, double _) = WorldProjection.Extent(Projection);
 			if (WorldProjection.WrapsX(Projection))
-			{
-				x = (x + hw) % (2.0 * hw);
-				if (x < 0)
-					x += 2.0 * hw;
-				x -= hw;
-			}
+				x = WorldProjection.Wrap(x, hw);
 			var ll = WorldProjection.Inverse(Projection, x, y);
 			if (ll == null)
 				return null;
@@ -161,13 +152,7 @@ namespace ASCIIWorld.Core
 			(double x, double y) = WorldProjection.Forward(Projection, lon - CentralMeridian, lat);
 			double dx = x - CenterX;
 			if (WorldProjection.WrapsX(Projection))
-			{
-				(double hw, double _) = WorldProjection.Extent(Projection);
-				while (dx > hw)
-					dx -= 2.0 * hw;
-				while (dx < -hw)
-					dx += 2.0 * hw;
-			}
+				dx = WorldProjection.Wrap(dx, WorldProjection.Extent(Projection).halfWidth);
 			return (dx / DegreesPerCell, (CenterY - y) / DegreesPerCell);
 		}
 	}

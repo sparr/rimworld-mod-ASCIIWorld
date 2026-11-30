@@ -105,7 +105,6 @@ namespace ASCIIWorld
 			if (map == null)
 				return;
 			float below = Altitude - Altitudes.AltInc / 2f;
-			thingCells.Clear();
 			foreach (IntVec3 c in Find.CameraDriver.CurrentViewRect.ClipInsideMap(map))
 			{
 				List<Thing> things = map.thingGrid.ThingsListAtFast(c);
@@ -114,14 +113,11 @@ namespace ASCIIWorld
 					CompForbiddable f = things[i].TryGetComp<CompForbiddable>();
 					if (f != null && f.Forbidden)
 					{
-						thingCells.Add(c);
+						DrawCell(map, c, Forbidden, below);
 						break;
 					}
 				}
 			}
-			foreach (IntVec3 c in thingCells)
-				DrawCell(map, c, Forbidden, below);
-			thingCells.Clear();
 		}
 
 		// The glyph the cell shows (its highest drawn thing, or its terrain) over bg.
