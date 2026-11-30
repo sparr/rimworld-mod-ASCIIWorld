@@ -48,27 +48,10 @@ namespace ASCIIWorld.Interface
 				prefix: nameof(DrawGizmoGridPrefix), postfix: nameof(DrawGizmoGridPostfix), transpiler: nameof(Transpiler));
 		}
 
-		public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-		{
-			foreach (CodeInstruction i in instructions)
-			{
-				if (i.Calls(gizmoOnGUI))
-				{
-					i.opcode = System.Reflection.Emit.OpCodes.Call;
-					i.operand = AccessTools.Method(typeof(CommandBar), nameof(OnGUI));
-				}
-				else if (i.Calls(gizmoOnGUIShrunk))
-				{
-					i.opcode = System.Reflection.Emit.OpCodes.Call;
-					i.operand = AccessTools.Method(typeof(CommandBar), nameof(OnGUIShrunk));
-				}
-				else if (i.Calls(absorbClicks))
-				{
-					i.operand = AccessTools.Method(typeof(CommandBar), nameof(Absorb));
-				}
-				yield return i;
-			}
-		}
+		public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+			Patcher.Reroute(instructions, (gizmoOnGUI, AccessTools.Method(typeof(CommandBar), nameof(OnGUI))),
+				(gizmoOnGUIShrunk, AccessTools.Method(typeof(CommandBar), nameof(OnGUIShrunk))),
+				(absorbClicks, AccessTools.Method(typeof(CommandBar), nameof(Absorb))));
 
 		private static float Cell => UiGlyphs.CellSize;
 		private static float Bottom => UI.screenHeight - 35f;

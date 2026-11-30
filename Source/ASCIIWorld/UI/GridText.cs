@@ -19,7 +19,6 @@ namespace ASCIIWorld.Interface
 	public static class GridText
 	{
 		private static readonly MethodInfo widgetsLabel = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) });
-		private static readonly Regex tags = new Regex("<[^>]*>");
 
 		// While set, labels are collected here instead of drawn, for callers that lay the text
 		// out themselves (Corner).
@@ -93,19 +92,9 @@ namespace ASCIIWorld.Interface
 
 		public static bool PanelOn => On && ASCIIWorldMod.Settings.sidePanel;
 
-		public static IEnumerable<CodeInstruction> TranspilerPanel(IEnumerable<CodeInstruction> instructions)
-		{
-			MethodInfo ours = AccessTools.Method(typeof(GridText), nameof(LabelPanel));
-			MethodInfo oursTagged = AccessTools.Method(typeof(GridText), nameof(LabelPanelTagged));
-			foreach (CodeInstruction i in instructions)
-			{
-				if (i.Calls(widgetsLabel))
-					i.operand = ours;
-				else if (i.Calls(widgetsLabelTagged))
-					i.operand = oursTagged;
-				yield return i;
-			}
-		}
+		public static IEnumerable<CodeInstruction> TranspilerPanel(IEnumerable<CodeInstruction> instructions) =>
+			Patcher.Reroute(instructions, (widgetsLabel, AccessTools.Method(typeof(GridText), nameof(LabelPanel))),
+				(widgetsLabelTagged, AccessTools.Method(typeof(GridText), nameof(LabelPanelTagged))));
 
 		public static void LabelPanel(Rect rect, string label)
 		{
@@ -158,16 +147,8 @@ namespace ASCIIWorld.Interface
 		public static IEnumerable<CodeInstruction> TranspilerReadout(IEnumerable<CodeInstruction> instructions) =>
 			Reroute(instructions, nameof(LabelReadout));
 
-		private static IEnumerable<CodeInstruction> Reroute(IEnumerable<CodeInstruction> instructions, string method)
-		{
-			MethodInfo ours = AccessTools.Method(typeof(GridText), method);
-			foreach (CodeInstruction i in instructions)
-			{
-				if (i.Calls(widgetsLabel))
-					i.operand = ours;
-				yield return i;
-			}
-		}
+		private static IEnumerable<CodeInstruction> Reroute(IEnumerable<CodeInstruction> instructions, string method) =>
+			Patcher.Reroute(instructions, (widgetsLabel, AccessTools.Method(typeof(GridText), method)));
 
 		// Text glyphs exist only for code page 437; other scripts keep the game's font.
 		private static bool AllCp437(string s)
@@ -346,7 +327,7 @@ namespace ASCIIWorld.Interface
 		{
 			if (label.NullOrEmpty())
 				return;
-			string plain = label.IndexOf('<') >= 0 ? tags.Replace(label, "") : label;
+			string plain = label.IndexOf('<') >= 0 ? tagPattern.Replace(label, "") : label;
 			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
 			if (!AllCp437(plain))
 			{

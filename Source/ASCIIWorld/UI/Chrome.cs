@@ -123,16 +123,8 @@ namespace ASCIIWorld.Interface
 		{
 			MethodInfo label = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) });
 			MethodInfo tagged = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) });
-			MethodInfo ours = AccessTools.Method(typeof(Chrome), nameof(WorkHeaderLabel));
-			MethodInfo oursTagged = AccessTools.Method(typeof(Chrome), nameof(WorkHeaderLabelTagged));
-			foreach (CodeInstruction i in instructions)
-			{
-				if (i.Calls(label))
-					i.operand = ours;
-				else if (i.Calls(tagged))
-					i.operand = oursTagged;
-				yield return i;
-			}
+			return Patcher.Reroute(instructions, (label, AccessTools.Method(typeof(Chrome), nameof(WorkHeaderLabel))),
+				(tagged, AccessTools.Method(typeof(Chrome), nameof(WorkHeaderLabelTagged))));
 		}
 
 		public static void WorkHeaderLabelTagged(Rect rect, TaggedString text) => WorkHeaderLabel(rect, text.Resolve());
@@ -179,17 +171,8 @@ namespace ASCIIWorld.Interface
 			UiGlyphs.Text(r.xMax - s / 2f - 2f, y, selected ? "]" : ")", bracket);
 		}
 
-		public static IEnumerable<CodeInstruction> TabTranspiler(IEnumerable<CodeInstruction> instructions)
-		{
-			MethodInfo part = AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawTexturePart));
-			MethodInfo ours = AccessTools.Method(typeof(Chrome), nameof(TabPart));
-			foreach (CodeInstruction i in instructions)
-			{
-				if (i.Calls(part))
-					i.operand = ours;
-				yield return i;
-			}
-		}
+		public static IEnumerable<CodeInstruction> TabTranspiler(IEnumerable<CodeInstruction> instructions) =>
+			Patcher.Reroute(instructions, (AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawTexturePart)), AccessTools.Method(typeof(Chrome), nameof(TabPart))));
 
 		public static void TabPart(Rect drawRect, Rect uvRect, Texture2D tex)
 		{

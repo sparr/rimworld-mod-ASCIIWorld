@@ -52,17 +52,9 @@ namespace ASCIIWorld.Interface
 			}
 		}
 
-		public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
-		{
-			foreach (CodeInstruction i in instructions)
-			{
-				if (i.Calls(thingIcon))
-					i.operand = AccessTools.Method(typeof(ColonistList), nameof(WeaponIcon));
-				else if (i.Calls(newGroup))
-					i.operand = AccessTools.Method(typeof(ColonistList), nameof(NewGroup));
-				yield return i;
-			}
-		}
+		public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+			Patcher.Reroute(instructions, (thingIcon, AccessTools.Method(typeof(ColonistList), nameof(WeaponIcon))),
+				(newGroup, AccessTools.Method(typeof(ColonistList), nameof(NewGroup))));
 
 		// The weapon vanilla can draw under each portrait: shown in the line instead.
 		public static void WeaponIcon(Rect rect, Thing thing, float alpha, Rot4? rot, bool stackOfOne, float scale, bool grayscale)

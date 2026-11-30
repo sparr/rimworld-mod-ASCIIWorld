@@ -48,14 +48,8 @@ namespace ASCIIWorld.Interface
 		{
 			MethodInfo plain = AccessTools.Method(typeof(GUI), nameof(GUI.BeginScrollView), new[] { typeof(Rect), typeof(Vector2), typeof(Rect) });
 			MethodInfo styled = AccessTools.Method(typeof(GUI), nameof(GUI.BeginScrollView), new[] { typeof(Rect), typeof(Vector2), typeof(Rect), typeof(GUIStyle), typeof(GUIStyle) });
-			foreach (CodeInstruction i in instructions)
-			{
-				if (i.Calls(plain))
-					i.operand = AccessTools.Method(typeof(TextWidgets), nameof(BeginScrollViewRows));
-				else if (i.Calls(styled))
-					i.operand = AccessTools.Method(typeof(TextWidgets), nameof(BeginScrollViewRowsStyled));
-				yield return i;
-			}
+			return Patcher.Reroute(instructions, (plain, AccessTools.Method(typeof(TextWidgets), nameof(BeginScrollViewRows))),
+				(styled, AccessTools.Method(typeof(TextWidgets), nameof(BeginScrollViewRowsStyled))));
 		}
 
 		public static Vector2 BeginScrollViewRows(Rect outRect, Vector2 pos, Rect viewRect)

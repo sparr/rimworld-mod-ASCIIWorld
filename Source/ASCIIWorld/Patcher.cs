@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using Verse;
 
@@ -63,6 +64,25 @@ namespace ASCIIWorld
 			if (m == null)
 				throw new MissingMethodException(owner.Name, name);
 			return new HarmonyMethod(m);
+		}
+
+		// A transpiler's body: calls to each from go to its to instead, a static method taking the
+		// same arguments (with the instance first, for an instance method).
+		public static IEnumerable<CodeInstruction> Reroute(IEnumerable<CodeInstruction> instructions, params (MethodInfo from, MethodInfo to)[] map)
+		{
+			foreach (CodeInstruction i in instructions)
+			{
+				foreach ((MethodInfo from, MethodInfo to) in map)
+				{
+					if (from != null && i.Calls(from))
+					{
+						i.opcode = OpCodes.Call;
+						i.operand = to;
+						break;
+					}
+				}
+				yield return i;
+			}
 		}
 
 		public static void Fail(string what, string why)
