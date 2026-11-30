@@ -290,9 +290,8 @@ namespace ASCIIWorld.Interface
 				(GUI.skin.horizontalScrollbar, false), (GUI.skin.horizontalScrollbarThumb, true),
 			};
 			// Verse.Text made its own copies of the text field styles at startup.
-			foreach (string field in new[] { "textFieldStyles", "textAreaStyles" })
-				foreach (GUIStyle s in (GUIStyle[])AccessTools.Field(typeof(Text), field).GetValue(null))
-					styles.Add((s, false));
+			foreach (GUIStyle s in Text.textFieldStyles.Concat(Text.textAreaStyles))
+				styles.Add((s, false));
 			foreach ((GUIStyle style, bool thumb) in styles)
 			{
 				if (style == null)

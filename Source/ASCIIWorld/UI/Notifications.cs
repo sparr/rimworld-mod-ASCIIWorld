@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -17,11 +18,11 @@ namespace ASCIIWorld.Interface
 		private const int LetterColumns = 13;
 		private const int AlertCells = 10;
 
-		private static readonly FieldInfo lastTopY = AccessTools.Field(typeof(LetterStack), "lastTopYInt");
-		private static readonly MethodInfo postProcessedLabel = AccessTools.Method(typeof(Letter), "PostProcessedLabel");
-		private static readonly MethodInfo mouseoverText = AccessTools.Method(typeof(Letter), "GetMouseoverText");
-		private static readonly MethodInfo alertOnClick = AccessTools.Method(typeof(Alert), "OnClick");
-		private static readonly PropertyInfo alertBgColor = AccessTools.Property(typeof(Alert), "BGColor");
+		private static readonly AccessTools.FieldRef<LetterStack, float> lastTopY = AccessTools.FieldRefAccess<LetterStack, float>("lastTopYInt");
+		private static readonly Func<Letter, string> postProcessedLabel = AccessTools.MethodDelegate<Func<Letter, string>>(AccessTools.Method(typeof(Letter), "PostProcessedLabel"));
+		private static readonly Func<Letter, string> mouseoverText = AccessTools.MethodDelegate<Func<Letter, string>>(AccessTools.Method(typeof(Letter), "GetMouseoverText"));
+		private static readonly Action<Alert> alertOnClick = AccessTools.MethodDelegate<Action<Alert>>(AccessTools.Method(typeof(Alert), "OnClick"));
+		private static readonly Func<Alert, Color> alertBgColor = AccessTools.MethodDelegate<Func<Alert, Color>>(AccessTools.PropertyGetter(typeof(Alert), "BGColor"));
 		private static readonly List<Letter> bundled = new List<Letter>();
 
 		public static void Apply(Harmony harmony)
@@ -89,7 +90,7 @@ namespace ASCIIWorld.Interface
 				Row(__instance.BundleLetter, y);
 				bundled.Clear();
 			}
-			lastTopY.SetValue(__instance, y);
+			lastTopY(__instance) = y;
 			return false;
 		}
 
@@ -135,12 +136,12 @@ namespace ASCIIWorld.Interface
 			var block = new Rect(right - 2f * cell, y, 2f * cell, cell);
 			UiGlyphs.Fill(block, color * 0.45f + new Color(0f, 0f, 0f, 0.55f));
 			UiGlyphs.TextGlyph(new Rect(block.x + 1.5f * w, y, w, cell), UiGlyphs.LineDrawing ? '≡' : '=', color);
-			string label = UiGlyphs.Ellipsis((string)postProcessedLabel.Invoke(letter, null) ?? "", (int)((row.width - block.width) / w) - 2);
+			string label = UiGlyphs.Ellipsis(postProcessedLabel(letter) ?? "", (int)((row.width - block.width) / w) - 2);
 			GridText.Row(block.x - w, y, label, Color.white, backdrop: false);
 			if (!over)
 				return;
 			Find.LetterStack.Notify_LetterMouseover(letter);
-			string tip = mouseoverText.Invoke(letter, null) as string;
+			string tip = mouseoverText(letter);
 			if (!tip.NullOrEmpty())
 			{
 				Text.Font = GameFont.Small;
@@ -182,7 +183,7 @@ namespace ASCIIWorld.Interface
 			var rect = new Rect(Right - AlertCells * cell, UiGlyphs.SnapY(topY), AlertCells * cell, __instance.Height);
 			EdgeDeadZones.Add(rect);
 			UiGlyphs.Fill(rect, Glyphs.BackgroundColor);
-			Color bg = (Color)alertBgColor.GetValue(__instance);
+			Color bg = alertBgColor(__instance);
 			if (bg.a > 0.001f)
 				UiGlyphs.Fill(rect, bg);
 			if (Mouse.IsOver(rect))
@@ -195,7 +196,7 @@ namespace ASCIIWorld.Interface
 			GridText.Label(new Rect(rect.x, rect.y, rect.width - cell / 2f, rect.height), __instance.Label);
 			Text.Anchor = TextAnchor.UpperLeft;
 			if (Widgets.ButtonInvisible(rect))
-				alertOnClick.Invoke(__instance, null);
+				alertOnClick(__instance);
 			__result = rect;
 			return false;
 		}

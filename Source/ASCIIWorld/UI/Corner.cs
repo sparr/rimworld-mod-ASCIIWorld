@@ -33,8 +33,9 @@ namespace ASCIIWorld.Interface
 			AccessTools.MethodDelegate<Action<TimeSpeed>>(AccessTools.Method(typeof(TimeControls), "PlaySoundOf"));
 		private static readonly Func<TimeSpeed, KeyBindingDef> bindingFor =
 			AccessTools.MethodDelegate<Func<TimeSpeed, KeyBindingDef>>(AccessTools.Method(typeof(TimeControls), "GetBindingFor"));
-		private static readonly FieldInfo activeAlerts = AccessTools.Field(typeof(AlertsReadout), "activeAlerts");
-		private static readonly MethodInfo doCountdownTimer = AccessTools.Method(typeof(GlobalControls), "DoCountdownTimer");
+		private static readonly AccessTools.FieldRef<AlertsReadout, List<Alert>> activeAlerts = AccessTools.FieldRefAccess<AlertsReadout, List<Alert>>("activeAlerts");
+		private static readonly Action<Rect, TimedDetectionRaids> doCountdownTimer =
+			AccessTools.MethodDelegate<Action<Rect, TimedDetectionRaids>>(AccessTools.Method(typeof(GlobalControls), "DoCountdownTimer"));
 
 		// Set while the play settings run, so that their WidgetRow calls land in grid cells.
 		private static bool laying;
@@ -135,7 +136,7 @@ namespace ASCIIWorld.Interface
 					GridText.Row(right - cell / 2f, y, temperatureString(), Color.white);
 				}
 				// The alerts listed above, counted on the status line.
-				var alerts = (List<Alert>)activeAlerts.GetValue(Find.Alerts);
+				var alerts = activeAlerts(Find.Alerts);
 				if (alerts != null && alerts.Count > 0)
 				{
 					int critical = alerts.Count(al => al.Priority == AlertPriority.Critical);
@@ -174,7 +175,7 @@ namespace ASCIIWorld.Interface
 				{
 					Rect r = new Rect(vx, y - 26f, 193f, 26f);
 					Text.Anchor = TextAnchor.MiddleRight;
-					doCountdownTimer.Invoke(map, new object[] { r, raids });
+					doCountdownTimer(r, raids);
 					Text.Anchor = TextAnchor.UpperLeft;
 					y -= 26f;
 				}

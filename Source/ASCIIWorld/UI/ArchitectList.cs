@@ -16,8 +16,9 @@ namespace ASCIIWorld.Interface
 	// above the architect window work as they do for the buttons.
 	public static class ArchitectList
 	{
-		private static readonly FieldInfo searchFilter = AccessTools.Field(typeof(ArchitectCategoryTab), "quickSearchFilter");
-		private static readonly MethodInfo doInfoBox = AccessTools.Method(typeof(ArchitectCategoryTab), "DoInfoBox");
+		private static readonly AccessTools.FieldRef<ArchitectCategoryTab, QuickSearchFilter> searchFilter = AccessTools.FieldRefAccess<ArchitectCategoryTab, QuickSearchFilter>("quickSearchFilter");
+		private static readonly Action<ArchitectCategoryTab, Rect, Designator> doInfoBox =
+			AccessTools.MethodDelegate<Action<ArchitectCategoryTab, Rect, Designator>>(AccessTools.Method(typeof(ArchitectCategoryTab), "DoInfoBox"));
 
 		public static bool On => Theme.On && ASCIIWorldMod.Settings.architectList;
 
@@ -58,12 +59,12 @@ namespace ASCIIWorld.Interface
 				return true;
 			Designator selected = Find.DesignatorManager.SelectedDesignator;
 			selected?.DoExtraGuiControls(0f, ArchitectCategoryTab.InfoRect.y);
-			var filter = (QuickSearchFilter)searchFilter.GetValue(__instance);
+			QuickSearchFilter filter = searchFilter(__instance);
 			List<Designator> items = __instance.def.ResolvedAllowedDesignators.Where(d => d.Visible).ToList();
 			Designator mouseover = Draw(items, filter, forceActivatedCommand);
 			// Vanilla draws the box empty when there is nothing to describe; here it is left out.
 			if ((mouseover ?? selected) != null)
-				doInfoBox.Invoke(__instance, new object[] { ArchitectCategoryTab.InfoRect, mouseover ?? selected });
+				doInfoBox(__instance, ArchitectCategoryTab.InfoRect, mouseover ?? selected);
 			return false;
 		}
 

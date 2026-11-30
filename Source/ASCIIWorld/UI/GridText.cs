@@ -212,7 +212,9 @@ namespace ASCIIWorld.Interface
 		public static void LabelResource(Rect rect, string label) => Draw(rect, label, true, multiline: true);
 
 		private static int resourceScroll;
-		private static readonly MethodInfo versionExtraInfo = AccessTools.Method(typeof(VersionControl), "GetVersionExtraInfo");
+		private static readonly MethodInfo versionExtraInfoMethod = AccessTools.Method(typeof(VersionControl), "GetVersionExtraInfo");
+		private static readonly System.Func<string> versionExtraInfo =
+			versionExtraInfoMethod != null ? AccessTools.MethodDelegate<System.Func<string>>(versionExtraInfoMethod) : null;
 
 		// The resource readout (vanilla's uncategorized one): a row per resource in the screen's
 		// top left corner, its map glyph and count over a solid background. The categorized
@@ -290,7 +292,7 @@ namespace ASCIIWorld.Interface
 			if (!cornerPostfixesPatched)
 				PatchCornerPostfixes();
 			string text = "VersionIndicator".Translate(VersionControl.CurrentVersionString);
-			string extra = versionExtraInfo?.Invoke(null, null) as string;
+			string extra = versionExtraInfo?.Invoke();
 			if (!extra.NullOrEmpty())
 				text += " (" + extra + ")";
 			text += "\n" + "CompiledOn".Translate(VersionControl.CurrentBuildDate.ToString("MMM d yyyy"));

@@ -16,9 +16,9 @@ namespace ASCIIWorld.Interface
 	// selects the project for vanilla's info panel, which starts it. The tree stays a setting.
 	public static class ResearchList
 	{
-		private static readonly FieldInfo tabsField = AccessTools.Field(typeof(MainTabWindow_Research), "tabs");
-		private static readonly FieldInfo selectedField = AccessTools.Field(typeof(MainTabWindow_Research), "selectedProject");
-		private static readonly FieldInfo searchField = AccessTools.Field(typeof(MainTabWindow_Research), "quickSearchWidget");
+		private static readonly AccessTools.FieldRef<MainTabWindow_Research, IEnumerable<TabRecord>> tabsField = AccessTools.FieldRefAccess<MainTabWindow_Research, IEnumerable<TabRecord>>("tabs");
+		private static readonly AccessTools.FieldRef<MainTabWindow_Research, ResearchProjectDef> selectedField = AccessTools.FieldRefAccess<MainTabWindow_Research, ResearchProjectDef>("selectedProject");
+		private static readonly AccessTools.FieldRef<MainTabWindow_Research, QuickSearchWidget> searchField = AccessTools.FieldRefAccess<MainTabWindow_Research, QuickSearchWidget>("quickSearchWidget");
 
 		public static bool On => Theme.On && ASCIIWorldMod.Settings.researchList;
 
@@ -37,7 +37,7 @@ namespace ASCIIWorld.Interface
 			if (!On)
 				return true;
 			// Vanilla's tabs and section, as DrawRightRect draws them.
-			var tabs = ((System.Collections.IEnumerable)tabsField.GetValue(__instance)).Cast<TabRecord>().ToList();
+			List<TabRecord> tabs = tabsField(__instance).ToList();
 			Rect baseRect = rightOutRect;
 			baseRect.xMax = maxTabX;
 			rightOutRect.yMin += TabDrawer.GetOverflowTabHeight(baseRect, tabs, 100f, 200f);
@@ -51,8 +51,8 @@ namespace ASCIIWorld.Interface
 		{
 			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			ResearchTabDef tab = window.CurTab;
-			var selected = (ResearchProjectDef)selectedField.GetValue(window);
-			var search = searchField.GetValue(window) as QuickSearchWidget;
+			ResearchProjectDef selected = selectedField(window);
+			QuickSearchWidget search = searchField(window);
 			bool searching = search != null && search.filter.Active;
 			List<ResearchProjectDef> projects = window.VisibleResearchProjects.Where(p => p.tab == tab)
 				.OrderBy(p => p.techLevel).ThenBy(p => p.ResearchViewX).ThenBy(p => p.ResearchViewY).ToList();
@@ -110,7 +110,7 @@ namespace ASCIIWorld.Interface
 					if (Widgets.ButtonInvisible(r))
 					{
 						SoundDefOf.Click.PlayOneShotOnCamera();
-						selectedField.SetValue(window, p);
+						selectedField(window) = p;
 					}
 				}
 			}

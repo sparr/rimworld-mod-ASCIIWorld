@@ -30,7 +30,8 @@ namespace ASCIIWorld.Interface
 		}
 
 		private static readonly List<Entry> history = new List<Entry>();
-		private static readonly FieldInfo liveMessages = AccessTools.Field(typeof(Messages), "liveMessages");
+		// Vanilla's live messages: a list made once, never replaced (1.7.5021 and 1.6.4871).
+		private static readonly List<Message> liveMessages = (List<Message>)AccessTools.Field(typeof(Messages), "liveMessages").GetValue(null);
 		private static int scroll;
 
 		public static bool On => Theme.On && ASCIIWorldMod.Settings.messageLog;
@@ -56,7 +57,7 @@ namespace ASCIIWorld.Interface
 
 		public static void MessagePostfix(Message msg)
 		{
-			var live = (List<Message>)liveMessages.GetValue(null);
+			List<Message> live = liveMessages;
 			if (msg == null || !live.Contains(msg) || history.Any(e => e.Message == msg))
 				return;
 			Add(new Entry { Text = msg.text, Message = msg, Color = Color.white, RealTime = Time.realtimeSinceStartup });
@@ -101,7 +102,7 @@ namespace ASCIIWorld.Interface
 				scroll = Mathf.Clamp(scroll + (Event.current.delta.y < 0f ? 1 : -1), 0, Mathf.Max(0, history.Count - lines));
 				Event.current.Use();
 			}
-			var live = (List<Message>)liveMessages.GetValue(null);
+			List<Message> live = liveMessages;
 			int last = history.Count - 1 - scroll;
 			if (Event.current.type == EventType.Repaint)
 				Lines.Clear();

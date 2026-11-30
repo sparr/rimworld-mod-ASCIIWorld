@@ -19,7 +19,7 @@ namespace ASCIIWorld.Interface
 		private const int RowsPerColumn = 8;
 		private const int RowChars = 46;
 
-		private static readonly FieldInfo cachedEntries = AccessTools.Field(typeof(ColonistBar), "cachedEntries");
+		private static readonly AccessTools.FieldRef<ColonistBar, List<ColonistBar.Entry>> cachedEntries = AccessTools.FieldRefAccess<ColonistBar, List<ColonistBar.Entry>>("cachedEntries");
 		private static readonly MethodInfo thingIcon = AccessTools.Method(typeof(Widgets), nameof(Widgets.ThingIcon), new[] { typeof(Rect), typeof(Thing), typeof(float), typeof(Rot4?), typeof(bool), typeof(float), typeof(bool) });
 		private static readonly MethodInfo newGroup = AccessTools.Method(typeof(ReorderableWidget), nameof(ReorderableWidget.NewGroup));
 
@@ -79,7 +79,7 @@ namespace ASCIIWorld.Interface
 			laidOutOn = On;
 			if (!On)
 				return;
-			var entries = (List<ColonistBar.Entry>)cachedEntries.GetValue(Find.ColonistBar);
+			var entries = cachedEntries(Find.ColonistBar);
 			outDrawLocs.Clear();
 			headers.Clear();
 			scale = 1f;

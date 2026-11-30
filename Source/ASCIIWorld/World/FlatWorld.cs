@@ -26,7 +26,7 @@ namespace ASCIIWorld
 		// projection, which flattens tiles there below any practical cell (WorldTests).
 		public static readonly double[] Levels = { 3.0, 2.0, 1.5, 1.0, 0.75, 0.5, 0.35, 0.25, 0.15, 0.08 };
 
-		private static readonly FieldInfo routePaths = AccessTools.Field(typeof(WorldRoutePlanner), "paths");
+		private static readonly AccessTools.FieldRef<WorldRoutePlanner, List<WorldPath>> routePaths = AccessTools.FieldRefAccess<WorldRoutePlanner, List<WorldPath>>("paths");
 
 		public static bool Active =>
 			GlyphsState.Active && ASCIIWorldMod.Settings.worldView == WorldViewMode.Flat
@@ -471,7 +471,7 @@ namespace ASCIIWorld
 				if (o is Caravan c && c.pather != null && c.pather.Moving)
 					Trail(c.pather.curPath, layer, yellow);
 			WorldRoutePlanner planner = Find.WorldRoutePlanner;
-			if (planner.Active && routePaths.GetValue(planner) is List<WorldPath> paths)
+			if (planner.Active && routePaths(planner) is List<WorldPath> paths)
 			{
 				Color cyan = Ink.LightCyan;
 				foreach (WorldPath p in paths)

@@ -19,7 +19,8 @@ namespace ASCIIWorld
 
 		private static bool inDraggerOnGUI;
 
-		private static readonly System.Reflection.MethodInfo currentBoundary = AccessTools.Method(typeof(DesignationDragger), "GetCurrentBoundary");
+		private static readonly System.Func<DesignationDragger, (IntVec3, IntVec3)> currentBoundary =
+			AccessTools.MethodDelegate<System.Func<DesignationDragger, (IntVec3, IntVec3)>>(AccessTools.Method(typeof(DesignationDragger), "GetCurrentBoundary"));
 
 		public static void Apply(Harmony harmony)
 		{
@@ -82,7 +83,7 @@ namespace ASCIIWorld
 			Map map = des?.Map;
 			if (map == null)
 				return;
-			var (start, end) = ((IntVec3, IntVec3))currentBoundary.Invoke(__instance, null);
+			var (start, end) = currentBoundary(__instance);
 			var rect = CellRect.FromLimits(start, end);
 			if (rect.Width < 2 && rect.Height < 2)
 				return;

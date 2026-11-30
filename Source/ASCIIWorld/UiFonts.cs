@@ -16,7 +16,11 @@ namespace ASCIIWorld
 		private static Font[] vanilla;
 		public static string LastSource = "";
 
-		private static Font[] Fonts => (Font[])AccessTools.Field(typeof(Text), "fonts").GetValue(null);
+		// Text's font and line metric arrays, each made once by its static constructor.
+		private static Font[] Fonts => fonts ?? (fonts = (Font[])AccessTools.Field(typeof(Text), "fonts").GetValue(null));
+		private static Font[] fonts;
+		private static readonly float[] lineHeights = (float[])AccessTools.Field(typeof(Text), "lineHeights").GetValue(null);
+		private static readonly float[] spacing = (float[])AccessTools.Field(typeof(Text), "spaceBetweenLines").GetValue(null);
 
 		public static void Apply()
 		{
@@ -76,12 +80,11 @@ namespace ASCIIWorld
 			{
 				fonts[i] = use[i];
 				Text.fontStyles[i].font = use[i];
-				foreach (string field in new[] { "textFieldStyles", "textAreaStyles", "textAreaReadOnlyStyles" })
-					((GUIStyle[])AccessTools.Field(typeof(Text), field).GetValue(null))[i].font = use[i];
+				Text.textFieldStyles[i].font = use[i];
+				Text.textAreaStyles[i].font = use[i];
+				Text.textAreaReadOnlyStyles[i].font = use[i];
 			}
 			// Line heights and spacing, as Text's static constructor computes them.
-			var lineHeights = (float[])AccessTools.Field(typeof(Text), "lineHeights").GetValue(null);
-			var spacing = (float[])AccessTools.Field(typeof(Text), "spaceBetweenLines").GetValue(null);
 			GameFont was = Text.Font;
 			foreach (GameFont g in Enum.GetValues(typeof(GameFont)))
 			{

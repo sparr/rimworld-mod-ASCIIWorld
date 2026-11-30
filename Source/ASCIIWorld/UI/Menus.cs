@@ -11,7 +11,7 @@ namespace ASCIIWorld.Interface
 	// end, a for the first option, and pressing that letter's key picks it.
 	public static class Menus
 	{
-		private static readonly FieldInfo options = AccessTools.Field(typeof(FloatMenu), "options");
+		private static readonly AccessTools.FieldRef<FloatMenu, List<FloatMenuOption>> options = AccessTools.FieldRefAccess<FloatMenu, List<FloatMenuOption>>("options");
 		private static readonly AccessTools.FieldRef<FloatMenuOption, float> requiredWidth = AccessTools.FieldRefAccess<FloatMenuOption, float>("cachedRequiredWidth");
 		private static int drawing = -1;
 
@@ -55,7 +55,7 @@ namespace ASCIIWorld.Interface
 			KeyCode key = Event.current.keyCode;
 			if (key < KeyCode.A || key > KeyCode.Z || Event.current.control || Event.current.alt || Event.current.command)
 				return false;
-			var list = (List<FloatMenuOption>)options.GetValue(__instance);
+			var list = options(__instance);
 			int index = key - KeyCode.A;
 			if (list == null || index >= list.Count)
 				return false;
