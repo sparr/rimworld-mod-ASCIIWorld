@@ -217,6 +217,9 @@ namespace ASCIIWorld
 
 		public static bool Sixteen => colorOptions.Mode == PaletteMode.Sixteen;
 
+		// The same color, ignoring alpha.
+		public static bool SameRgb(Color32 a, Color32 b) => a.r == b.r && a.g == b.g && a.b == b.b;
+
 		public static Color32 Dim(Color32 c, float f) => new Color32((byte)(c.r * f), (byte)(c.g * f), (byte)(c.b * f), 255);
 
 		public static Look ForTerrain(TerrainDef t)

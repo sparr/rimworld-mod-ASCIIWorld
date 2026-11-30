@@ -140,21 +140,17 @@ namespace ASCIIWorld
 		private static bool SameHue(Color32 c, Color32 a, Color32 b)
 		{
 			if (Glyphs.Sixteen)
-				return Eq(c, a) || Eq(c, b);
+				return Glyphs.SameRgb(c, a) || Glyphs.SameRgb(c, b);
 			int ch = Dominant(c);
 			return ch >= 0 && ch == Dominant(a);
 		}
 
+		// The channel (0 red, 1 green, 2 blue) well above both others, or -1.
 		private static int Dominant(Color32 c)
 		{
-			int[] v = { c.r, c.g, c.b };
-			for (int i = 0; i < 3; i++)
-				if (v[i] >= 1.6f * v[(i + 1) % 3] && v[i] >= 1.6f * v[(i + 2) % 3] && v[i] > 40)
-					return i;
-			return -1;
+			bool Over(int v, int a, int b) => v > 40 && v >= 1.6f * a && v >= 1.6f * b;
+			return Over(c.r, c.g, c.b) ? 0 : Over(c.g, c.b, c.r) ? 1 : Over(c.b, c.r, c.g) ? 2 : -1;
 		}
-
-		private static bool Eq(Color32 a, Color32 b) => a.r == b.r && a.g == b.g && a.b == b.b;
 
 		private static int Brightness(Color32 c) => c.r + c.g + c.b;
 

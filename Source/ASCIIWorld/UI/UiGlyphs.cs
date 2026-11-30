@@ -118,6 +118,12 @@ namespace ASCIIWorld.Interface
 			GUI.color = was;
 		}
 
+		public static void FillFramed(Rect r, Color fill, Lines lines, Color frame)
+		{
+			Fill(r, fill);
+			Frame(r, lines, frame);
+		}
+
 		public static void Fill(Rect r, Color color)
 		{
 			Color was = GUI.color;

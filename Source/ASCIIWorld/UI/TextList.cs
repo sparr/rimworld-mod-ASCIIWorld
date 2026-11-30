@@ -12,8 +12,7 @@ namespace ASCIIWorld.Interface
 	{
 		public static void Panel(Rect r)
 		{
-			UiGlyphs.Fill(r, Theme.WindowBg);
-			UiGlyphs.Frame(r, UiGlyphs.Lines.Single, Theme.WindowFrame);
+			UiGlyphs.FillFramed(r, Theme.WindowBg, UiGlyphs.Lines.Single, Theme.WindowFrame);
 		}
 
 		// Row i of a list in columns of rows each, from (x, y): one cell tall, colWidth wide.

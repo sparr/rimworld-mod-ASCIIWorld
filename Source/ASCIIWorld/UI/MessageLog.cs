@@ -118,9 +118,7 @@ namespace ASCIIWorld.Interface
 				if (age < 0.6f)
 					UiGlyphs.Fill(r, new Color(0.94f, 0.86f, 0.31f, 0.5f * (1f - age / 0.6f)));
 				string prefix = e.Letter != null ? (UiGlyphs.LineDrawing ? "≡ " : "= ") : "";
-				string text = prefix + (e.Text ?? "").Replace('\n', ' ');
-				if (text.Length > chars - 1)
-					text = text.Substring(0, chars - 3) + "..";
+				string text = UiGlyphs.Ellipsis(prefix + (e.Text ?? "").Replace('\n', ' '), chars - 1);
 				Color color = e.Color;
 				if (!current)
 					color = Color.Lerp(color, (Color)Glyphs.BackgroundColor, 0.5f);

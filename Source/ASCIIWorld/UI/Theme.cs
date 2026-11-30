@@ -33,12 +33,26 @@ namespace ASCIIWorld.Interface
 		public static Color ButtonDown => Glyphs.Literal("Cyan", "2C7C8C");
 		public static Color ButtonBracket => Glyphs.Literal("LightGray", "A8A8A8");
 
+		// A button's background: pressed or lit under the mouse, else normal.
+		public static Color ButtonFill(bool over, Color normal, Color lit) =>
+			over ? (Input.GetMouseButton(0) ? ButtonDown : lit) : normal;
+
+		public static Color ButtonFill(Rect r) => ButtonFill(Mouse.IsOver(r), ButtonBg, ButtonOver);
+
+		// Two text glyphs at r's ends, inset from its edges and centered on its middle row.
+		public static void Brackets(Rect r, char open, char close, Color color, float inset = 2f)
+		{
+			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
+			float y = UiGlyphs.Pixel(r.center.y - h / 2f);
+			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(r.x + inset), y, w, h), open, color);
+			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(r.xMax - w - inset), y, w, h), close, color);
+		}
+
 		public static bool WindowBackgroundPrefix(Rect rect)
 		{
 			if (!On)
 				return true;
-			UiGlyphs.Fill(rect, WindowBg);
-			UiGlyphs.Frame(rect, UiGlyphs.Lines.Double, WindowFrame);
+			UiGlyphs.FillFramed(rect, WindowBg, UiGlyphs.Lines.Double, WindowFrame);
 			return false;
 		}
 
@@ -46,8 +60,7 @@ namespace ASCIIWorld.Interface
 		{
 			if (!On)
 				return true;
-			UiGlyphs.Fill(rect, WindowBg * colorFactor);
-			UiGlyphs.Frame(rect, UiGlyphs.Lines.Double, WindowFrame * colorFactor);
+			UiGlyphs.FillFramed(rect, WindowBg * colorFactor, UiGlyphs.Lines.Double, WindowFrame * colorFactor);
 			return false;
 		}
 
@@ -106,8 +119,7 @@ namespace ASCIIWorld.Interface
 		{
 			if (!On)
 				return true;
-			UiGlyphs.Fill(rect, WindowBg);
-			UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, Ink.Brown);
+			UiGlyphs.FillFramed(rect, WindowBg, UiGlyphs.Lines.Single, Ink.Brown);
 			return false;
 		}
 
@@ -115,8 +127,7 @@ namespace ASCIIWorld.Interface
 		{
 			if (!On)
 				return true;
-			UiGlyphs.Fill(rect, SectionBg);
-			UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, SectionFrame);
+			UiGlyphs.FillFramed(rect, SectionBg, UiGlyphs.Lines.Single, SectionFrame);
 			return false;
 		}
 
@@ -142,17 +153,10 @@ namespace ASCIIWorld.Interface
 		{
 			float labelWidth = pendingLabelWidth;
 			pendingLabelWidth = -1f;
-			Color bg = ButtonBg;
-			if (Mouse.IsOver(rect))
-				bg = Input.GetMouseButton(0) ? ButtonDown : ButtonOver;
-			UiGlyphs.Fill(rect, bg);
+			UiGlyphs.Fill(rect, ButtonFill(rect));
 			float s = UiGlyphs.CellSize;
-			if (rect.width >= 2f * s && rect.height >= s * 0.75f && (labelWidth < 0f || rect.width >= labelWidth + 2f * (s / 2f + 2f) + 4f))
-			{
-				float y = rect.center.y - s / 2f;
-				UiGlyphs.Text(rect.x + 2f, y, "[", ButtonBracket);
-				UiGlyphs.Text(rect.xMax - s / 2f - 2f, y, "]", ButtonBracket);
-			}
+			if (rect.width >= 2f * s && rect.height >= s * 0.75f && (labelWidth < 0f || rect.width >= labelWidth + 2f * (UiGlyphs.TextWidth + 2f) + 4f))
+				Brackets(rect, '[', ']', ButtonBracket);
 		}
 	}
 }

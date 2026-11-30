@@ -167,7 +167,7 @@ namespace ASCIIWorld.Interface
 			if (atlasPx == null)
 				return null;
 			Color32 ground = Glyphs.BackgroundColor;
-			bool fillBg = look.Bg.r != ground.r || look.Bg.g != ground.g || look.Bg.b != ground.b;
+			bool fillBg = !Glyphs.SameRgb(look.Bg, ground);
 			for (int y = 0; y < gs; y++)
 			{
 				for (int x = 0; x < gs; x++)

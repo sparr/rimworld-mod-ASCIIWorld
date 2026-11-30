@@ -226,7 +226,7 @@ namespace ASCIIWorld.Interface
 		{
 			Rect g = GlyphRect(r);
 			Color32 bg = look.Bg, ground = Glyphs.BackgroundColor;
-			if (bg.r != ground.r || bg.g != ground.g || bg.b != ground.b)
+			if (!Glyphs.SameRgb(bg, ground))
 				UiGlyphs.Fill(g, Tinted(bg, dim));
 			UiGlyphs.SquareCode(g, look.Code, Tinted(look.Fg, dim));
 		}

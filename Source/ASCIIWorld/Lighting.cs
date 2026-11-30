@@ -72,7 +72,7 @@ namespace ASCIIWorld
 			foreach (IntVec3 c in section.CellRect)
 			{
 				Color32 light = CellLight(map, c);
-				colors[0] = colors[1] = colors[2] = colors[3] = light;
+				GlyphDrawer.Fill(colors, light);
 				Printer_Plane.PrintPlane(this, new Vector3(c.x + 0.5f, y, c.z + 0.5f), Vector2.one, MatBases.LightOverlay, 0f, false, null, colors, 0f);
 			}
 			FinalizeMesh(MeshParts.All);

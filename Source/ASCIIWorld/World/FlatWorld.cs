@@ -459,7 +459,7 @@ namespace ASCIIWorld
 			Color32 ground = Glyphs.BackgroundColor;
 			if (bg.HasValue)
 				UiGlyphs.Fill(r, bg.Value);
-			else if (look.Bg.r != ground.r || look.Bg.g != ground.g || look.Bg.b != ground.b)
+			else if (!Glyphs.SameRgb(look.Bg, ground))
 				UiGlyphs.Fill(r, look.Bg);
 			UiGlyphs.SquareCode(r, look.Code, look.Fg);
 		}

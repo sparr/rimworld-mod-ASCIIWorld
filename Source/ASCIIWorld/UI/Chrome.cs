@@ -39,10 +39,7 @@ namespace ASCIIWorld.Interface
 
 		public static void SubtleButton(Rect rect)
 		{
-			Color bg = Theme.ButtonBg;
-			if (Mouse.IsOver(rect))
-				bg = Input.GetMouseButton(0) ? Theme.ButtonDown : Theme.ButtonOver;
-			UiGlyphs.Fill(rect, bg);
+			UiGlyphs.Fill(rect, Theme.ButtonFill(rect));
 			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			if (rect.width >= 2f * w && rect.height >= h * 0.75f)
 				UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), UiGlyphs.Pixel(rect.center.y - h / 2f), w, h),
@@ -82,8 +79,7 @@ namespace ASCIIWorld.Interface
 		{
 			Color tint = GUI.color;
 			bool over = !lowLight && Mouse.IsOver(rect);
-			Color bg = over ? (Input.GetMouseButton(0) ? Theme.ButtonDown : Theme.ButtonOver) : Theme.ButtonBg;
-			UiGlyphs.Fill(rect, bg);
+			UiGlyphs.Fill(rect, Theme.ButtonFill(over, Theme.ButtonBg, Theme.ButtonOver));
 			Color frame = lowLight ? Theme.SectionFrame * new Color(0.6f, 0.6f, 0.6f, 1f) : over ? Theme.WindowFrame : Theme.SectionFrame;
 			float gap = 0f;
 			if (hotkey != null)
@@ -107,10 +103,8 @@ namespace ASCIIWorld.Interface
 			if (workDef.relevantSkills.Any() && skill <= 2f && p.workSettings.WorkIsActive(workDef))
 				c = Ink.LightRed;
 			UiGlyphs.Fill(rect, Theme.ButtonBg);
+			Theme.Brackets(rect, '[', ']', c, inset: 0f);
 			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
-			float y = UiGlyphs.Pixel(rect.center.y - h / 2f);
-			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.x), y, w, h), '[', c);
-			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), y, w, h), ']', c);
 			if (p.Ideo != null && p.Ideo.IsWorkTypeConsideredDangerous(workDef))
 				UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), UiGlyphs.Pixel(rect.y - h / 4f), w / 2f, h / 2f), '!', Ink.Yellow);
 			return false;
@@ -165,10 +159,7 @@ namespace ASCIIWorld.Interface
 			Color bg = selected ? Theme.SectionBg : Mouse.IsOver(r) ? Theme.ButtonOver : Theme.ButtonBg;
 			Color bracket = selected ? Theme.WindowFrame : Theme.SectionFrame;
 			UiGlyphs.Fill(r, bg);
-			float s = UiGlyphs.CellSize;
-			float y = r.center.y - s / 2f;
-			UiGlyphs.Text(r.x + 2f, y, selected ? "[" : "(", bracket);
-			UiGlyphs.Text(r.xMax - s / 2f - 2f, y, selected ? "]" : ")", bracket);
+			Theme.Brackets(r, selected ? '[' : '(', selected ? ']' : ')', bracket);
 		}
 
 		public static IEnumerable<CodeInstruction> TabTranspiler(IEnumerable<CodeInstruction> instructions) =>

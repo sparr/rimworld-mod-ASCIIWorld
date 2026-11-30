@@ -215,9 +215,7 @@ namespace ASCIIWorld.Interface
 			if (Event.current.type == EventType.Repaint)
 				Toggles.Add((tex, r));
 			Color bg = on ? On : Off;
-			if (Mouse.IsOver(r))
-				bg = Input.GetMouseButton(0) ? Theme.ButtonDown : Color.Lerp(bg, Color.white, 0.18f);
-			UiGlyphs.Fill(r, bg);
+			UiGlyphs.Fill(r, Theme.ButtonFill(Mouse.IsOver(r), bg, Color.Lerp(bg, Color.white, 0.18f)));
 			if (!Icons.TryDraw(r, tex, dim: !on))
 				GUI.DrawTexture(r, tex);
 		}

@@ -135,10 +135,7 @@ namespace ASCIIWorld.Interface
 			var block = new Rect(right - 2f * cell, y, 2f * cell, cell);
 			UiGlyphs.Fill(block, color * 0.45f + new Color(0f, 0f, 0f, 0.55f));
 			UiGlyphs.TextGlyph(new Rect(block.x + 1.5f * w, y, w, cell), UiGlyphs.LineDrawing ? '≡' : '=', color);
-			string label = (string)postProcessedLabel.Invoke(letter, null) ?? "";
-			int room = (int)((row.width - block.width) / w) - 2;
-			if (label.Length > room)
-				label = label.Substring(0, Mathf.Max(0, room - 2)) + "..";
+			string label = UiGlyphs.Ellipsis((string)postProcessedLabel.Invoke(letter, null) ?? "", (int)((row.width - block.width) / w) - 2);
 			GridText.Row(block.x - w, y, label, Color.white, backdrop: false);
 			if (!over)
 				return;

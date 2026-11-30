@@ -133,7 +133,7 @@ namespace ASCIIWorld.Interface
 			}
 			UiGlyphs.FillToEdges(r, Glyphs.BackgroundColor);
 			char line = UiGlyphs.LineDrawing ? '─' : '-';
-			string text = label.Length > RowChars - 6 ? label.Substring(0, RowChars - 6) : label;
+			string text = UiGlyphs.Fit(label, RowChars - 6);
 			string head = new string(line, 2) + " " + text + " ";
 			head += new string(line, Mathf.Max(0, RowChars - head.Length));
 			UiGlyphs.Text(r.x, r.y, head, Theme.SectionFrame);
@@ -183,9 +183,7 @@ namespace ASCIIWorld.Interface
 			Color glyphColor = colonist.Dead ? (Color)Ink.DarkGray : (Color)look.Fg;
 			UiGlyphs.TextGlyph(new Rect(x, rect.y, w, cell), glyph, glyphColor);
 			x += 2f * w;
-			string name = colonist.LabelShortCap ?? "";
-			if (name.Length > 12)
-				name = name.Substring(0, 12);
+			string name = UiGlyphs.Fit(colonist.LabelShortCap ?? "", 12);
 			UiGlyphs.Text(x, rect.y, name, Ink.White);
 			x += 13f * w;
 			// Mood as a bar of eight, colored by how close the pawn is to a break.
@@ -207,10 +205,7 @@ namespace ASCIIWorld.Interface
 				UiGlyphs.Text(x + 9f * w, rect.y, "]", bracket);
 			}
 			x += 11f * w;
-			string job = JobText(colonist);
-			int room = (int)((rect.xMax - x) / w);
-			if (job.Length > room)
-				job = job.Substring(0, Mathf.Max(0, room - 2)) + "..";
+			string job = UiGlyphs.Ellipsis(JobText(colonist), (int)((rect.xMax - x) / w));
 			Color jobColor = colonist.InMentalState ? Ink.LightRed : colonist.Downed || colonist.Dead ? Ink.Yellow : Ink.LightGray;
 			UiGlyphs.Text(x, rect.y, job, jobColor);
 			return false;

@@ -16,7 +16,7 @@ namespace ASCIIWorld
 		private static readonly Color32[] fgColors = new Color32[4];
 		private static readonly Color32[] bgColors = new Color32[4];
 
-		private static void Fill(Color32[] a, Color32 c)
+		public static void Fill(Color32[] a, Color32 c)
 		{
 			a[0] = a[1] = a[2] = a[3] = c;
 		}
@@ -177,7 +177,7 @@ namespace ASCIIWorld
 			if (!GlyphsState.Active)
 				return;
 			GlyphAtlas atlas = Glyphs.Atlas;
-			colors[0] = colors[1] = colors[2] = colors[3] = Glyphs.BackgroundColor;
+			GlyphDrawer.Fill(colors, Glyphs.BackgroundColor);
 			FogGrid fog = Map.fogGrid;
 			float y = AltitudeLayer.FogOfWar.AltitudeFor();
 			foreach (IntVec3 c in section.CellRect)

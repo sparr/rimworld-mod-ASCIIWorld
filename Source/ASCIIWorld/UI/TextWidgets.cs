@@ -207,8 +207,7 @@ namespace ASCIIWorld.Interface
 			}
 			if (atlas == ActiveTip.TooltipBGAtlas)
 			{
-				UiGlyphs.Fill(rect, Theme.WindowBg);
-				UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, Theme.WindowFrame);
+				UiGlyphs.FillFramed(rect, Theme.WindowBg, UiGlyphs.Lines.Single, Theme.WindowFrame);
 				return false;
 			}
 			if (atlas == TexUI.FloatMenuOptionBG)
@@ -262,7 +261,8 @@ namespace ASCIIWorld.Interface
 		}
 
 		// IMGUI's own text fields and scroll bars, from its skin: flat while the theme is on.
-		private static readonly List<(GUIStyleState state, Texture2D vanilla)> skinStates = new List<(GUIStyleState, Texture2D)>();
+		// Each style state with its vanilla background and its flat one.
+		private static readonly List<(GUIStyleState state, Texture2D vanilla, Texture2D flat)> skin = new List<(GUIStyleState, Texture2D, Texture2D)>();
 		private static bool skinThemed;
 
 		public static void UpdateSkin()
@@ -270,37 +270,19 @@ namespace ASCIIWorld.Interface
 			bool want = Theme.On;
 			if (want == skinThemed)
 				return;
-			if (skinStates.Count == 0)
+			if (skin.Count == 0)
 				CollectSkin();
-			if (want)
-			{
-				foreach ((GUIStyleState state, Texture2D _) in skinStates)
-					state.background = Flat(state);
-			}
-			else
-			{
-				foreach ((GUIStyleState state, Texture2D vanilla) in skinStates)
-					state.background = vanilla;
-			}
+			foreach ((GUIStyleState state, Texture2D vanilla, Texture2D flat) in skin)
+				state.background = want ? flat : vanilla;
 			skinThemed = want;
 		}
 
-		private static readonly Dictionary<GUIStyleState, Texture2D> flats = new Dictionary<GUIStyleState, Texture2D>();
-		private static readonly HashSet<GUIStyleState> thumbs = new HashSet<GUIStyleState>();
-
-		private static Texture2D Flat(GUIStyleState state)
-		{
-			if (!flats.TryGetValue(state, out Texture2D t))
-			{
-				Color c = thumbs.Contains(state) ? new Color(0.45f, 0.45f, 0.45f, 1f) : new Color(0.08f, 0.08f, 0.08f, 1f);
-				t = SolidColorMaterials.NewSolidColorTexture(c);
-				flats[state] = t;
-			}
-			return t;
-		}
+		private static Texture2D trackFlat, thumbFlat;
 
 		private static void CollectSkin()
 		{
+			trackFlat = SolidColorMaterials.NewSolidColorTexture(new Color(0.08f, 0.08f, 0.08f, 1f));
+			thumbFlat = SolidColorMaterials.NewSolidColorTexture(new Color(0.45f, 0.45f, 0.45f, 1f));
 			var styles = new List<(GUIStyle style, bool thumb)>
 			{
 				(GUI.skin.textField, false), (GUI.skin.textArea, false),
@@ -317,11 +299,9 @@ namespace ASCIIWorld.Interface
 					continue;
 				foreach (GUIStyleState st in new[] { style.normal, style.hover, style.active, style.focused, style.onNormal, style.onHover, style.onActive, style.onFocused })
 				{
-					if (st == null || st.background == null || skinStates.Any(p => p.state == st))
+					if (st == null || st.background == null || skin.Any(p => p.state == st))
 						continue;
-					skinStates.Add((st, st.background));
-					if (thumb)
-						thumbs.Add(st);
+					skin.Add((st, st.background, thumb ? thumbFlat : trackFlat));
 				}
 			}
 		}
