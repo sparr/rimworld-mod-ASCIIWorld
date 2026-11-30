@@ -53,39 +53,43 @@ MODS=(
 	"sparr.asciiworld.gametests=$ROOT/Tests/ASCIIWorld.GameTests"
 )
 
-run_game() {
-	local v=$1 copyname copy run
-	copy=$(rw_copy "$v")
-	copyname=$(basename "$copy")
-	run=$OUT/$copyname
-	echo "== stage 4: $copyname"
-	rm -rf "$run"
-	rw_prepare "$copy" "$run" "${MODS[@]}"
-	# Screenshots need rendering: 1.7 renders offscreen, 1.6 in headless gamescope.
-	local mode=offscreen status=0
-	[ "${HEADLESS:-0}" = 1 ] && mode=headless
+# One game run: links the mods into the copy for the run, launches it with the game
+# arguments, its data folder, and its report path, and fails unless the run left Steam alone
+# and wrote run/report.json. Usage: run_once <copy> <run dir> <display mode> <mod>... -- <arg>...
+run_once() {
+	local copy=$1 run=$2 mode=$3 status=0 mods=()
+	shift 3
+	while [ "$1" != -- ]; do
+		mods+=("$1")
+		shift
+	done
+	shift
+	rw_prepare "$copy" "$run" "${mods[@]}"
 	rw_launch "$copy" "$run" "$mode" "$GAME_TIMEOUT" \
-		-quicktest -savedatafolder="$run/data" -asciiworldtest="$run/report.json" || status=$?
+		"$@" -savedatafolder="$run/data" -asciiworldtest="$run/report.json" || status=$?
 	rw_cleanup
 	[ "$rw_steam_ok" = 1 ] || return 1
 	if [ ! -f "$run/report.json" ]; then
 		echo "FAIL no report (game exit status $status); see $run/Player.log"
 		return 1
 	fi
+}
+
+run_game() {
+	local v=$1 copy run
+	copy=$(rw_copy "$v")
+	run=$OUT/$(basename "$copy")
+	echo "== stage 4: $(basename "$copy")"
+	rm -rf "$run"
+	# Screenshots need rendering: 1.7 renders offscreen, 1.6 in headless gamescope.
+	local mode=offscreen
+	[ "${HEADLESS:-0}" = 1 ] && mode=headless
+	run_once "$copy" "$run" "$mode" "${MODS[@]}" -- -quicktest || return 1
 	check_report "$run/report.json" || return 1
 	# A second, short run without -quicktest stops at the main menu for its screenshot.
 	if [ "${HEADLESS:-0}" != 1 ]; then
-		echo "== stage 4, main menu: $copyname"
-		rw_prepare "$copy" "$run/menu" "${MODS[@]}"
-		status=0
-		rw_launch "$copy" "$run/menu" offscreen "$GAME_TIMEOUT" \
-			-savedatafolder="$run/menu/data" -asciiworldtest="$run/menu/report.json" || status=$?
-		rw_cleanup
-		[ "$rw_steam_ok" = 1 ] || return 1
-		if [ ! -f "$run/menu/report.json" ]; then
-			echo "FAIL no main menu report (game exit status $status); see $run/menu/Player.log"
-			return 1
-		fi
+		echo "== stage 4, main menu: $(basename "$copy")"
+		run_once "$copy" "$run/menu" offscreen "${MODS[@]}" -- || return 1
 		check_report "$run/menu/report.json" || return 1
 	fi
 	ls "$run/screenshots" 2>/dev/null | sed 's/^/screenshot: /' || true
@@ -107,7 +111,7 @@ check_report() {
 # ASCIIWorld; failed checks are listed for the compatibility notes, not treated as failures,
 # but a run that writes no report fails.
 run_compat() {
-	local v=$1 copy run status=0 mods=("brrainz.harmony=$HARMONY") id pkg
+	local v=$1 copy run mods=("brrainz.harmony=$HARMONY") id pkg
 	while read -r id pkg; do
 		[[ -z $id || $id == \#* ]] && continue
 		[ -d "$RIMWORLD_WORKSHOP/$id" ] || { echo "compat: $id ($pkg) is not in $RIMWORLD_WORKSHOP; skipped"; continue; }
@@ -118,15 +122,7 @@ run_compat() {
 	run=$OUT/$(basename "$copy")/compat
 	echo "== stage 4, with other mods: $(basename "$copy") (${#mods[@]} mods)"
 	rm -rf "$run"
-	rw_prepare "$copy" "$run" "${mods[@]}"
-	rw_launch "$copy" "$run" offscreen "$GAME_TIMEOUT" \
-		-quicktest -savedatafolder="$run/data" -asciiworldtest="$run/report.json" || status=$?
-	rw_cleanup
-	[ "$rw_steam_ok" = 1 ] || return 1
-	if [ ! -f "$run/report.json" ]; then
-		echo "FAIL compat: no report (game exit status $status); see $run/Player.log"
-		return 1
-	fi
+	run_once "$copy" "$run" offscreen "${mods[@]}" -- -quicktest || return 1
 	check_report "$run/report.json" || echo "compat: failures above, with other mods loaded"
 	return 0
 }
