@@ -31,17 +31,12 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(ColonistBarDrawLocsFinder), nameof(ColonistBarDrawLocsFinder.CalculateDrawLocs), new[] { typeof(List<Vector2>), typeof(float).MakeByRefType(), typeof(int) }),
-				postfix: new HarmonyMethod(typeof(ColonistList), nameof(CalculateDrawLocsPostfix)));
-			harmony.Patch(AccessTools.PropertyGetter(typeof(ColonistBar), nameof(ColonistBar.Size)),
-				postfix: new HarmonyMethod(typeof(ColonistList), nameof(SizePostfix)));
-			harmony.Patch(AccessTools.Method(typeof(ColonistBarColonistDrawer), nameof(ColonistBarColonistDrawer.DrawColonist)),
-				prefix: new HarmonyMethod(typeof(ColonistList), nameof(DrawColonistPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(ColonistBarColonistDrawer), nameof(ColonistBarColonistDrawer.DrawGroupFrame)),
-				prefix: new HarmonyMethod(typeof(ColonistList), nameof(DrawGroupFramePrefix)));
-			harmony.Patch(AccessTools.Method(typeof(ColonistBar), nameof(ColonistBar.ColonistBarOnGUI)),
-				prefix: new HarmonyMethod(typeof(ColonistList), nameof(ColonistBarOnGUIPrefix)),
-				transpiler: new HarmonyMethod(typeof(ColonistList), nameof(Transpiler)));
+			var p = new Patcher(harmony, typeof(ColonistList));
+			p.Patch(typeof(ColonistBarDrawLocsFinder), nameof(ColonistBarDrawLocsFinder.CalculateDrawLocs), new[] { typeof(List<Vector2>), typeof(float).MakeByRefType(), typeof(int) }, postfix: nameof(CalculateDrawLocsPostfix));
+			p.Getter(typeof(ColonistBar), nameof(ColonistBar.Size), postfix: nameof(SizePostfix));
+			p.Patch(typeof(ColonistBarColonistDrawer), nameof(ColonistBarColonistDrawer.DrawColonist), prefix: nameof(DrawColonistPrefix));
+			p.Patch(typeof(ColonistBarColonistDrawer), nameof(ColonistBarColonistDrawer.DrawGroupFrame), prefix: nameof(DrawGroupFramePrefix));
+			p.Patch(typeof(ColonistBar), nameof(ColonistBar.ColonistBarOnGUI), prefix: nameof(ColonistBarOnGUIPrefix), transpiler: nameof(Transpiler));
 		}
 
 		private static float Cell => UiGlyphs.CellSize;

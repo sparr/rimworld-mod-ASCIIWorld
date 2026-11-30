@@ -34,13 +34,11 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.BeginScrollView)),
-				transpiler: new HarmonyMethod(typeof(TextWidgets), nameof(ScrollViewTranspiler)));
-			harmony.Patch(DrawTextureTarget(), prefix: new HarmonyMethod(typeof(TextWidgets), nameof(DrawTexturePrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawAtlas), new[] { typeof(Rect), typeof(Texture2D) }),
-				prefix: new HarmonyMethod(typeof(TextWidgets), nameof(DrawAtlasPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.FillableBar), new[] { typeof(Rect), typeof(float), typeof(Texture2D), typeof(Texture2D), typeof(bool) }),
-				prefix: new HarmonyMethod(typeof(TextWidgets), nameof(FillableBarPrefix)));
+			var p = new Patcher(harmony, typeof(TextWidgets));
+			p.Patch(typeof(Widgets), nameof(Widgets.BeginScrollView), transpiler: nameof(ScrollViewTranspiler));
+			p.Patch(DrawTextureTarget(), prefix: nameof(DrawTexturePrefix));
+			p.Patch(typeof(Widgets), nameof(Widgets.DrawAtlas), new[] { typeof(Rect), typeof(Texture2D) }, prefix: nameof(DrawAtlasPrefix));
+			p.Patch(typeof(Widgets), nameof(Widgets.FillableBar), new[] { typeof(Rect), typeof(float), typeof(Texture2D), typeof(Texture2D), typeof(bool) }, prefix: nameof(FillableBarPrefix));
 		}
 
 		// Scroll views in whole rows of the grid: the wheel already moves in steps, and dragging

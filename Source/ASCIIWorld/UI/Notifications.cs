@@ -26,15 +26,11 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(LetterStack), nameof(LetterStack.LettersOnGUI)),
-				prefix: new HarmonyMethod(typeof(Notifications), nameof(LettersPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Alert), nameof(Alert.DrawAt)),
-				prefix: new HarmonyMethod(typeof(Notifications), nameof(AlertDrawAtPrefix)));
-			harmony.Patch(AccessTools.PropertyGetter(typeof(Alert), nameof(Alert.Height)),
-				postfix: new HarmonyMethod(typeof(Notifications), nameof(AlertHeightPostfix)));
-			harmony.Patch(AccessTools.Method(typeof(Alert), nameof(Alert.DrawInfoPane)),
-				prefix: new HarmonyMethod(typeof(Notifications), nameof(AlertInfoPanePrefix)),
-				postfix: new HarmonyMethod(typeof(Notifications), nameof(AlertInfoPanePostfix)));
+			var p = new Patcher(harmony, typeof(Notifications));
+			p.Patch(typeof(LetterStack), nameof(LetterStack.LettersOnGUI), prefix: nameof(LettersPrefix));
+			p.Patch(typeof(Alert), nameof(Alert.DrawAt), prefix: nameof(AlertDrawAtPrefix));
+			p.Getter(typeof(Alert), nameof(Alert.Height), postfix: nameof(AlertHeightPostfix));
+			p.Patch(typeof(Alert), nameof(Alert.DrawInfoPane), prefix: nameof(AlertInfoPanePrefix), postfix: nameof(AlertInfoPanePostfix));
 		}
 
 		// The alert under the mouse in the last DrawAt, and its row's top.

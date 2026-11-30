@@ -665,7 +665,7 @@ namespace ASCIIWorld.GameTests
 					HarmonyLib.Patches info = Harmony.GetPatchInfo(m);
 					Check.True(info != null && info.Prefixes.Any(p => p.PatchMethod.Name == patch), $"{m.Name} has no {patch}");
 				}
-				foreach (System.Reflection.MethodBase m in Interface.GridText.Targets())
+				foreach ((System.Reflection.MethodBase m, string _) in Interface.GridText.Targets())
 				{
 					HarmonyLib.Patches grid = Harmony.GetPatchInfo(m);
 					Check.True(grid != null && grid.Transpilers.Count > 0, $"{m.DeclaringType.Name}.{m.Name} does not draw its labels on the grid");

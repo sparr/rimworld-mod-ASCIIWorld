@@ -35,24 +35,16 @@ namespace ASCIIWorld
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(WorldInterface), nameof(WorldInterface.WorldInterfaceOnGUI)),
-				prefix: new HarmonyMethod(typeof(FlatWorld), nameof(WorldInterfaceOnGUIPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(WorldRenderer), nameof(WorldRenderer.DrawWorldLayers)),
-				prefix: new HarmonyMethod(typeof(FlatWorld), nameof(SkipWhenActive)));
-			harmony.Patch(AccessTools.Method(typeof(ExpandableWorldObjectsUtility), nameof(ExpandableWorldObjectsUtility.ExpandableWorldObjectsOnGUI)),
-				prefix: new HarmonyMethod(typeof(FlatWorld), nameof(SkipWhenActive)));
-			harmony.Patch(AccessTools.Method(typeof(GenWorldUI), nameof(GenWorldUI.WorldToUIPosition)),
-				prefix: new HarmonyMethod(typeof(FlatWorld), nameof(WorldToUIPositionPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(GenWorldUI), nameof(GenWorldUI.CurUITileSize)),
-				prefix: new HarmonyMethod(typeof(FlatWorld), nameof(CurUITileSizePrefix)));
-			harmony.Patch(AccessTools.Method(typeof(GenWorld), nameof(GenWorld.TileAt)),
-				prefix: new HarmonyMethod(typeof(FlatWorld), nameof(TileAtPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(WorldRendererUtility), nameof(WorldRendererUtility.HiddenBehindTerrainNow)),
-				prefix: new HarmonyMethod(typeof(FlatWorld), nameof(HiddenBehindTerrainPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(GenWorldUI), nameof(GenWorldUI.WorldObjectsUnderMouse)),
-				prefix: new HarmonyMethod(typeof(FlatWorld), nameof(WorldObjectsUnderMousePrefix)));
-			harmony.Patch(AccessTools.Method(typeof(WorldObjectSelectionUtility), nameof(WorldObjectSelectionUtility.DistanceToMouse)),
-				prefix: new HarmonyMethod(typeof(FlatWorld), nameof(DistanceToMousePrefix)));
+			var p = new Patcher(harmony, typeof(FlatWorld));
+			p.Patch(typeof(WorldInterface), nameof(WorldInterface.WorldInterfaceOnGUI), prefix: nameof(WorldInterfaceOnGUIPrefix));
+			p.Patch(typeof(WorldRenderer), nameof(WorldRenderer.DrawWorldLayers), prefix: nameof(SkipWhenActive));
+			p.Patch(typeof(ExpandableWorldObjectsUtility), nameof(ExpandableWorldObjectsUtility.ExpandableWorldObjectsOnGUI), prefix: nameof(SkipWhenActive));
+			p.Patch(typeof(GenWorldUI), nameof(GenWorldUI.WorldToUIPosition), prefix: nameof(WorldToUIPositionPrefix));
+			p.Patch(typeof(GenWorldUI), nameof(GenWorldUI.CurUITileSize), prefix: nameof(CurUITileSizePrefix));
+			p.Patch(typeof(GenWorld), nameof(GenWorld.TileAt), prefix: nameof(TileAtPrefix));
+			p.Patch(typeof(WorldRendererUtility), nameof(WorldRendererUtility.HiddenBehindTerrainNow), prefix: nameof(HiddenBehindTerrainPrefix));
+			p.Patch(typeof(GenWorldUI), nameof(GenWorldUI.WorldObjectsUnderMouse), prefix: nameof(WorldObjectsUnderMousePrefix));
+			p.Patch(typeof(WorldObjectSelectionUtility), nameof(WorldObjectSelectionUtility.DistanceToMouse), prefix: nameof(DistanceToMousePrefix));
 		}
 
 		private static float Cell => UiGlyphs.CellSize;

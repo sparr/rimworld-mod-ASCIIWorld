@@ -40,12 +40,10 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(Messages), nameof(Messages.MessagesDoGUI)),
-				prefix: new HarmonyMethod(typeof(MessageLog), nameof(MessagesDoGUIPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Messages), nameof(Messages.Message), new[] { typeof(Message), typeof(bool) }),
-				postfix: new HarmonyMethod(typeof(MessageLog), nameof(MessagePostfix)));
-			harmony.Patch(AccessTools.Method(typeof(LetterStack), nameof(LetterStack.ReceiveLetter), new[] { typeof(Letter), typeof(string), typeof(int), typeof(bool) }),
-				postfix: new HarmonyMethod(typeof(MessageLog), nameof(ReceiveLetterPostfix)));
+			var p = new Patcher(harmony, typeof(MessageLog));
+			p.Patch(typeof(Messages), nameof(Messages.MessagesDoGUI), prefix: nameof(MessagesDoGUIPrefix));
+			p.Patch(typeof(Messages), nameof(Messages.Message), new[] { typeof(Message), typeof(bool) }, postfix: nameof(MessagePostfix));
+			p.Patch(typeof(LetterStack), nameof(LetterStack.ReceiveLetter), new[] { typeof(Letter), typeof(string), typeof(int), typeof(bool) }, postfix: nameof(ReceiveLetterPostfix));
 		}
 
 		private static void Add(Entry e)

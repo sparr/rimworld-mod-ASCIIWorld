@@ -27,8 +27,8 @@ namespace ASCIIWorld
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(FleckManager), nameof(FleckManager.CreateFleck)),
-				postfix: new HarmonyMethod(typeof(FleckGlyphs), nameof(CreateFleckPostfix)));
+			var p = new Patcher(harmony, typeof(FleckGlyphs));
+			p.Patch(typeof(FleckManager), nameof(FleckManager.CreateFleck), postfix: nameof(CreateFleckPostfix));
 		}
 
 		private static FleckGlyphDef For(FleckDef def)

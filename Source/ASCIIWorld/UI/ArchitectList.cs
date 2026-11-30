@@ -26,10 +26,9 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(ArchitectCategoryTab), nameof(ArchitectCategoryTab.DesignationTabOnGUI)),
-				prefix: new HarmonyMethod(typeof(ArchitectList), nameof(DesignationTabPrefix)));
-			harmony.Patch(AccessTools.PropertyGetter(typeof(ArchitectCategoryTab), nameof(ArchitectCategoryTab.InfoRect)),
-				postfix: new HarmonyMethod(typeof(ArchitectList), nameof(InfoRectPostfix)));
+			var p = new Patcher(harmony, typeof(ArchitectList));
+			p.Patch(typeof(ArchitectCategoryTab), nameof(ArchitectCategoryTab.DesignationTabOnGUI), prefix: nameof(DesignationTabPrefix));
+			p.Getter(typeof(ArchitectCategoryTab), nameof(ArchitectCategoryTab.InfoRect), postfix: nameof(InfoRectPostfix));
 		}
 
 		private static MainTabWindow_Architect Window => (MainTabWindow_Architect)MainButtonDefOf.Architect.TabWindow;

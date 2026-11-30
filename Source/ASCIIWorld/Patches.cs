@@ -30,24 +30,42 @@ namespace ASCIIWorld
 
 		public static void Apply(Harmony harmony)
 		{
-			List<Type> types = AllTypes().ToList();
+			// Each class registers its own patches; one that throws is reported, and the rest still apply.
+			var classes = new Action<Harmony>[]
+			{
+				ApplyMap, Effects.Apply, Overlays.Apply, PawnSnapping.Apply, PawnLabels.Apply, PixelPerfectCamera.Apply,
+				Interface.Theme.Apply, Interface.TextWidgets.Apply, Interface.Chrome.Apply, Interface.Icons.Apply,
+				Interface.GridText.Apply, Interface.Corner.Apply, Interface.ArchitectList.Apply, Interface.Notifications.Apply,
+				Interface.Tooltips.Apply, Interface.MouseAttachment.Apply, Interface.CommandBar.Apply, Interface.ColonistList.Apply,
+				Interface.MessageLog.Apply, Interface.Menus.Apply, FlatWorld.Apply, DragHighlights.Apply, Marks.Apply,
+				FleckGlyphs.Apply, Interface.EdgeDeadZones.Apply, Interface.ResearchList.Apply,
+			};
+			foreach (Action<Harmony> apply in classes)
+			{
+				try
+				{
+					apply(harmony);
+				}
+				catch (Exception e)
+				{
+					Patcher.Fail(apply.Method.DeclaringType.Name + "." + apply.Method.Name, e.ToString());
+				}
+			}
+		}
 
-			var printPrefix = new HarmonyMethod(typeof(Patches), nameof(PrintPrefix));
-			var dynamicPrefix = new HarmonyMethod(typeof(Patches), nameof(DynamicDrawPrefix));
+		// Thing and section layer drawing, and what the map hides in ASCII mode.
+		private static void ApplyMap(Harmony harmony)
+		{
+			var p = new Patcher(harmony, typeof(Patches));
+			List<Type> types = AllTypes().ToList();
 			foreach (Type t in types.Where(t => typeof(Thing).IsAssignableFrom(t) && !t.ContainsGenericParameters))
 			{
 				MethodInfo print = Declared(t, "Print", typeof(SectionLayer));
-				if (print != null)
-				{
-					harmony.Patch(print, prefix: printPrefix);
+				if (print != null && p.Patch(print, prefix: nameof(PrintPrefix)))
 					PatchedPrint++;
-				}
 				MethodInfo draw = Declared(t, "DynamicDrawPhaseAt", typeof(DrawPhase), typeof(Vector3), typeof(bool));
-				if (draw != null)
-				{
-					harmony.Patch(draw, prefix: dynamicPrefix);
+				if (draw != null && p.Patch(draw, prefix: nameof(DynamicDrawPrefix)))
 					PatchedDynamic++;
-				}
 			}
 
 			foreach (string name in SuppressedLayers)
@@ -56,95 +74,18 @@ namespace ASCIIWorld
 				if (t != null)
 					suppressed.Add(t);
 			}
-			var layerPrefix = new HarmonyMethod(typeof(Patches), nameof(DrawLayerPrefix));
 			foreach (Type t in types.Where(t => typeof(MapDrawLayer).IsAssignableFrom(t) && !t.ContainsGenericParameters))
 			{
 				MethodInfo m = Declared(t, "DrawLayer");
-				if (m != null && (t == typeof(MapDrawLayer) || suppressed.Any(s => s.IsAssignableFrom(t))))
-				{
-					harmony.Patch(m, prefix: layerPrefix);
+				if (m != null && (t == typeof(MapDrawLayer) || suppressed.Any(s => s.IsAssignableFrom(t))) && p.Patch(m, prefix: nameof(DrawLayerPrefix)))
 					PatchedLayers++;
-				}
 			}
 
-			harmony.Patch(AccessTools.Method(typeof(MapDrawer), nameof(MapDrawer.MapMeshDirty), new[] { typeof(IntVec3), typeof(ulong), typeof(bool), typeof(bool) }),
-				prefix: new HarmonyMethod(typeof(Patches), nameof(MapMeshDirtyPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Explosion), nameof(Explosion.StartExplosion)),
-				postfix: new HarmonyMethod(typeof(Effects), nameof(Effects.StartExplosionPostfix)));
-			harmony.Patch(AccessTools.Method(typeof(OverlayDrawer), nameof(OverlayDrawer.DrawAllOverlays)),
-				prefix: new HarmonyMethod(typeof(Overlays), nameof(Overlays.DrawAllOverlaysPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(SelectionDrawer), nameof(SelectionDrawer.DrawSelectionBracketFor)),
-				prefix: new HarmonyMethod(typeof(Overlays), nameof(Overlays.SelectionBracketPrefix)));
-			var skip = new HarmonyMethod(typeof(Patches), nameof(SkipWhenActive));
-			harmony.Patch(AccessTools.Method(typeof(FleckManager), nameof(FleckManager.FleckManagerDraw)), prefix: skip);
-			harmony.Patch(AccessTools.Method(typeof(WeatherManager), nameof(WeatherManager.DrawAllWeather)), prefix: skip);
-			harmony.Patch(AccessTools.Method(typeof(SilhouetteUtility), nameof(SilhouetteUtility.ShouldDrawSilhouette)),
-				prefix: new HarmonyMethod(typeof(Patches), nameof(NoSilhouette)));
-			harmony.Patch(AccessTools.PropertyGetter(typeof(Pawn), nameof(Pawn.DrawPos)),
-				postfix: new HarmonyMethod(typeof(PawnSnapping), nameof(PawnSnapping.DrawPosPostfix)));
-			harmony.Patch(AccessTools.Method(typeof(TickManager), nameof(TickManager.DoSingleTick)),
-				prefix: new HarmonyMethod(typeof(PawnSnapping), nameof(PawnSnapping.TickPrefix)),
-				finalizer: new HarmonyMethod(typeof(PawnSnapping), nameof(PawnSnapping.TickFinalizer)));
-			harmony.Patch(AccessTools.Method(typeof(CameraDriver), "ApplyPositionToGameObject"),
-				postfix: new HarmonyMethod(typeof(PixelPerfectCamera), nameof(PixelPerfectCamera.Postfix)));
-			harmony.Patch(AccessTools.Method(typeof(GenMapUI), nameof(GenMapUI.LabelDrawPosFor), new[] { typeof(Thing), typeof(float) }),
-				prefix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.Prefix)),
-				postfix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.Postfix)));
-			// The map labels option: names under pawns, drawn by PawnUIOverlay (the same DrawPawnLabel
-			// overload also draws the colonist bar's names, so it is skipped only while the map
-			// overlay runs), and labels under things.
-			harmony.Patch(AccessTools.Method(typeof(PawnUIOverlay), nameof(PawnUIOverlay.DrawPawnGUIOverlay)),
-				prefix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.OverlayPrefix)),
-				finalizer: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.OverlayFinalizer)));
-			harmony.Patch(AccessTools.Method(typeof(GenMapUI), nameof(GenMapUI.DrawPawnLabel), new[] { typeof(Pawn), typeof(Vector2), typeof(float), typeof(float), typeof(Dictionary<string, string>), typeof(GameFont), typeof(bool), typeof(bool) }),
-				prefix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.DrawPawnLabelPrefix)));
-			foreach (Type[] args in new[] { new[] { typeof(Thing), typeof(string) }, new[] { typeof(Thing), typeof(string), typeof(Color) } })
-				harmony.Patch(AccessTools.Method(typeof(GenMapUI), nameof(GenMapUI.DrawThingLabel), args),
-					prefix: new HarmonyMethod(typeof(PawnLabels), nameof(PawnLabels.ThingLabelPrefix)));
-			// The interface theme for vanilla's windows (UI/Theme.cs).
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawWindowBackground), new[] { typeof(Rect) }),
-				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.WindowBackgroundPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawWindowBackground), new[] { typeof(Rect), typeof(Color) }),
-				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.WindowBackgroundTintedPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawMenuSection)),
-				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.MenuSectionPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawButtonGraphic)),
-				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.ButtonGraphicPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Window), nameof(Window.WindowOnGUI)),
-				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.WindowOnGUIPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawBox)),
-				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.DrawBoxPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Widgets), "ButtonTextWorker"),
-				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.ButtonTextWorkerPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DrawWindowBackgroundTutor)),
-				prefix: new HarmonyMethod(typeof(Interface.Theme), nameof(Interface.Theme.WindowBackgroundTutorPrefix)));
-			Interface.TextWidgets.Apply(harmony);
-			Interface.Chrome.Apply(harmony);
-			Interface.Icons.Apply(harmony);
-			Interface.GridText.Apply(harmony);
-			Interface.Corner.Apply(harmony);
-			Interface.ArchitectList.Apply(harmony);
-			Interface.Notifications.Apply(harmony);
-			Interface.Tooltips.Apply(harmony);
-			Interface.MouseAttachment.Apply(harmony);
-			Interface.CommandBar.Apply(harmony);
-			Interface.ColonistList.Apply(harmony);
-			Interface.MessageLog.Apply(harmony);
-			Interface.Menus.Apply(harmony);
-			FlatWorld.Apply(harmony);
-			DragHighlights.Apply(harmony);
-			Marks.Apply(harmony);
-			FleckGlyphs.Apply(harmony);
-			Interface.EdgeDeadZones.Apply(harmony);
-			Interface.ResearchList.Apply(harmony);
-			harmony.Patch(AccessTools.Method(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI)),
-				prefix: new HarmonyMethod(typeof(Patches), nameof(UIRootOnGUIPrefix)));
-			harmony.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentZoom)),
-				postfix: new HarmonyMethod(typeof(PixelPerfectCamera), nameof(PixelPerfectCamera.CurrentZoomPostfix)));
-			harmony.Patch(AccessTools.Method(typeof(CameraDriver), nameof(CameraDriver.CameraDriverOnGUI)),
-				prefix: new HarmonyMethod(typeof(PixelPerfectCamera), nameof(PixelPerfectCamera.OnGUIPrefix)));
-			harmony.Patch(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentViewRect)),
-				postfix: new HarmonyMethod(typeof(PixelPerfectCamera), nameof(PixelPerfectCamera.ViewRectPostfix)));
+			p.Patch(typeof(MapDrawer), nameof(MapDrawer.MapMeshDirty), new[] { typeof(IntVec3), typeof(ulong), typeof(bool), typeof(bool) }, prefix: nameof(MapMeshDirtyPrefix));
+			p.Patch(typeof(FleckManager), nameof(FleckManager.FleckManagerDraw), prefix: nameof(SkipWhenActive));
+			p.Patch(typeof(WeatherManager), nameof(WeatherManager.DrawAllWeather), prefix: nameof(SkipWhenActive));
+			p.Patch(typeof(SilhouetteUtility), nameof(SilhouetteUtility.ShouldDrawSilhouette), prefix: nameof(NoSilhouette));
+			p.Patch(typeof(UIRoot), nameof(UIRoot.UIRootOnGUI), prefix: nameof(UIRootOnGUIPrefix));
 		}
 
 		private static IEnumerable<Type> AllTypes()
@@ -266,6 +207,13 @@ namespace ASCIIWorld
 		[ThreadStatic]
 		private static int tickDepth;
 
+		public static void Apply(Harmony harmony)
+		{
+			var p = new Patcher(harmony, typeof(PawnSnapping));
+			p.Getter(typeof(Pawn), nameof(Pawn.DrawPos), postfix: nameof(DrawPosPostfix));
+			p.Patch(typeof(TickManager), nameof(TickManager.DoSingleTick), prefix: nameof(TickPrefix), finalizer: nameof(TickFinalizer));
+		}
+
 		public static bool Snapping => GlyphsState.Active && ASCIIWorldMod.Settings.snapPawns && tickDepth == 0;
 
 		public static void TickPrefix() => tickDepth++;
@@ -296,6 +244,21 @@ namespace ASCIIWorld
 		public const float Gap = 0.04f;
 
 		private static float offset = float.NaN;
+
+		public static void Apply(Harmony harmony)
+		{
+			var p = new Patcher(harmony, typeof(PawnLabels));
+			p.Patch(typeof(GenMapUI), nameof(GenMapUI.LabelDrawPosFor), new[] { typeof(Thing), typeof(float) }, prefix: nameof(Prefix), postfix: nameof(Postfix));
+			// The map labels option: names under pawns, drawn by PawnUIOverlay (the same DrawPawnLabel
+			// overload also draws the colonist bar's names, so it is skipped only while the map
+			// overlay runs), and labels under things.
+			p.Patch(typeof(PawnUIOverlay), nameof(PawnUIOverlay.DrawPawnGUIOverlay), prefix: nameof(OverlayPrefix), finalizer: nameof(OverlayFinalizer));
+			p.Patch(typeof(GenMapUI), nameof(GenMapUI.DrawPawnLabel),
+				new[] { typeof(Pawn), typeof(Vector2), typeof(float), typeof(float), typeof(Dictionary<string, string>), typeof(GameFont), typeof(bool), typeof(bool) },
+				prefix: nameof(DrawPawnLabelPrefix));
+			p.Patch(typeof(GenMapUI), nameof(GenMapUI.DrawThingLabel), new[] { typeof(Thing), typeof(string) }, prefix: nameof(ThingLabelPrefix));
+			p.Patch(typeof(GenMapUI), nameof(GenMapUI.DrawThingLabel), new[] { typeof(Thing), typeof(string), typeof(Color) }, prefix: nameof(ThingLabelPrefix));
+		}
 
 		public static float Offset
 		{
@@ -351,6 +314,15 @@ namespace ASCIIWorld
 
 		// True while the camera's size differs from vanilla's RootSize because of the snapping.
 		private static bool applied;
+
+		public static void Apply(Harmony harmony)
+		{
+			var p = new Patcher(harmony, typeof(PixelPerfectCamera));
+			p.Patch(typeof(CameraDriver), "ApplyPositionToGameObject", postfix: nameof(Postfix));
+			p.Getter(typeof(CameraDriver), nameof(CameraDriver.CurrentZoom), postfix: nameof(CurrentZoomPostfix));
+			p.Patch(typeof(CameraDriver), nameof(CameraDriver.CameraDriverOnGUI), prefix: nameof(OnGUIPrefix));
+			p.Getter(typeof(CameraDriver), nameof(CameraDriver.CurrentViewRect), postfix: nameof(ViewRectPostfix));
+		}
 
 		public static void Postfix()
 		{

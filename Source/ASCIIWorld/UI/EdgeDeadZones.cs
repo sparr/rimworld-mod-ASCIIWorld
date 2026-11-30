@@ -22,10 +22,9 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(CameraDriver), "CalculateCurInputDollyVect"),
-				prefix: new HarmonyMethod(typeof(EdgeDeadZones), nameof(MapDollyPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(WorldCameraDriver), "CalculateCurInputDollyVect"),
-				prefix: new HarmonyMethod(typeof(EdgeDeadZones), nameof(WorldDollyPrefix)));
+			var p = new Patcher(harmony, typeof(EdgeDeadZones));
+			p.Patch(typeof(CameraDriver), "CalculateCurInputDollyVect", prefix: nameof(MapDollyPrefix));
+			p.Patch(typeof(WorldCameraDriver), "CalculateCurInputDollyVect", prefix: nameof(WorldDollyPrefix));
 		}
 
 		private static void Roll()

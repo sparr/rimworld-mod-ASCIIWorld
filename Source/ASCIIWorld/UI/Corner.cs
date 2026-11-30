@@ -42,14 +42,11 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(GlobalControls), nameof(GlobalControls.GlobalControlsOnGUI)),
-				prefix: new HarmonyMethod(typeof(Corner), nameof(GlobalControlsPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(WorldGlobalControls), nameof(WorldGlobalControls.WorldGlobalControlsOnGUI)),
-				prefix: new HarmonyMethod(typeof(Corner), nameof(WorldGlobalControlsPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(WidgetRow), nameof(WidgetRow.ToggleableIcon)),
-				prefix: new HarmonyMethod(typeof(Corner), nameof(ToggleableIconPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(WidgetRow), nameof(WidgetRow.ButtonIcon)),
-				prefix: new HarmonyMethod(typeof(Corner), nameof(ButtonIconPrefix)));
+			var p = new Patcher(harmony, typeof(Corner));
+			p.Patch(typeof(GlobalControls), nameof(GlobalControls.GlobalControlsOnGUI), prefix: nameof(GlobalControlsPrefix));
+			p.Patch(typeof(WorldGlobalControls), nameof(WorldGlobalControls.WorldGlobalControlsOnGUI), prefix: nameof(WorldGlobalControlsPrefix));
+			p.Patch(typeof(WidgetRow), nameof(WidgetRow.ToggleableIcon), prefix: nameof(ToggleableIconPrefix));
+			p.Patch(typeof(WidgetRow), nameof(WidgetRow.ButtonIcon), prefix: nameof(ButtonIconPrefix));
 		}
 
 		private static float Cell => UiGlyphs.CellSize;

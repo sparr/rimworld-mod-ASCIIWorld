@@ -36,6 +36,7 @@ namespace ASCIIWorld.GameTests
 				Check.True(Patches.PatchedPrint > 0, "no Print methods patched");
 				Check.True(Patches.PatchedDynamic > 0, "no DynamicDrawPhaseAt methods patched");
 				Check.True(Patches.PatchedLayers > 0, "no DrawLayer methods patched");
+				Check.True(Patcher.Failures.Count == 0, "not patched: " + string.Join(", ", Patcher.Failures));
 			});
 			Runner.Run("4a", "RuleDefsLoaded", () =>
 			{

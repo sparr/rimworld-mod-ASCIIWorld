@@ -19,16 +19,13 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(FloatMenu), nameof(FloatMenu.DoWindowContents)),
-				prefix: new HarmonyMethod(typeof(Menus), nameof(DoWindowContentsPrefix)),
-				postfix: new HarmonyMethod(typeof(Menus), nameof(DoWindowContentsPostfix)));
-			harmony.Patch(AccessTools.Method(typeof(FloatMenuOption), nameof(FloatMenuOption.SetSizeMode)),
-				postfix: new HarmonyMethod(typeof(Menus), nameof(SetSizeModePostfix)));
+			var p = new Patcher(harmony, typeof(Menus));
+			p.Patch(typeof(FloatMenu), nameof(FloatMenu.DoWindowContents), prefix: nameof(DoWindowContentsPrefix), postfix: nameof(DoWindowContentsPostfix));
+			p.Patch(typeof(FloatMenuOption), nameof(FloatMenuOption.SetSizeMode), postfix: nameof(SetSizeModePostfix));
 			// The open float menu's letters come before everything else that reads keys (command
 			// hotkeys draw before windows, and Misc1 is B), so the roots offer them to it first.
-			var root = new HarmonyMethod(typeof(Menus), nameof(UIRootPrefix));
-			harmony.Patch(AccessTools.Method(typeof(UIRoot_Play), nameof(UIRoot_Play.UIRootOnGUI)), prefix: root);
-			harmony.Patch(AccessTools.Method(typeof(UIRoot_Entry), nameof(UIRoot_Entry.UIRootOnGUI)), prefix: root);
+			p.Patch(typeof(UIRoot_Play), nameof(UIRoot_Play.UIRootOnGUI), prefix: nameof(UIRootPrefix));
+			p.Patch(typeof(UIRoot_Entry), nameof(UIRoot_Entry.UIRootOnGUI), prefix: nameof(UIRootPrefix));
 		}
 
 		// Vanilla sizes an option to its label; the letter needs its own text cell and a gap of one.

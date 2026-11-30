@@ -43,11 +43,8 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			MethodInfo draw = AccessTools.Method(typeof(GizmoGridDrawer), nameof(GizmoGridDrawer.DrawGizmoGrid));
-			harmony.Patch(draw,
-				prefix: new HarmonyMethod(typeof(CommandBar), nameof(DrawGizmoGridPrefix)),
-				postfix: new HarmonyMethod(typeof(CommandBar), nameof(DrawGizmoGridPostfix)),
-				transpiler: new HarmonyMethod(typeof(CommandBar), nameof(Transpiler)));
+			new Patcher(harmony, typeof(CommandBar)).Patch(typeof(GizmoGridDrawer), nameof(GizmoGridDrawer.DrawGizmoGrid),
+				prefix: nameof(DrawGizmoGridPrefix), postfix: nameof(DrawGizmoGridPostfix), transpiler: nameof(Transpiler));
 		}
 
 		public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)

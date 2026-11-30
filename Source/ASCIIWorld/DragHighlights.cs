@@ -23,17 +23,12 @@ namespace ASCIIWorld
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(DesignatorUtility), nameof(DesignatorUtility.RenderHighlightOverSelectableCells)),
-				prefix: new HarmonyMethod(typeof(DragHighlights), nameof(CellsPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(DesignatorUtility), nameof(DesignatorUtility.RenderHighlightOverSelectableThings)),
-				prefix: new HarmonyMethod(typeof(DragHighlights), nameof(ThingsPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(DesignatorManager), nameof(DesignatorManager.DesignatorManagerUpdate)),
-				postfix: new HarmonyMethod(typeof(DragHighlights), nameof(DesignatorManagerUpdatePostfix)));
-			harmony.Patch(AccessTools.Method(typeof(DesignationDragger), nameof(DesignationDragger.DraggerUpdate)),
-				postfix: new HarmonyMethod(typeof(DragHighlights), nameof(DraggerUpdatePostfix)));
-			harmony.Patch(AccessTools.Method(typeof(DesignationDragger), nameof(DesignationDragger.DraggerOnGUI)),
-				prefix: new HarmonyMethod(typeof(DragHighlights), nameof(DraggerOnGUIPrefix)),
-				finalizer: new HarmonyMethod(typeof(DragHighlights), nameof(DraggerOnGUIFinalizer)));
+			var p = new Patcher(harmony, typeof(DragHighlights));
+			p.Patch(typeof(DesignatorUtility), nameof(DesignatorUtility.RenderHighlightOverSelectableCells), prefix: nameof(CellsPrefix));
+			p.Patch(typeof(DesignatorUtility), nameof(DesignatorUtility.RenderHighlightOverSelectableThings), prefix: nameof(ThingsPrefix));
+			p.Patch(typeof(DesignatorManager), nameof(DesignatorManager.DesignatorManagerUpdate), postfix: nameof(DesignatorManagerUpdatePostfix));
+			p.Patch(typeof(DesignationDragger), nameof(DesignationDragger.DraggerUpdate), postfix: nameof(DraggerUpdatePostfix));
+			p.Patch(typeof(DesignationDragger), nameof(DesignationDragger.DraggerOnGUI), prefix: nameof(DraggerOnGUIPrefix), finalizer: nameof(DraggerOnGUIFinalizer));
 		}
 
 		// Vanilla's outline box is drawn by DraggerOnGUI; the perimeter cells replace it.

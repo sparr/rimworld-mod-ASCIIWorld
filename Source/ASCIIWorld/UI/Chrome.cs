@@ -19,24 +19,18 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
+			var p = new Patcher(harmony, typeof(Chrome));
 			tabAtlas = (Texture2D)AccessTools.Field(typeof(TabRecord), "TabAtlas").GetValue(null);
 			gizmoBackgrounds.Add(Command.BGTex);
 			gizmoBackgrounds.Add(Command.BGTexShrunk);
 			gizmoBackgrounds.Add(Command_Ability.BGTex);
 
-			harmony.Patch(AccessTools.Method(typeof(Command), "GizmoOnGUIInt"),
-				prefix: new HarmonyMethod(typeof(Chrome), nameof(GizmoPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(GenUI), nameof(GenUI.DrawTextureWithMaterial)),
-				prefix: new HarmonyMethod(typeof(Chrome), nameof(DrawTextureWithMaterialPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(WidgetsWork), "DrawWorkBoxBackground"),
-				prefix: new HarmonyMethod(typeof(Chrome), nameof(WorkBoxPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(MainTabWindow_Work), nameof(MainTabWindow_Work.DoWindowContents)),
-				transpiler: new HarmonyMethod(typeof(Chrome), nameof(WorkHeaderTranspiler)));
-			harmony.Patch(AccessTools.Method(typeof(MainTabWindow_Work), "DoManualPrioritiesCheckbox"),
-				transpiler: new HarmonyMethod(typeof(Chrome), nameof(WorkHeaderTranspiler)));
-			harmony.Patch(AccessTools.Method(typeof(TabRecord), nameof(TabRecord.Draw)),
-				prefix: new HarmonyMethod(typeof(Chrome), nameof(TabPrefix)),
-				transpiler: new HarmonyMethod(typeof(Chrome), nameof(TabTranspiler)));
+			p.Patch(typeof(Command), "GizmoOnGUIInt", prefix: nameof(GizmoPrefix));
+			p.Patch(typeof(GenUI), nameof(GenUI.DrawTextureWithMaterial), prefix: nameof(DrawTextureWithMaterialPrefix));
+			p.Patch(typeof(WidgetsWork), "DrawWorkBoxBackground", prefix: nameof(WorkBoxPrefix));
+			p.Patch(typeof(MainTabWindow_Work), nameof(MainTabWindow_Work.DoWindowContents), transpiler: nameof(WorkHeaderTranspiler));
+			p.Patch(typeof(MainTabWindow_Work), "DoManualPrioritiesCheckbox", transpiler: nameof(WorkHeaderTranspiler));
+			p.Patch(typeof(TabRecord), nameof(TabRecord.Draw), prefix: nameof(TabPrefix), transpiler: nameof(TabTranspiler));
 		}
 
 		// Main-button bar buttons and Widgets.ButtonTextSubtle, which stand in rows: a flat fill

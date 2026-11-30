@@ -54,14 +54,11 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.ThingIcon), new[] { typeof(Rect), typeof(Thing), typeof(float), typeof(Rot4?), typeof(bool), typeof(float), typeof(bool) }),
-				prefix: new HarmonyMethod(typeof(Icons), nameof(ThingIconPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.ThingIcon), new[] { typeof(Rect), typeof(ThingDef), typeof(ThingDef), typeof(ThingStyleDef), typeof(float), typeof(Color?), typeof(int?), typeof(float) }),
-				prefix: new HarmonyMethod(typeof(Icons), nameof(ThingDefIconPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Widgets), nameof(Widgets.DefIcon)),
-				prefix: new HarmonyMethod(typeof(Icons), nameof(DefIconPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(PortraitsCache), nameof(PortraitsCache.Get)),
-				postfix: new HarmonyMethod(typeof(Icons), nameof(PortraitPostfix)));
+			var p = new Patcher(harmony, typeof(Icons));
+			p.Patch(typeof(Widgets), nameof(Widgets.ThingIcon), new[] { typeof(Rect), typeof(Thing), typeof(float), typeof(Rot4?), typeof(bool), typeof(float), typeof(bool) }, prefix: nameof(ThingIconPrefix));
+			p.Patch(typeof(Widgets), nameof(Widgets.ThingIcon), new[] { typeof(Rect), typeof(ThingDef), typeof(ThingDef), typeof(ThingStyleDef), typeof(float), typeof(Color?), typeof(int?), typeof(float) }, prefix: nameof(ThingDefIconPrefix));
+			p.Patch(typeof(Widgets), nameof(Widgets.DefIcon), prefix: nameof(DefIconPrefix));
+			p.Patch(typeof(PortraitsCache), nameof(PortraitsCache.Get), postfix: nameof(PortraitPostfix));
 		}
 
 		private static void EnsureBuilt()

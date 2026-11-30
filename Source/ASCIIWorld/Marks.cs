@@ -23,12 +23,10 @@ namespace ASCIIWorld
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(DesignationManager), nameof(DesignationManager.DrawDesignations)),
-				prefix: new HarmonyMethod(typeof(Marks), nameof(DrawDesignationsPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(Designation), nameof(Designation.Notify_Added)),
-				postfix: new HarmonyMethod(typeof(Marks), nameof(DesignationChanged)));
-			harmony.Patch(AccessTools.Method(typeof(Designation), "Notify_Removing"),
-				postfix: new HarmonyMethod(typeof(Marks), nameof(DesignationChanged)));
+			var p = new Patcher(harmony, typeof(Marks));
+			p.Patch(typeof(DesignationManager), nameof(DesignationManager.DrawDesignations), prefix: nameof(DrawDesignationsPrefix));
+			p.Patch(typeof(Designation), nameof(Designation.Notify_Added), postfix: nameof(DesignationChanged));
+			p.Patch(typeof(Designation), "Notify_Removing", postfix: nameof(DesignationChanged));
 		}
 
 		public static bool Active => GlyphsState.Active;

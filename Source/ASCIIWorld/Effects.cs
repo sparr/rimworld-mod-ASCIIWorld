@@ -10,6 +10,9 @@ namespace ASCIIWorld
 	// Vanilla's flecks and motes stay hidden.
 	public static class Effects
 	{
+		public static void Apply(Harmony harmony) =>
+			new Patcher(harmony, typeof(Effects)).Patch(typeof(Explosion), nameof(Explosion.StartExplosion), postfix: nameof(StartExplosionPostfix));
+
 		private static readonly float ExplosionAltitude = AltitudeLayer.MoteOverhead.AltitudeFor();
 		private static readonly float WeatherAltitude = AltitudeLayer.Weather.AltitudeFor();
 

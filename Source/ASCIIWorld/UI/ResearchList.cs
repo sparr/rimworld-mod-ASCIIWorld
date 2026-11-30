@@ -28,8 +28,8 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(MainTabWindow_Research), "DrawRightRect"),
-				prefix: new HarmonyMethod(typeof(ResearchList), nameof(DrawRightRectPrefix)));
+			var p = new Patcher(harmony, typeof(ResearchList));
+			p.Patch(typeof(MainTabWindow_Research), "DrawRightRect", prefix: nameof(DrawRightRectPrefix));
 		}
 
 		public static bool DrawRightRectPrefix(MainTabWindow_Research __instance, Rect rightOutRect, float maxTabX)

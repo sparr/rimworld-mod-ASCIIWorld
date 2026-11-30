@@ -1,3 +1,4 @@
+using HarmonyLib;
 using UnityEngine;
 using Verse;
 
@@ -7,6 +8,19 @@ namespace ASCIIWorld.Interface
 	// backgrounds and menu sections, and flat [ ] buttons. Vanilla still draws the contents.
 	public static class Theme
 	{
+		public static void Apply(Harmony harmony)
+		{
+			var p = new Patcher(harmony, typeof(Theme));
+			p.Patch(typeof(Widgets), nameof(Widgets.DrawWindowBackground), new[] { typeof(Rect) }, prefix: nameof(WindowBackgroundPrefix));
+			p.Patch(typeof(Widgets), nameof(Widgets.DrawWindowBackground), new[] { typeof(Rect), typeof(Color) }, prefix: nameof(WindowBackgroundTintedPrefix));
+			p.Patch(typeof(Widgets), nameof(Widgets.DrawMenuSection), prefix: nameof(MenuSectionPrefix));
+			p.Patch(typeof(Widgets), nameof(Widgets.DrawButtonGraphic), prefix: nameof(ButtonGraphicPrefix));
+			p.Patch(typeof(Window), nameof(Window.WindowOnGUI), prefix: nameof(WindowOnGUIPrefix));
+			p.Patch(typeof(Widgets), nameof(Widgets.DrawBox), prefix: nameof(DrawBoxPrefix));
+			p.Patch(typeof(Widgets), "ButtonTextWorker", prefix: nameof(ButtonTextWorkerPrefix));
+			p.Patch(typeof(Widgets), nameof(Widgets.DrawWindowBackgroundTutor), prefix: nameof(WindowBackgroundTutorPrefix));
+		}
+
 		// GlyphsState first: windows are drawn on the loading screen, before Glyphs may initialize.
 		public static bool On => GlyphsState.Active && ASCIIWorldMod.Settings.themeWindows && UiGlyphs.Ready;
 

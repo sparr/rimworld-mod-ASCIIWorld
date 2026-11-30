@@ -27,22 +27,23 @@ namespace ASCIIWorld.Interface
 
 		public static bool On => Theme.On && ASCIIWorldMod.Settings.statusLine;
 
-		// Methods drawn over the map with nothing behind their text: their labels get a solid
-		// backdrop of the palette's background, as a terminal's cells have.
-		private static readonly HashSet<MethodBase> overMap = new HashSet<MethodBase>();
-
-		public static IEnumerable<MethodBase> Targets()
+		// The methods whose labels go on the grid, each with its transpiler. Those drawn over the
+		// map with nothing behind their text (TranspilerOverMap) get a solid backdrop of the
+		// palette's background, as a terminal's cells have.
+		public static IEnumerable<(MethodBase method, string transpiler)> Targets()
 		{
-			yield return AccessTools.Method(typeof(GlobalControls), nameof(GlobalControls.GlobalControlsOnGUI));
-			yield return AccessTools.Method(typeof(DateReadout), nameof(DateReadout.DateOnGUI));
-			yield return AccessTools.Method(typeof(WeatherManager), nameof(WeatherManager.DoWeatherGUI));
-			yield return AccessTools.Method(typeof(ResourceReadout), nameof(ResourceReadout.DrawResourceSimple));
-			yield return AccessTools.Method(typeof(Alert), nameof(Alert.DrawAt));
-			yield return AccessTools.Method(typeof(Message), nameof(Message.Draw));
+			yield return (AccessTools.Method(typeof(GlobalControls), nameof(GlobalControls.GlobalControlsOnGUI)), nameof(TranspilerOverMap));
+			yield return (AccessTools.Method(typeof(DateReadout), nameof(DateReadout.DateOnGUI)), nameof(TranspilerOverMap));
+			yield return (AccessTools.Method(typeof(WeatherManager), nameof(WeatherManager.DoWeatherGUI)), nameof(TranspilerOverMap));
+			yield return (AccessTools.Method(typeof(ResourceReadout), nameof(ResourceReadout.DrawResourceSimple)), nameof(TranspilerResource));
+			yield return (AccessTools.Method(typeof(Alert), nameof(Alert.DrawAt)), nameof(Transpiler));
+			yield return (AccessTools.Method(typeof(Message), nameof(Message.Draw)), nameof(TranspilerOverMap));
+			yield return (AccessTools.Method(typeof(MouseoverReadout), nameof(MouseoverReadout.MouseoverReadoutOnGUI)), nameof(TranspilerReadout));
+			yield return (AccessTools.Method(typeof(MouseoverReadout), "DrawGas"), nameof(TranspilerReadout));
 			// The learning helper: every method of it that draws a label.
 			foreach (MethodInfo m in typeof(LearningReadout).GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
 				if (!m.IsGenericMethodDefinition && m.GetMethodBody() != null && PatchProcessor.GetCurrentInstructions(m).Any(i => i.Calls(widgetsLabel)))
-					yield return m;
+					yield return (m, nameof(Transpiler));
 		}
 
 		// The side panel: the inspect pane and the pawn tabs, whose
@@ -122,43 +123,23 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			var panel = new HarmonyMethod(typeof(GridText), nameof(TranspilerPanel));
+			var p = new Patcher(harmony, typeof(GridText));
 			foreach (MethodBase m in PanelTargets().ToList())
-			{
-				try
-				{
-					harmony.Patch(m, transpiler: panel);
+				if (p.Patch(m, transpiler: nameof(TranspilerPanel)))
 					PanelPatched++;
-				}
-				catch (System.Exception e)
-				{
-					Log.Warning($"[ASCIIWorld] side panel text not on the grid in {m.DeclaringType?.Name}.{m.Name}: {e.Message}");
-				}
-			}
-			overMap.Add(AccessTools.Method(typeof(GlobalControls), nameof(GlobalControls.GlobalControlsOnGUI)));
-			overMap.Add(AccessTools.Method(typeof(DateReadout), nameof(DateReadout.DateOnGUI)));
-			overMap.Add(AccessTools.Method(typeof(WeatherManager), nameof(WeatherManager.DoWeatherGUI)));
-			overMap.Add(AccessTools.Method(typeof(ResourceReadout), nameof(ResourceReadout.DrawResourceSimple)));
-			overMap.Add(AccessTools.Method(typeof(Message), nameof(Message.Draw)));
-			var plain = new HarmonyMethod(typeof(GridText), nameof(Transpiler));
-			var backdrop = new HarmonyMethod(typeof(GridText), nameof(TranspilerOverMap));
-			var resource = new HarmonyMethod(typeof(GridText), nameof(TranspilerResource));
-			MethodBase resourceSimple = AccessTools.Method(typeof(ResourceReadout), nameof(ResourceReadout.DrawResourceSimple));
-			var readout = new HarmonyMethod(typeof(GridText), nameof(TranspilerReadout));
-			harmony.Patch(AccessTools.Method(typeof(MouseoverReadout), nameof(MouseoverReadout.MouseoverReadoutOnGUI)), transpiler: readout);
-			harmony.Patch(AccessTools.Method(typeof(MouseoverReadout), "DrawGas"), transpiler: readout);
-			harmony.Patch(AccessTools.Method(typeof(ResourceReadout), nameof(ResourceReadout.ResourceReadoutOnGUI)),
-				prefix: new HarmonyMethod(typeof(GridText), nameof(ResourceReadoutPrefix)));
-			harmony.Patch(AccessTools.Method(typeof(VersionControl), nameof(VersionControl.DrawInfoInCorner)),
-				prefix: new HarmonyMethod(typeof(GridText), nameof(InfoInCornerPrefix)));
+			p.Patch(typeof(ResourceReadout), nameof(ResourceReadout.ResourceReadoutOnGUI), prefix: nameof(ResourceReadoutPrefix));
+			p.Patch(typeof(VersionControl), nameof(VersionControl.DrawInfoInCorner), prefix: nameof(InfoInCornerPrefix));
 			MethodBase dateOnGUI = AccessTools.Method(typeof(DateReadout), nameof(DateReadout.DateOnGUI));
-			foreach (MethodBase m in Targets())
-				if (m != null && m != dateOnGUI)
-					harmony.Patch(m, transpiler: m == resourceSimple ? resource : overMap.Contains(m) ? backdrop : plain);
-			// On 1.6 (Mono), patching DateReadout runs its static constructor, which translates
-			// its date strings before the languages have loaded and logs an error for each. Vanilla
-			// fills them again after loading, so the patch waits until then.
-			LongEventHandler.ExecuteWhenFinished(() => harmony.Patch(dateOnGUI, transpiler: backdrop));
+			foreach ((MethodBase m, string transpiler) in Targets())
+			{
+				// On 1.6 (Mono), patching DateReadout runs its static constructor, which translates
+				// its date strings before the languages have loaded and logs an error for each.
+				// Vanilla fills them again after loading, so the patch waits until then.
+				if (m != null && m == dateOnGUI)
+					LongEventHandler.ExecuteWhenFinished(() => p.Patch(m, transpiler: transpiler));
+				else
+					p.Patch(m, transpiler: transpiler);
+			}
 			ownHarmony = harmony;
 		}
 
@@ -315,20 +296,10 @@ namespace ASCIIWorld.Interface
 			HarmonyLib.Patches info = Harmony.GetPatchInfo(corner);
 			if (info == null || ownHarmony == null)
 				return;
-			var backdrop = new HarmonyMethod(typeof(GridText), nameof(TranspilerCorner));
+			var patcher = new Patcher(ownHarmony, typeof(GridText));
 			foreach (Patch p in info.Postfixes)
-			{
-				if (p.owner == ownHarmony.Id)
-					continue;
-				try
-				{
-					ownHarmony.Patch(p.PatchMethod, transpiler: backdrop);
-				}
-				catch (System.Exception e)
-				{
-					Log.Warning($"[ASCIIWorld] corner text of {p.owner} not on the grid: {e.Message}");
-				}
-			}
+				if (p.owner != ownHarmony.Id)
+					patcher.Patch(p.PatchMethod, transpiler: nameof(TranspilerCorner));
 		}
 
 		public static bool InfoInCornerPrefix()

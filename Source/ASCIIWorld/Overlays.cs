@@ -10,6 +10,13 @@ namespace ASCIIWorld
 	// (OverlayDrawer.DrawAllOverlays): statuses on printed things, and cell cycling.
 	public static class Overlays
 	{
+		public static void Apply(Harmony harmony)
+		{
+			var p = new Patcher(harmony, typeof(Overlays));
+			p.Patch(typeof(OverlayDrawer), nameof(OverlayDrawer.DrawAllOverlays), prefix: nameof(DrawAllOverlaysPrefix));
+			p.Patch(typeof(SelectionDrawer), nameof(SelectionDrawer.DrawSelectionBracketFor), prefix: nameof(SelectionBracketPrefix));
+		}
+
 		// For a cycled thing shown over the things above it: above every candidate (fire, at
 		// PawnState, is the highest), below blueprints, lighting, and fog.
 		private static readonly float CycleAltitude = AltitudeLayer.PawnState.AltitudeFor() + Altitudes.AltInc / 2f;

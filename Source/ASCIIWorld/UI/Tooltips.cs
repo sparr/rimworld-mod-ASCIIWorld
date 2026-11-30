@@ -25,14 +25,10 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(TooltipHandler), nameof(TooltipHandler.TipRegion), new[] { typeof(Rect), typeof(TipSignal) }),
-				prefix: new HarmonyMethod(typeof(Tooltips), nameof(TipRegionPrefix)),
-				postfix: new HarmonyMethod(typeof(Tooltips), nameof(TipRegionPostfix)));
-			harmony.Patch(AccessTools.Method(typeof(MainButtonWorker), nameof(MainButtonWorker.DoButton)),
-				prefix: new HarmonyMethod(typeof(Tooltips), nameof(MainButtonPrefix)),
-				finalizer: new HarmonyMethod(typeof(Tooltips), nameof(MainButtonFinalizer)));
-			harmony.Patch(AccessTools.Method(typeof(TooltipHandler), "CalculateInitialTipPosition"),
-				prefix: new HarmonyMethod(typeof(Tooltips), nameof(InitialPositionPrefix)));
+			var p = new Patcher(harmony, typeof(Tooltips));
+			p.Patch(typeof(TooltipHandler), nameof(TooltipHandler.TipRegion), new[] { typeof(Rect), typeof(TipSignal) }, prefix: nameof(TipRegionPrefix), postfix: nameof(TipRegionPostfix));
+			p.Patch(typeof(MainButtonWorker), nameof(MainButtonWorker.DoButton), prefix: nameof(MainButtonPrefix), finalizer: nameof(MainButtonFinalizer));
+			p.Patch(typeof(TooltipHandler), "CalculateInitialTipPosition", prefix: nameof(InitialPositionPrefix));
 		}
 
 		// A main button's tooltip is pinned above it, over the tab the button opened, so none is

@@ -32,15 +32,10 @@ namespace ASCIIWorld.Interface
 
 		public static void Apply(Harmony harmony)
 		{
-			harmony.Patch(AccessTools.Method(typeof(GenUI), nameof(GenUI.DrawMouseAttachment),
-					new[] { typeof(Texture), typeof(string), typeof(float), typeof(Vector2), typeof(Rect?), typeof(Color?), typeof(bool), typeof(Color), typeof(Color?), typeof(System.Action<Rect>) }),
-				prefix: new HarmonyMethod(typeof(MouseAttachment), nameof(DrawPrefix)),
-				finalizer: new HarmonyMethod(typeof(MouseAttachment), nameof(DrawFinalizer)));
-			harmony.Patch(AccessTools.Method(typeof(GenUI), nameof(GenUI.DrawMouseAttachment), new[] { typeof(Texture2D) }),
-				prefix: new HarmonyMethod(typeof(MouseAttachment), nameof(DrawSimplePrefix)),
-				finalizer: new HarmonyMethod(typeof(MouseAttachment), nameof(DrawFinalizer)));
-			harmony.Patch(AccessTools.Method(typeof(WindowStack), nameof(WindowStack.ImmediateWindow)),
-				prefix: new HarmonyMethod(typeof(MouseAttachment), nameof(ImmediateWindowPrefix)));
+			var p = new Patcher(harmony, typeof(MouseAttachment));
+			p.Patch(typeof(GenUI), nameof(GenUI.DrawMouseAttachment), new[] { typeof(Texture), typeof(string), typeof(float), typeof(Vector2), typeof(Rect?), typeof(Color?), typeof(bool), typeof(Color), typeof(Color?), typeof(System.Action<Rect>) }, prefix: nameof(DrawPrefix), finalizer: nameof(DrawFinalizer));
+			p.Patch(typeof(GenUI), nameof(GenUI.DrawMouseAttachment), new[] { typeof(Texture2D) }, prefix: nameof(DrawSimplePrefix), finalizer: nameof(DrawFinalizer));
+			p.Patch(typeof(WindowStack), nameof(WindowStack.ImmediateWindow), prefix: nameof(ImmediateWindowPrefix));
 		}
 
 		public static void DrawPrefix(Texture iconTex, float angle, Rect? customRect, Color? iconColor, System.Action<Rect> postDrawAction)
