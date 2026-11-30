@@ -96,14 +96,14 @@ namespace ASCIIWorld.Interface
 			painters[Widgets.CheckboxOnTex] = r =>
 			{
 				if (Small(r))
-					Centered(r, UiGlyphs.LineDrawing ? '√' : 'v', 1, Ink.LightGreen * GUI.color);
+					Centered(r, UiGlyphs.LineDrawing ? '√' : 'v', Ink.LightGreen * GUI.color);
 				else
 					Boxed(r, '[', 'x', ']', Ink.LightGreen);
 			};
 			painters[Widgets.CheckboxOffTex] = r =>
 			{
 				if (Small(r))
-					Centered(r, 'x', 1, Glyphs.Literal("Red", "B43C3C") * GUI.color);
+					Centered(r, 'x', Glyphs.Literal("Red", "B43C3C") * GUI.color);
 				else
 					Boxed(r, '[', ' ', ']', Color.clear);
 			};
@@ -133,7 +133,7 @@ namespace ASCIIWorld.Interface
 					c.a *= GUI.color.a;
 					UiGlyphs.Fill(r, c * new Color(0.55f, 0.55f, 0.55f, 1f));
 					if (r.width < 1.5f * UiGlyphs.CellSize && !def.LabelCap.NullOrEmpty())
-						Centered(r, char.ToUpperInvariant(def.LabelCap.RawText[0]), 1, Ink.White);
+						Centered(r, char.ToUpperInvariant(def.LabelCap.RawText[0]), Ink.White);
 				};
 			}
 			// The colonist bar's background, the same texture as a gizmo's.
@@ -141,8 +141,8 @@ namespace ASCIIWorld.Interface
 			painters[Widgets.CheckboxPartialTex] = r => Boxed(r, '[', '-', ']', Glyphs.Literal("Yellow", "E6D25A"));
 			painters[Widgets.RadioButOnTex] = r => Boxed(r, '(', '*', ')', Ink.LightGreen);
 			painters[Field("RadioButOffTex")] = r => Boxed(r, '(', ' ', ')', Color.clear);
-			painters[Field("SliderHandle")] = r => Centered(r, '█', 1, GUI.color);
-			painters[TexButton.CloseXSmall] = r => Centered(r, 'X', 1, Mouse.IsOver(r) ? Glyphs.Literal("LightRed", "FF6464") : GUI.color);
+			painters[Field("SliderHandle")] = r => Centered(r, '█', GUI.color);
+			painters[TexButton.CloseXSmall] = r => Centered(r, 'X', Mouse.IsOver(r) ? Glyphs.Literal("LightRed", "FF6464") : GUI.color);
 			sliderRail = Field("SliderRailAtlas");
 		}
 
@@ -181,16 +181,14 @@ namespace ASCIIWorld.Interface
 			UiGlyphs.TextGlyph(new Rect(x + 2f * w, y, w, h), close, bracket);
 		}
 
-		// n text glyphs of c, centered in r and scaled down to fit it.
-		private static void Centered(Rect r, char c, int n, Color color)
+		// A text glyph centered in r, scaled down to fit it.
+		private static void Centered(Rect r, char c, Color color)
 		{
 			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
-			float scale = Mathf.Min(1f, r.width / (n * w), r.height / h);
+			float scale = Mathf.Min(1f, r.width / w, r.height / h);
 			w *= scale;
 			h *= scale;
-			float x = r.center.x - n * w / 2f, y = r.center.y - h / 2f;
-			for (int i = 0; i < n; i++)
-				UiGlyphs.TextGlyph(new Rect(x + i * w, y, w, h), c, color);
+			UiGlyphs.TextGlyph(new Rect(r.center.x - w / 2f, r.center.y - h / 2f, w, h), c, color);
 		}
 
 		// The slider's rail, a line of ─ along its middle; the subtle buttons (Chrome); tooltips;

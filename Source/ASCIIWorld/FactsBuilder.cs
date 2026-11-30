@@ -19,7 +19,6 @@ namespace ASCIIWorld
 			return Rgb.FromFloats(c.r, c.g, c.b);
 		}
 
-		public static Color ToColor(Rgb c) => new Color(c.R / 255f, c.G / 255f, c.B / 255f, 1f);
 
 		public static Color32 ToColor32(Rgb c) => new Color32(c.R, c.G, c.B, 255);
 
@@ -103,7 +102,6 @@ namespace ASCIIWorld
 			{
 				f.HasIngestible = true;
 				f.DrugCategory = d.ingestible.drugCategory.ToString();
-				f.FoodTypes = d.ingestible.foodType.ToString().Split(',').Select(s => s.Trim()).ToList();
 			}
 			f.DefColor = d.stuffProps != null ? ToRgb(d.stuffProps.color) : d.graphicData != null ? ToRgb(d.graphicData.color) : null;
 			return f;

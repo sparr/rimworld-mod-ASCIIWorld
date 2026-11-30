@@ -30,7 +30,6 @@ namespace ASCIIWorld.Core
 			return d;
 		}
 
-		public static bool TryCode(char c, out int code) => codes.TryGetValue(c, out code);
 
 		public static bool Contains(char c) => codes.ContainsKey(c);
 

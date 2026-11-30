@@ -260,7 +260,6 @@ public sealed class VanillaData
 		{
 			f.HasIngestible = true;
 			f.DrugCategory = Text(ing, "drugCategory") ?? "";
-			f.FoodTypes = List(ing, "foodType");
 		}
 		f.DefColor = f.IsStuff ? ParseColor(Text(d, "stuffProps/color")) : ParseColor(Text(d, "graphicData/color"));
 		return f;

@@ -44,7 +44,6 @@ namespace ASCIIWorld.Core
 		public bool IsWeapon;
 		public bool HasIngestible;
 		public string DrugCategory = "";
-		public List<string> FoodTypes = new List<string>();
 
 		// Terrain
 		public List<string> TerrainTags = new List<string>();

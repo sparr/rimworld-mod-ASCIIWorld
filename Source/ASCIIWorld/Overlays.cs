@@ -29,8 +29,6 @@ namespace ASCIIWorld
 		private static readonly HashSet<Thing> withStatuses = new HashSet<Thing>();
 		private static readonly List<Thing> candidates = new List<Thing>();
 
-		public static int LastCycledCells;
-
 		public static bool DrawAllOverlaysPrefix(OverlayDrawer __instance)
 		{
 			if (!GlyphsState.Active)
@@ -135,7 +133,6 @@ namespace ASCIIWorld
 		private static void DrawCycling(Map map)
 		{
 			CellRect view = Find.CameraDriver.CurrentViewRect.ClipInsideMap(map);
-			int cycled = 0;
 			foreach (IntVec3 c in view)
 			{
 				if (map.fogGrid.IsFogged(c))
@@ -144,10 +141,8 @@ namespace ASCIIWorld
 				int i = CycleIndex(list.Count);
 				if (i == 0)
 					continue;
-				cycled++;
 				GlyphDrawer.DrawCell(Glyphs.Atlas, new Vector3(c.x + 0.5f, CycleAltitude, c.z + 0.5f), Lighting.Band(CellLooks.For(list[i], c, withStatuses: true), map, c));
 			}
-			LastCycledCells = cycled;
 		}
 
 		// Selection shows as inverted colors (StatusKind.Selected), so vanilla's brackets are not drawn.

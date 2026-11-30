@@ -154,10 +154,7 @@ namespace ASCIIWorld
 			FinalizeMesh(MeshParts.All);
 		}
 	}
-}
 
-namespace ASCIIWorld
-{
 	// Fog of war with hard edges: one opaque background-colored quad per fogged cell, in place
 	// of vanilla's SectionLayer_FogOfWar, which blends partway into the unfogged cells next to it.
 	public class SectionLayer_GlyphFog : SectionLayer

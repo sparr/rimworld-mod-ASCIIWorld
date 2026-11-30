@@ -47,7 +47,6 @@ namespace ASCIIWorld.Interface
 		private static int builtFor = -1;
 		private static bool builtLineDrawing;
 
-		public static int Count => byTexture.Count;
 
 		// Named textures that reached the hook with no glyph, for the test report.
 		public static readonly HashSet<string> Unmapped = new HashSet<string>();
@@ -159,7 +158,6 @@ namespace ASCIIWorld.Interface
 		}
 
 		// The rect inside r an icon's square glyph fills.
-		public static Rect GlyphRectIn(Rect r) => GlyphRect(r);
 
 		// Draws tex's glyph in r, or returns false for a texture with none.
 		public static bool TryDraw(Rect r, Texture tex, bool dim = false)
@@ -205,7 +203,7 @@ namespace ASCIIWorld.Interface
 
 		// The largest whole number of cells that fits r with room to spare, or r itself when it is
 		// smaller than a cell, centered in r.
-		private static Rect GlyphRect(Rect r)
+		public static Rect GlyphRect(Rect r)
 		{
 			float cell = UiGlyphs.CellSize;
 			float side = Mathf.Min(r.width, r.height);

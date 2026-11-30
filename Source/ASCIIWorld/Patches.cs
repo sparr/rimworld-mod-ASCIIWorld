@@ -310,8 +310,6 @@ namespace ASCIIWorld
 	// screen pixels (or a whole fraction, zoomed far out), and the camera to whole cells.
 	public static class PixelPerfectCamera
 	{
-		public static float LastPixelsPerCell;
-
 		// True while the camera's size differs from vanilla's RootSize because of the snapping.
 		private static bool applied;
 
@@ -332,7 +330,6 @@ namespace ASCIIWorld
 				return;
 			applied = true;
 			float pixelsPerCell = SnappedScale(cam.orthographicSize) * Glyphs.Atlas.CellPixels;
-			LastPixelsPerCell = pixelsPerCell;
 			cam.orthographicSize = Screen.height / (2f * pixelsPerCell);
 			// The camera moves in whole cells, with the screen's whole columns and rows of cells
 			// centered, so the part of a cell left over at each edge is the same on both sides

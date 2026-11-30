@@ -27,13 +27,12 @@ namespace ASCIIWorld
 			p.Patch(typeof(Designation), "Notify_Removing", postfix: nameof(DesignationChanged));
 		}
 
-		public static bool Active => GlyphsState.Active;
 
-		public static bool DrawDesignationsPrefix() => !Active;
+		public static bool DrawDesignationsPrefix() => !GlyphsState.Active;
 
 		public static void DesignationChanged(Designation __instance)
 		{
-			if (!Active)
+			if (!GlyphsState.Active)
 				return;
 			Map map = __instance.designationManager?.map;
 			if (map == null)
@@ -53,7 +52,7 @@ namespace ASCIIWorld
 		// Zone and plan changes reprint the glyphs in their cells. Called from the MapMeshDirty prefix.
 		public static void MapMeshDirtyPrefix(ref ulong dirtyFlags)
 		{
-			if (Active && (dirtyFlags & ((ulong)MapMeshFlagDefOf.Zone | (ulong)MapMeshFlagDefOf.Plan)) != 0)
+			if (GlyphsState.Active && (dirtyFlags & ((ulong)MapMeshFlagDefOf.Zone | (ulong)MapMeshFlagDefOf.Plan)) != 0)
 				dirtyFlags |= MapReprint.Flags;
 		}
 
@@ -61,14 +60,14 @@ namespace ASCIIWorld
 
 		// Vanilla shows zones while its "show zones" setting is on or a zone tool is in use; the
 		// map is reprinted when that changes. Called each frame.
-		public static void TrackZones(Map map) => zonesShown.Update(map, Active, Active && ZonesShown);
+		public static void TrackZones(Map map) => zonesShown.Update(map, GlyphsState.Active, GlyphsState.Active && ZonesShown);
 
 		// The setting, or a zone tool in use this frame or the last (as OverlayDrawHandler decides).
 		private static bool ZonesShown => OverlayDrawHandler.ShouldDrawZones || Find.DesignatorManager?.SelectedDesignator is Designator_Zone;
 
 		public static Look Mark(Look look, Map map, IntVec3 c, Thing t)
 		{
-			if (look.Hidden || !Active || map == null || !c.InBounds(map))
+			if (look.Hidden || !GlyphsState.Active || map == null || !c.InBounds(map))
 				return look;
 			if (TryColor(map, c, t, out Color32 bg))
 			{

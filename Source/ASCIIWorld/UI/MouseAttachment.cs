@@ -153,7 +153,7 @@ namespace ASCIIWorld.Interface
 		private static Texture2D Compose(Look look, Texture2D atlas)
 		{
 			float s = Prefs.UIScale;
-			Rect icon = Icons.GlyphRectIn(new Rect(8f, 20f, 32f, 32f));
+			Rect icon = Icons.GlyphRect(new Rect(8f, 20f, 32f, 32f));
 			int gx = Mathf.RoundToInt(Hotspot.x + icon.x * s), gy = Mathf.RoundToInt(Hotspot.y + icon.y * s);
 			int gs = Mathf.Max(1, Mathf.RoundToInt(icon.width * s));
 			int w = Mathf.Max(baseWidth, gx + gs), h = Mathf.Max(baseHeight, gy + gs);

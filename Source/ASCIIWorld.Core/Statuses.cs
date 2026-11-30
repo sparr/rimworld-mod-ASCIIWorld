@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace ASCIIWorld.Core
 {
@@ -37,14 +38,12 @@ namespace ASCIIWorld.Core
 		public ColorSpec FgAlternate; // a blink's color for a glyph that already has Fg's color
 		public ColorSpec Bg;
 		public bool Invert;
-		public bool Dim;
 	}
 
 	// What a glyph shows at one moment, given its statuses.
 	public struct StatusFrame
 	{
 		public bool Invert;
-		public bool Dim;
 		public char Glyph; // '\0': unchanged
 		public char Ascii;
 		public ColorSpec Fg; // null: unchanged
@@ -54,20 +53,20 @@ namespace ASCIIWorld.Core
 
 	public static class Statuses
 	{
-		public static readonly Dictionary<StatusKind, StatusStyle> Styles = new Dictionary<StatusKind, StatusStyle>
+		public static readonly Dictionary<StatusKind, StatusStyle> Styles = new[]
 		{
-			{ StatusKind.Selected, new StatusStyle { Kind = StatusKind.Selected, Mode = StatusMode.Persistent, Invert = true } },
-			{ StatusKind.Drafted, new StatusStyle { Kind = StatusKind.Drafted, Mode = StatusMode.Persistent, Bg = new ColorSpec("Blue", "28468C") } },
+			new StatusStyle { Kind = StatusKind.Selected, Mode = StatusMode.Persistent, Invert = true },
+			new StatusStyle { Kind = StatusKind.Drafted, Mode = StatusMode.Persistent, Bg = new ColorSpec("Blue", "28468C") },
 			// The glyph flashes red, or the other red if it is red already.
-			{ StatusKind.MentalEffect, new StatusStyle { Kind = StatusKind.MentalEffect, Mode = StatusMode.Blink, Fg = new ColorSpec("LightRed", "FF3C3C"), FgAlternate = new ColorSpec("Red", "A01414") } },
-			{ StatusKind.Downed, new StatusStyle { Kind = StatusKind.Downed, Mode = StatusMode.Alternate, Glyph = '_', Ascii = '_' } },
-			{ StatusKind.BurningWick, new StatusStyle { Kind = StatusKind.BurningWick, Mode = StatusMode.Alternate, Glyph = '^', Ascii = '^', Fg = new ColorSpec("LightRed", "FF6428") } },
-			{ StatusKind.Asleep, new StatusStyle { Kind = StatusKind.Asleep, Mode = StatusMode.Alternate, Glyph = 'z', Ascii = 'z', Fg = new ColorSpec("LightBlue", "8CA0FF") } },
-			{ StatusKind.BrokenDown, new StatusStyle { Kind = StatusKind.BrokenDown, Mode = StatusMode.Alternate, Glyph = 'x', Ascii = 'x', Fg = new ColorSpec("LightRed", "FF5050") } },
-			{ StatusKind.Unpowered, new StatusStyle { Kind = StatusKind.Unpowered, Mode = StatusMode.Alternate, Glyph = '☼', Ascii = '*', Fg = new ColorSpec("DarkGray", "646464") } },
-			{ StatusKind.OutOfFuel, new StatusStyle { Kind = StatusKind.OutOfFuel, Mode = StatusMode.Alternate, Glyph = '¡', Ascii = '!', Fg = new ColorSpec("Brown", "C8823C") } },
-			{ StatusKind.Question, new StatusStyle { Kind = StatusKind.Question, Mode = StatusMode.Alternate, Glyph = '?', Ascii = '?', Fg = new ColorSpec("Yellow", "FFDC3C") } },
-		};
+			new StatusStyle { Kind = StatusKind.MentalEffect, Mode = StatusMode.Blink, Fg = new ColorSpec("LightRed", "FF3C3C"), FgAlternate = new ColorSpec("Red", "A01414") },
+			new StatusStyle { Kind = StatusKind.Downed, Mode = StatusMode.Alternate, Glyph = '_', Ascii = '_' },
+			new StatusStyle { Kind = StatusKind.BurningWick, Mode = StatusMode.Alternate, Glyph = '^', Ascii = '^', Fg = new ColorSpec("LightRed", "FF6428") },
+			new StatusStyle { Kind = StatusKind.Asleep, Mode = StatusMode.Alternate, Glyph = 'z', Ascii = 'z', Fg = new ColorSpec("LightBlue", "8CA0FF") },
+			new StatusStyle { Kind = StatusKind.BrokenDown, Mode = StatusMode.Alternate, Glyph = 'x', Ascii = 'x', Fg = new ColorSpec("LightRed", "FF5050") },
+			new StatusStyle { Kind = StatusKind.Unpowered, Mode = StatusMode.Alternate, Glyph = '☼', Ascii = '*', Fg = new ColorSpec("DarkGray", "646464") },
+			new StatusStyle { Kind = StatusKind.OutOfFuel, Mode = StatusMode.Alternate, Glyph = '¡', Ascii = '!', Fg = new ColorSpec("Brown", "C8823C") },
+			new StatusStyle { Kind = StatusKind.Question, Mode = StatusMode.Alternate, Glyph = '?', Ascii = '?', Fg = new ColorSpec("Yellow", "FFDC3C") },
+		}.ToDictionary(s => s.Kind);
 
 		private static readonly List<StatusStyle> alternates = new List<StatusStyle>();
 
@@ -93,12 +92,10 @@ namespace ASCIIWorld.Core
 				{
 					case StatusMode.Persistent:
 						frame.Invert |= s.Invert;
-						frame.Dim |= s.Dim;
 						if (s.Bg != null)
 							frame.Bg = s.Bg;
 						break;
 					case StatusMode.Blink:
-						frame.Dim |= s.Dim;
 						if (blinkOn && s.Bg != null)
 							frame.Bg = s.Bg;
 						if (blinkOn && s.Fg != null)

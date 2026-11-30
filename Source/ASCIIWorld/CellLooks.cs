@@ -171,8 +171,6 @@ namespace ASCIIWorld
 				}
 				look.Fg = fg;
 			}
-			if (f.Dim)
-				look.Fg = Glyphs.Sixteen ? Glyphs.Literal("DarkGray", "") : Glyphs.Dim(look.Fg, 0.55f);
 			if (f.Bg != null)
 				look.Bg = Glyphs.Resolve(f.Bg, null, null, true);
 			if (f.Invert)

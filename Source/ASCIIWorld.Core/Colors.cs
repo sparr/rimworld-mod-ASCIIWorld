@@ -35,7 +35,6 @@ namespace ASCIIWorld.Core
 			return true;
 		}
 
-		public Rgb Scaled(float f) => FromFloats(R / 255f * f, G / 255f * f, B / 255f * f);
 
 		public int DistanceSquared(Rgb o)
 		{
