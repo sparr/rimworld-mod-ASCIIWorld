@@ -88,6 +88,9 @@ namespace ASCIIWorld.GameTests
 		}
 
 		// X key names for UnityStubs' Key names used by the tests (letters).
+		// A KeyCode name as UnityStubs' input system names the key (Alpha3 is Digit3).
+		private static string StubKey(string name) => name.Length == 6 && name.StartsWith("Alpha") ? "Digit" + name.Substring(5) : name;
+
 		private static string XKey(string name) =>
 			name.Length == 1 ? name.ToLowerInvariant() : name.Length == 6 && name.StartsWith("Alpha") ? name.Substring(5) : name;
 
@@ -147,7 +150,7 @@ namespace ASCIIWorld.GameTests
 		public static void Key(string name, bool down) => pending.Add(() =>
 		{
 			if (Stubs)
-				key.Invoke(null, new object[] { Enum.Parse(keyType, name), down });
+				key.Invoke(null, new object[] { Enum.Parse(keyType, StubKey(name)), down });
 			else
 			{
 				// Unity takes keys only after its window has been given the input focus, which no
@@ -304,7 +307,7 @@ namespace ASCIIWorld.GameTests
 			Click(steps, "CornerToggleSwitchesBack", ZonesCell, () => Check.True(Find.PlaySettings.showZones == zonesBefore, "the zones toggle did not switch back"));
 			Click(steps, "TimeSpeedApplies", () => Interface.Corner.Speeds.TryGetValue(TimeSpeed.Fast, out Rect r) ? r : (Rect?)null,
 				() => Check.Equal(TimeSpeed.Fast, Find.TickManager.CurTimeSpeed, "time speed"));
-			Key(steps, "TimeSpeedKeyApplies", "Alpha3", () => Check.Equal(TimeSpeed.Superfast, Find.TickManager.CurTimeSpeed, "time speed after its key"));
+			Key(steps, "TimeSpeedKeyApplies", "Alpha3", () => Check.Equal(TimeSpeed.Superfast, Find.TickManager.CurTimeSpeed, $"time speed after its key ({KeyProbe})"));
 			steps.Add((null, () => Find.TickManager.CurTimeSpeed = TimeSpeed.Paused, 2));
 
 			// Architect: a designator's row selects it.

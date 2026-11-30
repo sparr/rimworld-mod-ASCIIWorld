@@ -295,6 +295,58 @@ namespace ASCIIWorld.GameTests
 		public static List<(string, Action, int)> Steps(Map map)
 		{
 			var steps = new List<(string, Action, int)>();
+			AddMapGlyphs(steps, map);
+			AddM2(steps, map);
+			AddM3(steps, map);
+			AddMarks(steps, map);
+			AddSaveWithoutMod(steps, map);
+			AddInterface(steps, map);
+			AddInterfaceVariants(steps, map);
+			steps.Add((null, () => Spikes.Note("textures drawn without a glyph: " + string.Join(" ", Interface.Icons.Unmapped.OrderBy(n => n))), 0));
+			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
+			ScreenTests.Add(steps, spawned, () => Find.CurrentMap);
+			ClickTests.Add(steps, spawned);
+			PerfTests.Add(steps, spawned);
+			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
+			steps.Add(("SpikeLatLong", () =>
+			{
+				Spikes.Note($"lat/long convention: worst angle between a tile center and the direction from its longitude and latitude: {Spikes.LongLatConventionError():0.000} degrees");
+				Spikes.LatLongLookup();
+			}, 0));
+			// The globe, for the spike that draws a glyph per tile on it.
+			steps.Add(("SpikeWorld", () =>
+			{
+				ASCIIWorldMod.Settings.worldView = WorldViewMode.Globe;
+				CameraJumper.TryShowWorld();
+			}, 90));
+			steps.Add(("Screenshot_spike-world", () => Screenshot("spike-world"), 3));
+			WorldTests.Add(steps);
+			steps.Add(("MentalEffectFlashesTheGlyphRed", () =>
+			{
+				ASCIIWorldMod.Settings.display = new DisplayOptions();
+				Glyphs.Apply();
+				var flash = new Core.StatusFrame { Fg = new Core.ColorSpec("LightRed", "FF3C3C"), FgAlternate = new Core.ColorSpec("Red", "A01414") };
+				Color32 light = Glyphs.Literal("LightRed", "FF3C3C"), dark = Glyphs.Literal("Red", "A01414");
+				bool Is(Color32 a, Color32 b) => a.r == b.r && a.g == b.g && a.b == b.b;
+				Look chicken = CellLooks.For(spawned["chicken"], spawned["chicken"].Position, withStatuses: false);
+				Look spider = CellLooks.For(spawned["megaspider"], spawned["megaspider"].Position, withStatuses: false);
+				Check.True(Is(CellLooks.Apply(chicken, flash).Fg, light), "a white glyph does not flash light red");
+				Check.True(Is(CellLooks.Apply(spider, flash).Fg, light), "the dark red megaspider does not flash the other (light) red");
+				var lightRed = new Look { Code = spider.Code, Fg = light, Bg = spider.Bg };
+				Check.True(Is(CellLooks.Apply(lightRed, flash).Fg, dark), "a light red glyph does not flash the other (dark) red");
+				Check.True(Is(CellLooks.Apply(chicken, flash).Bg, chicken.Bg), "the flash changed the background");
+			}, 0));
+			steps.Add(("NoModLogProblemsInGame", () =>
+			{
+				var problems = Runner.ModLogProblems();
+				Check.True(problems.Count == 0, string.Join("\n", problems));
+			}, 0));
+			return steps;
+		}
+
+		// The scene's glyphs, and screenshots under each display option.
+		private static void AddMapGlyphs(List<(string, Action, int)> steps, Map map)
+		{
 			steps.Add(("BuildScene", () => BuildScene(map), 2));
 			steps.Add(("ThingGlyphs", CheckThingGlyphs, 0));
 			steps.Add(("TerrainGlyphs", () => CheckTerrainGlyphs(map), 0));
@@ -433,6 +485,11 @@ namespace ASCIIWorld.GameTests
 				Check.True(PixelPerfectCamera.SnappedScale(d.RootSize) >= 0.125f, "stepping past the farthest level");
 				d.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), 7f);
 			}, 2));
+		}
+
+		// Pawns walking, the status showcase, and fire.
+		private static void AddM2(List<(string, Action, int)> steps, Map map)
+		{
 			// Walking: outside ticks, DrawPos (and so the glyph, label, and brackets) is the
 			// cell center, while vanilla's own drawer position is between cells.
 			steps.Add(("WalkingColonistStartsMoving", () =>
@@ -491,6 +548,11 @@ namespace ASCIIWorld.GameTests
 				foreach (Thing f in map.listerThings.ThingsOfDef(ThingDefOf.Fire).ToList())
 					f.Destroy();
 			}, 0));
+		}
+
+		// Light, snow, weather, and an explosion.
+		private static void AddM3(List<(string, Action, int)> steps, Map map)
+		{
 			steps.Add(("M3Setup", () => M3Setup(map), 3));
 			steps.Add(("LightingFlatPerCell", () => CheckLighting(map), 0));
 			steps.Add(("SnowCover", () => CheckSnow(map), 0));
@@ -507,6 +569,11 @@ namespace ASCIIWorld.GameTests
 				Check.True(l.Fg.r == dg.Fg.r && l.Fg.g == dg.Fg.g && l.Fg.b == dg.Fg.b, "a dark cell is not drawn in the remembered color");
 			}, 3));
 			steps.Add(("Screenshot_m3-2-16color", () => Screenshot("m3-2-16color"), 3));
+		}
+
+		// Zones, designations, and informative motes as cell backgrounds and glyphs.
+		private static void AddMarks(List<(string, Action, int)> steps, Map map)
+		{
 			// A stockpile, a mine designation on rock, and a haul designation on an item, as
 			// cell backgrounds, in a strip below the scene.
 			IntVec3 zoneCell = IntVec3.Invalid, rockCell = IntVec3.Invalid, haulCell = IntVec3.Invalid;
@@ -580,6 +647,11 @@ namespace ASCIIWorld.GameTests
 				Check.True(l.Code == Glyphs.Code(Glyphs.MapCp437 ? '▓' : '#'), $"a 60% progress bar shows code {l.Code}");
 			}, 2));
 			steps.Add(("Screenshot_m9-marks", () => Screenshot("m9-marks"), 3));
+		}
+
+		// A save made with the mod loads without it.
+		private static void AddSaveWithoutMod(List<(string, Action, int)> steps, Map map)
+		{
 			// Removing the mod from a save: a saved game names no ASCIIWorld class or def, so it
 			// loads without the mod. (The header's mod list names it, as for any mod, and the
 			// test mod's own classes are not ASCIIWorld's.)
@@ -593,6 +665,11 @@ namespace ASCIIWorld.GameTests
 					.Distinct().Take(5).ToList();
 				Check.True(found.Count == 0, "the save names: " + string.Join(", ", found));
 			}, 0));
+		}
+
+		// The reworked interface: fonts, theme, widgets, chrome, icons, tabs, and menus.
+		private static void AddInterface(List<(string, Action, int)> steps, Map map)
+		{
 			// Spikes, last because the world spike leaves the map.
 			steps.Add((null, () =>
 			{
@@ -733,6 +810,11 @@ namespace ASCIIWorld.GameTests
 			}, 5));
 			steps.Add(("Screenshot_m4-menus", () => Screenshot("m4-menus"), 3));
 			steps.Add((null, () => Find.WindowStack.TryRemove(typeof(FloatMenu), doCloseSound: false), 3));
+		}
+
+		// The interface under other display options.
+		private static void AddInterfaceVariants(List<(string, Action, int)> steps, Map map)
+		{
 			// The interface under the other display options: 16 colors, ASCII only, and the
 			// second font set.
 			steps.Add(("InterfaceUnderOtherOptions", () =>
@@ -754,46 +836,6 @@ namespace ASCIIWorld.GameTests
 				ASCIIWorldMod.Settings.display = new DisplayOptions();
 				Glyphs.Apply();
 			}, 4));
-			steps.Add((null, () => Spikes.Note("textures drawn without a glyph: " + string.Join(" ", Interface.Icons.Unmapped.OrderBy(n => n))), 0));
-			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
-			ScreenTests.Add(steps, spawned, () => Find.CurrentMap);
-			ClickTests.Add(steps, spawned);
-			PerfTests.Add(steps, spawned);
-			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
-			steps.Add(("SpikeLatLong", () =>
-			{
-				Spikes.Note($"lat/long convention: worst angle between a tile center and the direction from its longitude and latitude: {Spikes.LongLatConventionError():0.000} degrees");
-				Spikes.LatLongLookup();
-			}, 0));
-			// The globe, for the spike that draws a glyph per tile on it.
-			steps.Add(("SpikeWorld", () =>
-			{
-				ASCIIWorldMod.Settings.worldView = WorldViewMode.Globe;
-				CameraJumper.TryShowWorld();
-			}, 90));
-			steps.Add(("Screenshot_spike-world", () => Screenshot("spike-world"), 3));
-			WorldTests.Add(steps);
-			steps.Add(("MentalEffectFlashesTheGlyphRed", () =>
-			{
-				ASCIIWorldMod.Settings.display = new DisplayOptions();
-				Glyphs.Apply();
-				var flash = new Core.StatusFrame { Fg = new Core.ColorSpec("LightRed", "FF3C3C"), FgAlternate = new Core.ColorSpec("Red", "A01414") };
-				Color32 light = Glyphs.Literal("LightRed", "FF3C3C"), dark = Glyphs.Literal("Red", "A01414");
-				bool Is(Color32 a, Color32 b) => a.r == b.r && a.g == b.g && a.b == b.b;
-				Look chicken = CellLooks.For(spawned["chicken"], spawned["chicken"].Position, withStatuses: false);
-				Look spider = CellLooks.For(spawned["megaspider"], spawned["megaspider"].Position, withStatuses: false);
-				Check.True(Is(CellLooks.Apply(chicken, flash).Fg, light), "a white glyph does not flash light red");
-				Check.True(Is(CellLooks.Apply(spider, flash).Fg, light), "the dark red megaspider does not flash the other (light) red");
-				var lightRed = new Look { Code = spider.Code, Fg = light, Bg = spider.Bg };
-				Check.True(Is(CellLooks.Apply(lightRed, flash).Fg, dark), "a light red glyph does not flash the other (dark) red");
-				Check.True(Is(CellLooks.Apply(chicken, flash).Bg, chicken.Bg), "the flash changed the background");
-			}, 0));
-			steps.Add(("NoModLogProblemsInGame", () =>
-			{
-				var problems = Runner.ModLogProblems();
-				Check.True(problems.Count == 0, string.Join("\n", problems));
-			}, 0));
-			return steps;
 		}
 
 		// Two samples per font set: its defaults, then widely different options.
