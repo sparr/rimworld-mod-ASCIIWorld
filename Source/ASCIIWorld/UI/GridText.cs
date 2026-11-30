@@ -363,7 +363,8 @@ namespace ASCIIWorld.Interface
 				return;
 			}
 			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
-			List<List<(string text, Color color)>> lines = Layout(label, Mathf.FloorToInt((rect.width + w / 2f) / w), multiline);
+			Laid laid = Layout(label, Mathf.FloorToInt((rect.width + w / 2f) / w), multiline);
+			List<List<(string text, Color color)>> lines = laid?.Lines;
 			if (lines == null || lines.Count * h > Mathf.Max(rect.height, h) + h / 2f)
 			{
 				Widgets.Label(rect, label);
@@ -395,10 +396,10 @@ namespace ASCIIWorld.Interface
 					y -= h;
 			}
 			Color tint = GUI.color;
-			foreach (List<(string text, Color color)> line in lines)
+			for (int i = 0; i < lines.Count; i++)
 			{
-				int length = line.Sum(seg => seg.text.Length);
-				float width = length * w;
+				List<(string text, Color color)> line = lines[i];
+				float width = laid.Lengths[i] * w;
 				float x = right ? rect.xMax - width : center ? rect.center.x - width / 2f : rect.x;
 				// Right-aligned text snaps left, so it never runs off the screen's edge.
 				x = (right ? Mathf.Floor((origin.x + x) / w) : Mathf.Round((origin.x + x) / w)) * w - origin.x;
@@ -426,17 +427,23 @@ namespace ASCIIWorld.Interface
 		// drawn in text glyphs (characters outside CP437, or too long for one line).
 		// Layouts by label, width, and mode: a dialog draws hundreds of labels a frame, and most do
 		// not change between frames.
-		private static readonly Dictionary<(string, int, bool), List<List<(string, Color)>>> layouts =
-			new Dictionary<(string, int, bool), List<List<(string, Color)>>>();
+		private sealed class Laid
+		{
+			public List<List<(string text, Color color)>> Lines;
+			public int[] Lengths; // each line's length in characters
+		}
 
-		private static List<List<(string, Color)>> Layout(string label, int width, bool multiline)
+		private static readonly Dictionary<(string, int, bool), Laid> layouts = new Dictionary<(string, int, bool), Laid>();
+
+		private static Laid Layout(string label, int width, bool multiline)
 		{
 			var key = (label, width, multiline);
-			if (layouts.TryGetValue(key, out var cached))
+			if (layouts.TryGetValue(key, out Laid cached))
 				return cached;
 			if (layouts.Count > 5000)
 				layouts.Clear();
-			cached = LayoutUncached(label, width, multiline);
+			List<List<(string, Color)>> lines = LayoutUncached(label, width, multiline);
+			cached = lines == null ? null : new Laid { Lines = lines, Lengths = lines.Select(l => l.Sum(seg => seg.Item1.Length)).ToArray() };
 			layouts[key] = cached;
 			return cached;
 		}

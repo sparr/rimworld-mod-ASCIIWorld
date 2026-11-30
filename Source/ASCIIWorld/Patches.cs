@@ -156,15 +156,17 @@ namespace ASCIIWorld
 			return false;
 		}
 
+		// Whether each layer type is one ASCII mode drops, by type.
+		private static readonly Dictionary<Type, bool> suppressedType = new Dictionary<Type, bool>();
+
 		public static bool DrawLayerPrefix(MapDrawLayer __instance)
 		{
 			if (!GlyphsState.Active)
 				return true;
 			Type t = __instance.GetType();
-			for (int i = 0; i < suppressed.Count; i++)
-				if (suppressed[i].IsAssignableFrom(t))
-					return false;
-			return true;
+			if (!suppressedType.TryGetValue(t, out bool drop))
+				suppressedType[t] = drop = suppressed.Any(s => s.IsAssignableFrom(t));
+			return !drop;
 		}
 
 		public static bool SkipWhenActive() => !GlyphsState.Active;

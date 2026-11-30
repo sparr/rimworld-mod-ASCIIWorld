@@ -55,7 +55,12 @@ namespace ASCIIWorld
 			IntVec3 c = fleckData.spawnPosition.ToIntVec3();
 			if (!c.InBounds(map))
 				return;
-			int life = Mathf.Max(1, Mathf.RoundToInt(fleckData.def.Lifetime * 60f));
+			Show(map, c, g, Mathf.Max(1, Mathf.RoundToInt(fleckData.def.Lifetime * 60f)));
+		}
+
+		// Apart from the postfix, so the lambda's closure is made only for listed flecks.
+		private static void Show(Map map, IntVec3 c, FleckGlyphDef g, int life)
+		{
 			shown.RemoveAll(s => s.Map == map && s.Cell == c && s.Def == g);
 			shown.Add(new Shown { Map = map, Cell = c, Def = g, EndTick = Find.TickManager.TicksGame + life });
 		}

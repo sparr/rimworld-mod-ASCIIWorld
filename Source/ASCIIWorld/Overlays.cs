@@ -102,11 +102,14 @@ namespace ASCIIWorld
 			}
 		}
 
-		// The things a cell shows in turn, top first; fewer than two means no cycling.
+		// The things a cell shows in turn, top first; fewer than two means no cycling, and a cell
+		// holding fewer than two things gives none.
 		public static List<Thing> CycleCandidates(Map map, IntVec3 c)
 		{
 			candidates.Clear();
 			List<Thing> things = map.thingGrid.ThingsListAtFast(c);
+			if (things.Count < 2)
+				return candidates;
 			for (int i = 0; i < things.Count; i++)
 				if (Cycles(things[i]) && !Glyphs.For(things[i]).Hidden)
 					candidates.Add(things[i]);
