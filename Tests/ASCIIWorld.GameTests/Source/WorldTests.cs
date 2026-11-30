@@ -17,6 +17,36 @@ namespace ASCIIWorld.GameTests
 	{
 		private static readonly System.Reflection.FieldInfo desiredAltitude = AccessTools.Field(typeof(WorldCameraDriver), "desiredAltitude");
 
+		// The layer's tiles no cell shows, at the given zoom (degrees per cell) and projection, by
+		// band of latitude (0-30, 30-60, 60-75, 75-90). A tile is shown when a cell near its
+		// center (the cell holding the center, or one of the eight around it) shows it; a cell
+		// farther away cannot, since cells show the tile nearest their center.
+		private static int[] TilesWithNoCellByLatitude(PlanetLayer layer, Projection p, double degreesPerCell)
+		{
+			WorldView v = WorldView.Centered(p, 0, degreesPerCell, 0, 0);
+			var best = FlatWorld.Featured(v, layer);
+			var bands = new int[4];
+			for (int t = 0; t < layer.TilesCount; t++)
+			{
+				Vector2 ll = layer.LongLatOf(t);
+				(int dc, int dr) = v.NearestCell(ll.x, ll.y);
+				bool shown = false;
+				for (int i = 0; i < 9 && !shown; i++)
+				{
+					// The center cell first, then its neighbors.
+					int k = (i + 4) % 9;
+					var cell = v.LongLatAt(dc + k % 3 - 1, dr + k / 3 - 1);
+					shown = cell != null && FlatWorld.TileAt(v, layer, best, cell.Value.lon, cell.Value.lat) == t;
+				}
+				if (!shown)
+				{
+					float lat = Mathf.Abs(ll.y);
+					bands[lat < 30f ? 0 : lat < 60f ? 1 : lat < 75f ? 2 : 3]++;
+				}
+			}
+			return bands;
+		}
+
 		private static void Altitude(float percent)
 		{
 			WorldCameraDriver cam = Find.WorldCameraDriver;
@@ -45,7 +75,7 @@ namespace ASCIIWorld.GameTests
 				{
 					PlanetLayer layer = PlanetLayer.Selected;
 					double finest = FlatWorld.Levels[FlatWorld.Levels.Length - 1];
-					int[] bands = FlatWorld.TilesWithNoCellByLatitude(layer, p, finest);
+					int[] bands = TilesWithNoCellByLatitude(layer, p, finest);
 					// The equal-area projection flattens tiles beyond 75 degrees below any cell.
 					int missing = p == Projection.EqualArea ? bands[0] + bands[1] + bands[2] : bands.Sum();
 					Check.True(missing == 0, $"{missing} of {layer.TilesCount} tiles have no cell at {finest} degrees per cell in {p} (by latitude band: {string.Join(" ", bands)})");

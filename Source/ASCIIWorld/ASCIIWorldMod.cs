@@ -8,6 +8,8 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("ASCIIWorld.GameTests")]
+
 namespace ASCIIWorld
 {
 	public class ASCIIWorldMod : Mod

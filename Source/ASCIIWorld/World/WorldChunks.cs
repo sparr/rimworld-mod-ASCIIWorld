@@ -24,7 +24,33 @@ namespace ASCIIWorld
 		public static int Cached => chunks.Count;
 
 		private static readonly Dictionary<(long, long), Texture2D> chunks = new Dictionary<(long, long), Texture2D>();
-		private static object cacheKey;
+		// What a chunk's texture depends on besides its place: the view's projection, central
+		// meridian, and zoom, the layer, the glyphs' generation, the atlas, and the pixels per cell.
+		public readonly struct Key : IEquatable<Key>
+		{
+			private readonly Projection projection;
+			private readonly double meridian, degreesPerCell;
+			private readonly RimWorld.Planet.PlanetLayer layer;
+			private readonly int generation, pixelsPerCell;
+			private readonly Texture2D atlas;
+
+			public Key(Projection projection, double meridian, double degreesPerCell, RimWorld.Planet.PlanetLayer layer, int generation, Texture2D atlas, int pixelsPerCell)
+			{
+				this.projection = projection;
+				this.meridian = meridian;
+				this.degreesPerCell = degreesPerCell;
+				this.layer = layer;
+				this.generation = generation;
+				this.atlas = atlas;
+				this.pixelsPerCell = pixelsPerCell;
+			}
+
+			public bool Equals(Key o) => projection == o.projection && meridian == o.meridian && degreesPerCell == o.degreesPerCell
+				&& layer == o.layer && generation == o.generation && atlas == o.atlas && pixelsPerCell == o.pixelsPerCell;
+		}
+
+		private static Key cacheKey;
+		private static bool hasKey;
 		private static int builtThisFrame, frame = -1;
 
 		private static Texture2D atlas;
@@ -45,12 +71,13 @@ namespace ASCIIWorld
 
 		// The chunk's texture, or null when it is not built yet and this frame's budget is spent.
 		// look(px, py) gives the look of a plane cell, or null outside the world.
-		public static Texture2D Get(object key, (long cx, long cy) chunk, int pixelsPerCell, Func<long, long, Look?> look)
+		public static Texture2D Get(Key key, (long cx, long cy) chunk, int pixelsPerCell, Func<long, long, Look?> look)
 		{
-			if (!Equals(key, cacheKey))
+			if (!hasKey || !key.Equals(cacheKey))
 			{
 				Clear();
 				cacheKey = key;
+				hasKey = true;
 			}
 			if (frame != Time.frameCount)
 			{

@@ -127,7 +127,7 @@ namespace ASCIIWorld
 		// The tile a cell centered at lon, lat shows: the most featured tile whose center is in
 		// the cell (a road, then a river), or else the tile nearest the cell's center.
 		// Settlements and other world objects are drawn over the terrain in their own tile's cell.
-		private static int TileAt(WorldView v, PlanetLayer layer, Dictionary<(long, long), (int tile, int score, double dist)> best, double lon, double lat)
+		internal static int TileAt(WorldView v, PlanetLayer layer, Dictionary<(long, long), (int tile, int score, double dist)> best, double lon, double lat)
 		{
 			if (best != null && best.TryGetValue(PlaneKey(v, lon, lat), out var b))
 				return b.tile;
@@ -136,13 +136,18 @@ namespace ASCIIWorld
 
 		private static Dictionary<(long, long), (int tile, int score, double dist)> featured;
 
-		// A point's cell in the projected plane, wrapped as WorldView.LongLatAt wraps.
+		// A point in the projected plane, in cells, and the cell holding it. Forward wraps the
+		// longitude as WorldView.LongLatAt does.
+		private static (double x, double y) PlanePoint(WorldView v, double lon, double lat)
+		{
+			(double x, double y) = WorldProjection.Forward(v.Projection, lon - v.CentralMeridian, lat);
+			return (x / v.DegreesPerCell, y / v.DegreesPerCell);
+		}
+
 		private static (long, long) PlaneKey(WorldView v, double lon, double lat)
 		{
-			double l = lon - v.CentralMeridian;
-			l = ((l + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
-			(double x, double y) = WorldProjection.Forward(v.Projection, l, lat);
-			return ((long)System.Math.Round(x / v.DegreesPerCell), (long)System.Math.Round(y / v.DegreesPerCell));
+			(double x, double y) = PlanePoint(v, lon, lat);
+			return ((long)System.Math.Round(x), (long)System.Math.Round(y));
 		}
 
 		// Roads rank above rivers, and larger ones above smaller, so that zoomed out, when one
@@ -164,56 +169,22 @@ namespace ASCIIWorld
 		}
 
 		// The best featured tile of each cell that holds one, nearest the cell's center among equals.
-		private static Dictionary<(long, long), (int tile, int score, double dist)> Featured(WorldView v, PlanetLayer layer)
+		internal static Dictionary<(long, long), (int tile, int score, double dist)> Featured(WorldView v, PlanetLayer layer)
 		{
 			var best = new Dictionary<(long, long), (int, int, double)>();
-			double dpc = v.DegreesPerCell;
 			for (int t = 0; t < layer.TilesCount; t++)
 			{
 				int score = FeatureScore(layer[t]);
 				if (score == 0)
 					continue;
 				Vector2 ll = layer.LongLatOf(t);
-				double l = ll.x - v.CentralMeridian;
-				l = ((l + 180.0) % 360.0 + 360.0) % 360.0 - 180.0;
-				(double x, double y) = WorldProjection.Forward(v.Projection, l, ll.y);
-				var key = ((long)System.Math.Round(x / dpc), (long)System.Math.Round(y / dpc));
-				double dx = x / dpc - key.Item1, dy = y / dpc - key.Item2, dist = dx * dx + dy * dy;
+				(double x, double y) = PlanePoint(v, ll.x, ll.y);
+				var key = ((long)System.Math.Round(x), (long)System.Math.Round(y));
+				double dx = x - key.Item1, dy = y - key.Item2, dist = dx * dx + dy * dy;
 				if (!best.TryGetValue(key, out var b) || score > b.Item2 || score == b.Item2 && dist < b.Item3)
 					best[key] = (t, score, dist);
 			}
 			return best;
-		}
-
-		// For the tests: the layer's tiles no cell shows, at the given zoom (degrees per cell) and
-		// projection, by band of latitude (0-30, 30-60, 60-75, 75-90). A tile is shown when a cell
-		// near its center (the cell holding the center, or one of the eight around it) shows it;
-		// a cell farther away cannot, since cells show the tile nearest their center.
-		public static int[] TilesWithNoCellByLatitude(PlanetLayer layer, Projection p, double degreesPerCell)
-		{
-			WorldView v = WorldView.Centered(p, 0, degreesPerCell, 0, 0);
-			var best = Featured(v, layer);
-			var bands = new int[4];
-			for (int t = 0; t < layer.TilesCount; t++)
-			{
-				Vector2 ll = layer.LongLatOf(t);
-				(double c, double r) = v.CellOf(ll.x, ll.y);
-				int dc = (int)System.Math.Round(c), dr = (int)System.Math.Round(r);
-				bool shown = false;
-				for (int i = 0; i < 9 && !shown; i++)
-				{
-					// The center cell first, then its neighbors.
-					int k = (i + 4) % 9;
-					var cell = v.LongLatAt(dc + k % 3 - 1, dr + k / 3 - 1);
-					shown = cell != null && TileAt(v, layer, best, cell.Value.lon, cell.Value.lat) == t;
-				}
-				if (!shown)
-				{
-					float lat = Mathf.Abs(ll.y);
-					bands[lat < 30f ? 0 : lat < 60f ? 1 : lat < 75f ? 2 : 3]++;
-				}
-			}
-			return bands;
 		}
 
 		// A cell covers several tiles when zoomed out; one holding a world object stands for the
@@ -228,32 +199,44 @@ namespace ASCIIWorld
 			return t < 0 ? PlanetTile.Invalid : new PlanetTile(t, PlanetLayer.Selected);
 		}
 
-		// The selected layer's selectable world objects by cell, rebuilt each frame.
+		// The selected layer's selectable world objects, in vanilla's order, and by cell with
+		// caravans first, as vanilla prefers them under the mouse. Rebuilt each frame.
+		private static readonly List<(WorldObject o, int dc, int dr)> objects = new List<(WorldObject, int, int)>();
 		private static readonly Dictionary<(int, int), List<WorldObject>> objectCells = new Dictionary<(int, int), List<WorldObject>>();
+		private static readonly Stack<List<WorldObject>> spareLists = new Stack<List<WorldObject>>();
 		private static int objectsFrame = -1;
+
+		private static void EnsureObjects()
+		{
+			if (objectsFrame == Time.frameCount)
+				return;
+			objectsFrame = Time.frameCount;
+			objects.Clear();
+			foreach (List<WorldObject> l in objectCells.Values)
+			{
+				l.Clear();
+				spareLists.Push(l);
+			}
+			objectCells.Clear();
+			PlanetLayer layer = PlanetLayer.Selected;
+			foreach (WorldObject o in Find.WorldObjects.AllWorldObjects)
+			{
+				if (!o.Tile.Valid || o.Tile.Layer != layer || !o.SelectableNow)
+					continue;
+				(int dc, int dr) = CellOfTile(o.Tile);
+				objects.Add((o, dc, dr));
+				if (!objectCells.TryGetValue((dc, dr), out List<WorldObject> l))
+					objectCells[(dc, dr)] = l = spareLists.Count > 0 ? spareLists.Pop() : new List<WorldObject>();
+				if (o is Caravan)
+					l.Insert(0, o);
+				else
+					l.Add(o);
+			}
+		}
 
 		private static List<WorldObject> ObjectsIn(int dc, int dr)
 		{
-			if (objectsFrame != Time.frameCount)
-			{
-				objectsFrame = Time.frameCount;
-				foreach (List<WorldObject> l in objectCells.Values)
-					l.Clear();
-				PlanetLayer layer = PlanetLayer.Selected;
-				foreach (WorldObject o in Find.WorldObjects.AllWorldObjects)
-				{
-					if (!o.Tile.Valid || o.Tile.Layer != layer || !o.SelectableNow)
-						continue;
-					(int, int) c = CellOfTile(o.Tile);
-					if (!objectCells.TryGetValue(c, out List<WorldObject> l))
-						objectCells[c] = l = new List<WorldObject>();
-					// Caravans first, as vanilla prefers them under the mouse.
-					if (o is Caravan)
-						l.Insert(0, o);
-					else
-						l.Add(o);
-				}
-			}
+			EnsureObjects();
 			return objectCells.TryGetValue((dc, dr), out List<WorldObject> list) ? list : null;
 		}
 
@@ -270,8 +253,7 @@ namespace ASCIIWorld
 		private static (int dc, int dr) CellOfTile(PlanetTile tile)
 		{
 			Vector2 ll = tile.Layer.LongLatOf(tile);
-			(double c, double r) = View.CellOf(ll.x, ll.y);
-			return ((int)System.Math.Round(c), (int)System.Math.Round(r));
+			return View.NearestCell(ll.x, ll.y);
 		}
 
 		private static bool OnScreen(int dc, int dr) =>
@@ -301,7 +283,7 @@ namespace ASCIIWorld
 			int mouseId = mouse.Valid && mouse.Layer == layer && mouse != selected ? mouse.tileId : -1;
 			DrawTerrainCells(layer, selectedId, mouseId);
 			DrawPaths(layer);
-			DrawWorldObjects(layer);
+			DrawWorldObjects();
 			if (ASCIIWorldMod.Settings.worldLabels)
 				DrawLabels(layer);
 		}
@@ -326,23 +308,16 @@ namespace ASCIIWorld
 			LabelsDrawn = 0;
 			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			WorldView v = View;
-			var objects = new List<(WorldObject o, int dc, int dr)>();
-			foreach (WorldObject o in Find.WorldObjects.AllWorldObjects)
-			{
-				if (!o.Tile.Valid || o.Tile.Layer != layer || !o.SelectableNow)
-					continue;
-				(int dc, int dr) = CellOfTile(o.Tile);
-				if (!OnScreen(dc, dr))
-					continue;
-				objects.Add((o, dc, dr));
-				placedLabels.Add(CellRect(dc, dr));
-			}
+			EnsureObjects();
+			foreach ((WorldObject _, int dc, int dr) in objects)
+				if (OnScreen(dc, dr))
+					placedLabels.Add(CellRect(dc, dr));
 			if (v.DegreesPerCell <= ObjectLabelDegrees)
 			{
 				foreach ((WorldObject o, int dc, int dr) in objects)
 				{
 					string label = o.LabelCap;
-					if (label.NullOrEmpty() || o is Caravan)
+					if (label.NullOrEmpty() || o is Caravan || !OnScreen(dc, dr))
 						continue;
 					Rect r = CellRect(dc, dr);
 					var rect = new Rect(r.xMax, r.y, label.Length * w, cell);
@@ -363,8 +338,7 @@ namespace ASCIIWorld
 				if (span < label.Length / 2f || span > 2f * cols)
 					continue;
 				Vector2 ll = TileLookup.LongLat(f.drawCenter);
-				(double c, double r0) = v.CellOf(ll.x, ll.y);
-				int dc = (int)System.Math.Round(c), dr = (int)System.Math.Round(r0);
+				(int dc, int dr) = v.NearestCell(ll.x, ll.y);
 				if (!OnScreen(dc, dr))
 					continue;
 				Rect at = CellRect(dc, dr);
@@ -403,8 +377,11 @@ namespace ASCIIWorld
 			WorldView v = View;
 			float cell = UiGlyphs.CellSize;
 			int pixelsPerCell = Mathf.RoundToInt(cell * Prefs.UIScale);
-			var key = (v.Projection, v.CentralMeridian, v.DegreesPerCell, layer, Glyphs.Generation, UiGlyphs.SquareAtlas, pixelsPerCell);
+			var key = new WorldChunks.Key(v.Projection, v.CentralMeridian, v.DegreesPerCell, layer, Glyphs.Generation, UiGlyphs.SquareAtlas, pixelsPerCell);
 			(long x0, long y0) = v.PlaneCell(0, 0);
+			chunkLayer = layer;
+			chunkX0 = x0;
+			chunkY0 = y0;
 			(long left, long top) = v.PlaneCell(-col0, -row0);
 			(long right, long bottom) = v.PlaneCell(cols - col0 - 1, rows - row0);
 			(long cxFirst, long cyTop) = WorldChunks.ChunkOf(left, top);
@@ -414,11 +391,7 @@ namespace ASCIIWorld
 			for (long cy = cyTop; cy >= cyBottom; cy--)
 				for (long cx = cxFirst; cx <= cxLast; cx++)
 				{
-					Texture2D tex = WorldChunks.Get(key, (cx, cy), pixelsPerCell, (px, py) =>
-					{
-						int t = TileIn((int)(px - x0), (int)(y0 - py));
-						return t < 0 ? (Look?)null : WorldGlyphs.For(layer, t);
-					});
+					Texture2D tex = WorldChunks.Get(key, (cx, cy), pixelsPerCell, chunkLook);
 					int dc = (int)(cx * WorldChunks.Size - x0), dr = (int)(y0 - (cy * WorldChunks.Size + WorldChunks.Size - 1));
 					if (tex != null)
 					{
@@ -445,6 +418,15 @@ namespace ASCIIWorld
 						DrawCell(layer, dc, dr, t == selectedId ? Theme.ButtonDown : Theme.ButtonOver);
 				}
 		}
+
+		// The look of a plane cell, for the chunks this frame builds.
+		private static PlanetLayer chunkLayer;
+		private static long chunkX0, chunkY0;
+		private static readonly System.Func<long, long, Look?> chunkLook = (px, py) =>
+		{
+			int t = TileIn((int)(px - chunkX0), (int)(chunkY0 - py));
+			return t < 0 ? (Look?)null : WorldGlyphs.For(chunkLayer, t);
+		};
 
 		// One cell drawn through IMGUI, over bg when given.
 		private static void DrawCell(PlanetLayer layer, int dc, int dr, Color? bg)
@@ -525,16 +507,16 @@ namespace ASCIIWorld
 			return (label.Length > 0 ? label[0] : '?', color);
 		}
 
-		private static void DrawWorldObjects(PlanetLayer layer)
+		// The object a click there selects (ObjectsIn) shows in each cell.
+		private static void DrawWorldObjects()
 		{
-			foreach (WorldObject o in Find.WorldObjects.AllWorldObjects)
+			EnsureObjects();
+			foreach (KeyValuePair<(int dc, int dr), List<WorldObject>> e in objectCells)
 			{
-				if (!o.Tile.Valid || o.Tile.Layer != layer || !o.SelectableNow)
+				if (!OnScreen(e.Key.dc, e.Key.dr))
 					continue;
-				(int dc, int dr) = CellOfTile(o.Tile);
-				if (!OnScreen(dc, dr))
-					continue;
-				Rect r = CellRect(dc, dr);
+				WorldObject o = e.Value[0];
+				Rect r = CellRect(e.Key.dc, e.Key.dr);
 				(char glyph, Color color) = GlyphFor(o);
 				UiGlyphs.Fill(r, Find.WorldSelector.IsSelected(o) ? Theme.ButtonDown : (Color)Glyphs.BackgroundColor);
 				UiGlyphs.Square(r, glyph, color);
@@ -546,9 +528,8 @@ namespace ASCIIWorld
 			if (!Active)
 				return true;
 			Vector2 ll = TileLookup.LongLat(worldLoc);
-			(double c, double r) = View.CellOf(ll.x, ll.y);
-			Rect cell = CellRect((int)System.Math.Round(c), (int)System.Math.Round(r));
-			__result = cell.center;
+			(int dc, int dr) = View.NearestCell(ll.x, ll.y);
+			__result = CellRect(dc, dr).center;
 			return false;
 		}
 

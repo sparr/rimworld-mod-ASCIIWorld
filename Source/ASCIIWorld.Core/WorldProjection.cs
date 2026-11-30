@@ -147,6 +147,13 @@ namespace ASCIIWorld.Core
 
 		// The cell offset of a longitude and latitude, relative to the center, choosing the
 		// nearest copy when the map wraps.
+		// CellOf rounded to the cell holding the point.
+		public (int dc, int dr) NearestCell(double lon, double lat)
+		{
+			(double c, double r) = CellOf(lon, lat);
+			return ((int)Math.Round(c), (int)Math.Round(r));
+		}
+
 		public (double dc, double dr) CellOf(double lon, double lat)
 		{
 			(double x, double y) = WorldProjection.Forward(Projection, lon - CentralMeridian, lat);
