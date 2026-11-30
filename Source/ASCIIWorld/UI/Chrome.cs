@@ -101,18 +101,18 @@ namespace ASCIIWorld.Interface
 				return true;
 			float skill = p.skills.AverageOfRelevantSkillsFor(workDef);
 			Color c = skill < 4f ? Glyphs.Literal("Red", "B43C3C")
-				: skill <= 9f ? Glyphs.Literal("Brown", "B4823C")
-				: skill <= 14f ? Glyphs.Literal("LightGray", "B4B4B4")
-				: Glyphs.Literal("White", "FFFFFF");
+				: skill <= 9f ? Ink.Brown
+				: skill <= 14f ? Ink.LightGray
+				: Ink.White;
 			if (workDef.relevantSkills.Any() && skill <= 2f && p.workSettings.WorkIsActive(workDef))
-				c = Glyphs.Literal("LightRed", "FF5050");
+				c = Ink.LightRed;
 			UiGlyphs.Fill(rect, Theme.ButtonBg);
 			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
 			float y = UiGlyphs.Pixel(rect.center.y - h / 2f);
 			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.x), y, w, h), '[', c);
 			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), y, w, h), ']', c);
 			if (p.Ideo != null && p.Ideo.IsWorkTypeConsideredDangerous(workDef))
-				UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), UiGlyphs.Pixel(rect.y - h / 4f), w / 2f, h / 2f), '!', Glyphs.Literal("Yellow", "F0DC50"));
+				UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), UiGlyphs.Pixel(rect.y - h / 4f), w / 2f, h / 2f), '!', Ink.Yellow);
 			return false;
 		}
 

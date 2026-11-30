@@ -187,7 +187,7 @@ namespace ASCIIWorld.Interface
 			bool over = Mouse.IsOver(r);
 			bool disabled = c.Disabled;
 			if (parms.highLight)
-				UiGlyphs.Fill(r, Glyphs.Literal("Blue", "283C78"));
+				UiGlyphs.Fill(r, Theme.ButtonOver);
 			else if (over && !disabled)
 				UiGlyphs.Fill(r, Theme.ButtonOver);
 			bool dim = disabled || parms.lowLight;
@@ -208,8 +208,8 @@ namespace ASCIIWorld.Interface
 					Event.current.Use();
 				}
 			}
-			Color keyColor = dim ? Glyphs.Literal("DarkGray", "6E6E6E") : Glyphs.Literal("Yellow", "F0DC50");
-			Color labelColor = dim ? Glyphs.Literal("DarkGray", "6E6E6E") : Glyphs.Literal("White", "FFFFFF");
+			Color keyColor = dim ? Ink.DarkGray : Ink.Yellow;
+			Color labelColor = dim ? Ink.DarkGray : Ink.White;
 			UiGlyphs.Text(r.x + (3 - keyText.Length) * w, r.y, keyText, keyColor);
 			string text = RowText(c);
 			if (text.Length > labelWidth)

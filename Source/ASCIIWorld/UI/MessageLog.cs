@@ -135,7 +135,7 @@ namespace ASCIIWorld.Interface
 					Click(e);
 			}
 			if (scroll > 0)
-				UiGlyphs.Text(x0 + (chars - 2) * w, y0 + (lines - 1) * cell, UiGlyphs.LineDrawing ? "↓" : "v", Glyphs.Literal("Yellow", "F0DC50"));
+				UiGlyphs.Text(x0 + (chars - 2) * w, y0 + (lines - 1) * cell, UiGlyphs.LineDrawing ? "↓" : "v", Ink.Yellow);
 			GenUI.AbsorbClicksInRect(panel);
 			return false;
 		}

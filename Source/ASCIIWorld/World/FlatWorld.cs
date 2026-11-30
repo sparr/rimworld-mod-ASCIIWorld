@@ -485,14 +485,14 @@ namespace ASCIIWorld
 
 		private static void DrawPaths(PlanetLayer layer)
 		{
-			Color yellow = Glyphs.Literal("Yellow", "F0DC50");
+			Color yellow = Ink.Yellow;
 			foreach (WorldObject o in Find.WorldSelector.SelectedObjects)
 				if (o is Caravan c && c.pather != null && c.pather.Moving)
 					Trail(c.pather.curPath, layer, yellow);
 			WorldRoutePlanner planner = Find.WorldRoutePlanner;
 			if (planner.Active && routePaths.GetValue(planner) is List<WorldPath> paths)
 			{
-				Color cyan = Glyphs.Literal("LightCyan", "64DCDC");
+				Color cyan = Ink.LightCyan;
 				foreach (WorldPath p in paths)
 					Trail(p, layer, cyan);
 				foreach (RoutePlannerWaypoint w in planner.waypoints)
@@ -508,8 +508,8 @@ namespace ASCIIWorld
 		// objects their label's initial.
 		public static (char glyph, Color color) GlyphFor(WorldObject o)
 		{
-			Color color = o.Faction == null ? (Color)Glyphs.Literal("LightGray", "B4B4B4")
-				: o.Faction.IsPlayer ? (Color)Glyphs.Literal("White", "FFFFFF")
+			Color color = o.Faction == null ? (Color)Ink.LightGray
+				: o.Faction.IsPlayer ? (Color)Ink.White
 				: Glyphs.FromGame(o.Faction.Color);
 			switch (o)
 			{
@@ -518,9 +518,9 @@ namespace ASCIIWorld
 				case Caravan _:
 					return ('&', color);
 				case DestroyedSettlement _:
-					return ('%', Glyphs.Literal("DarkGray", "6E6E6E"));
+					return ('%', Ink.DarkGray);
 				case Site _:
-					return ('?', Glyphs.Literal("Yellow", "F0DC50"));
+					return ('?', Ink.Yellow);
 			}
 			string label = o.LabelShortCap ?? o.def?.label ?? "?";
 			return (label.Length > 0 ? label[0] : '?', color);

@@ -140,7 +140,7 @@ namespace ASCIIWorld.Interface
 					int critical = alerts.Count(al => al.Priority == AlertPriority.Critical);
 					y -= cell;
 					string text = critical > 0 ? $"! {alerts.Count} alerts, {critical} critical" : $"! {alerts.Count} alerts";
-					GridText.Row(right - cell / 2f, y, text, critical > 0 ? (Color)Glyphs.Literal("LightRed", "FF5050") : (Color)Glyphs.Literal("Yellow", "F0DC50"));
+					GridText.Row(right - cell / 2f, y, text, critical > 0 ? (Color)Ink.LightRed : (Color)Ink.Yellow);
 				}
 				// Game conditions keep vanilla's drawing, stacked above on whole rows.
 				GameConditionManager conditions = world ? Find.World.gameConditionManager : currentMap.gameConditionManager;
@@ -279,7 +279,7 @@ namespace ASCIIWorld.Interface
 				if (!blocked && Mouse.IsOver(r))
 					bg = Color.Lerp(bg, Color.white, 0.18f);
 				UiGlyphs.Fill(r, bg);
-				Color fg = blocked ? Glyphs.Literal("DarkGray", "6E6E6E") : lit ? Glyphs.Literal("White", "FFFFFF") : Glyphs.Literal("LightGray", "B4B4B4");
+				Color fg = blocked ? Ink.DarkGray : lit ? Ink.White : Ink.LightGray;
 				string label = labels[i];
 				UiGlyphs.Text(r.x + Mathf.Floor((4 - label.Length) / 2f) * w, r.y, label, fg);
 				string key = KeyPrefs.KeyPrefsData.GetBoundKeyCode(BindingFor(s), KeyPrefs.BindingSlot.A).ToStringReadable();

@@ -80,7 +80,7 @@ namespace ASCIIWorld.Interface
 			if (i >= 26)
 				return;
 			float w = UiGlyphs.CellSize / 2f;
-			Color c = disabled ? Glyphs.Literal("DarkGray", "6E6E6E") : Glyphs.Literal("Yellow", "F0DC50");
+			Color c = disabled ? Ink.DarkGray : Ink.Yellow;
 			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - 1.5f * w), UiGlyphs.Pixel(rect.center.y - UiGlyphs.CellSize / 2f), w, UiGlyphs.CellSize), (char)('a' + i), c);
 		}
 	}

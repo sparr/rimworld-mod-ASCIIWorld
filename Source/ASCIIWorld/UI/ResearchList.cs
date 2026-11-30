@@ -73,7 +73,7 @@ namespace ASCIIWorld.Interface
 			float colWidth = (chars + 2) * w;
 			if (Event.current.type == EventType.Repaint)
 				Rows.Clear();
-			Color dim = Glyphs.Literal("DarkGray", "6E6E6E");
+			Color dim = Ink.DarkGray;
 			for (int i = 0; i < lines.Count; i++)
 			{
 				int col = i / rowsPerColumn, row = i % rowsPerColumn;
@@ -83,7 +83,7 @@ namespace ASCIIWorld.Interface
 				(ResearchProjectDef p, string header) = lines[i];
 				if (p == null)
 				{
-					UiGlyphs.Text(r.x, r.y, header.Length > chars ? header.Substring(0, chars) : header, Glyphs.Literal("Yellow", "F0DC50"));
+					UiGlyphs.Text(r.x, r.y, header.Length > chars ? header.Substring(0, chars) : header, Ink.Yellow);
 					continue;
 				}
 				if (Event.current.type == EventType.Repaint)
@@ -96,21 +96,21 @@ namespace ASCIIWorld.Interface
 				else if (over)
 					UiGlyphs.Fill(r, Theme.ButtonOver);
 				else if (searching && match)
-					UiGlyphs.Fill(r, Glyphs.Literal("Blue", "283C78"));
+					UiGlyphs.Fill(r, Theme.ButtonOver);
 				bool line = UiGlyphs.LineDrawing;
-				(char mark, Color markColor) = p.IsFinished ? (line ? '√' : 'v', (Color)Glyphs.Literal("LightGreen", "64DC64"))
-					: current ? (line ? '►' : '>', (Color)Glyphs.Literal("LightCyan", "64DCDC"))
-					: p.CanStartNow ? (line ? '·' : '.', (Color)Glyphs.Literal("White", "FFFFFF"))
+				(char mark, Color markColor) = p.IsFinished ? (line ? '√' : 'v', (Color)Ink.LightGreen)
+					: current ? (line ? '►' : '>', (Color)Ink.LightCyan)
+					: p.CanStartNow ? (line ? '·' : '.', (Color)Ink.White)
 					: ('x', dim);
 				string amount = p.IsFinished ? "" : current || p.ProgressPercent > 0f ? $"{p.ProgressPercent * 100f:0}%" : $"{p.CostApparent:0}";
 				string name = p.LabelCap.RawText ?? p.defName;
 				int room = chars - 2 - amount.Length - 1;
 				if (name.Length > room)
 					name = name.Substring(0, Mathf.Max(0, room - 2)) + "..";
-				Color text = !match || !p.IsFinished && !p.CanStartNow && !current ? dim : Glyphs.Literal("White", "FFFFFF");
+				Color text = !match || !p.IsFinished && !p.CanStartNow && !current ? dim : Ink.White;
 				UiGlyphs.TextGlyph(new Rect(r.x, r.y, w, cell), mark, markColor);
 				UiGlyphs.Text(r.x + 2f * w, r.y, name, text);
-				UiGlyphs.Text(r.x + (chars - amount.Length) * w, r.y, amount, current ? (Color)Glyphs.Literal("LightCyan", "64DCDC") : dim);
+				UiGlyphs.Text(r.x + (chars - amount.Length) * w, r.y, amount, current ? (Color)Ink.LightCyan : dim);
 				if (over)
 				{
 					string needs = p.prerequisites != null && p.prerequisites.Count > 0 ? string.Join(", ", p.prerequisites.Select(q => q.LabelCap.RawText)) : "-";

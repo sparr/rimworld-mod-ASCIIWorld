@@ -31,6 +31,26 @@ namespace ASCIIWorld
 		public bool Marked;
 	}
 
+	// The colors code uses most, each a palette name and a truecolor value.
+	public static class Ink
+	{
+		private static readonly ColorSpec white = new ColorSpec("White", "FFFFFF"), yellow = new ColorSpec("Yellow", "F0DC50"),
+			darkGray = new ColorSpec("DarkGray", "6E6E6E"), lightGray = new ColorSpec("LightGray", "B4B4B4"),
+			lightGreen = new ColorSpec("LightGreen", "64DC64"), blue = new ColorSpec("Blue", "283C78"),
+			lightRed = new ColorSpec("LightRed", "FF5050"), lightCyan = new ColorSpec("LightCyan", "64DCDC"),
+			brown = new ColorSpec("Brown", "B4823C");
+
+		public static Color32 White => Glyphs.Literal(white);
+		public static Color32 Yellow => Glyphs.Literal(yellow);
+		public static Color32 DarkGray => Glyphs.Literal(darkGray);
+		public static Color32 LightGray => Glyphs.Literal(lightGray);
+		public static Color32 LightGreen => Glyphs.Literal(lightGreen);
+		public static Color32 Blue => Glyphs.Literal(blue);
+		public static Color32 LightRed => Glyphs.Literal(lightRed);
+		public static Color32 LightCyan => Glyphs.Literal(lightCyan);
+		public static Color32 Brown => Glyphs.Literal(brown);
+	}
+
 	// Classification of every def, color resolution, and the current atlas. Rebuilt when
 	// display options change.
 	[StaticConstructorOnStartup]
@@ -142,11 +162,17 @@ namespace ASCIIWorld
 			return c;
 		}
 
+		private static readonly Dictionary<(string ansi, string rgb), ColorSpec> literals = new Dictionary<(string, string), ColorSpec>();
+
+		// A color written in code, resolved under the current options and cached like a def's.
 		public static Color32 Literal(string ansi, string rgb, bool background = false)
 		{
-			ResolvedColor r = colors.Resolve(new ColorSpec(ansi, rgb), default, colorOptions, background);
-			return FactsBuilder.ToColor32(r.Rgb);
+			if (!literals.TryGetValue((ansi, rgb), out ColorSpec spec))
+				literals[(ansi, rgb)] = spec = new ColorSpec(ansi, rgb);
+			return Resolve(spec, null, null, background);
 		}
+
+		public static Color32 Literal(ColorSpec spec) => Resolve(spec, null, null, false);
 
 		// A color from the game (a faction's, say): itself in truecolor, the nearest palette color
 		// in 16 colors.
@@ -286,12 +312,12 @@ namespace ASCIIWorld
 			if (p.IsSlaveOfColony)
 				return Literal("LightMagenta", "C878F0");
 			if (p.Faction == player)
-				return Literal("White", "FFFFFF");
+				return Ink.White;
 			if (p.HostileTo(player))
-				return Literal("LightRed", "FF5050");
+				return Ink.LightRed;
 			if (p.Faction != null && p.Faction.PlayerRelationKind == FactionRelationKind.Ally || p.guest != null && p.guest.HostFaction == player)
 				return Literal("LightGreen", "50DC50");
-			return Literal("Yellow", "F0DC50");
+			return Ink.Yellow;
 		}
 
 		// Every classified def that fell back to its label's initial, for the dev-mode report.

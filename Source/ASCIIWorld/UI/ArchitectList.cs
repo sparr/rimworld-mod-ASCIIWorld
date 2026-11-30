@@ -125,10 +125,10 @@ namespace ASCIIWorld.Interface
 				else if (over && !disabled)
 					UiGlyphs.Fill(r, Theme.ButtonOver);
 				else if (searching && match)
-					UiGlyphs.Fill(r, Glyphs.Literal("Blue", "283C78"));
+					UiGlyphs.Fill(r, Theme.ButtonOver);
 				string key = KeyLabel(d);
-				Color keyColor = disabled || !match ? Glyphs.Literal("DarkGray", "6E6E6E") : Glyphs.Literal("Yellow", "F0DC50");
-				Color labelColor = disabled || !match ? Glyphs.Literal("DarkGray", "6E6E6E") : Glyphs.Literal("White", "FFFFFF");
+				Color keyColor = disabled || !match ? Ink.DarkGray : Ink.Yellow;
+				Color labelColor = disabled || !match ? Ink.DarkGray : Ink.White;
 				UiGlyphs.Text(r.x + (keyWidth - key.Length) * w, r.y, key, keyColor);
 				// The thing a build designator places, in its map glyph and colors.
 				if (d is Designator_Build b && b.PlacingDef != null)
@@ -139,7 +139,7 @@ namespace ASCIIWorld.Interface
 					{
 						var g = new Rect(r.x + (keyWidth + 1) * w, r.y, w, cell);
 						UiGlyphs.Fill(g, look.Bg);
-						UiGlyphs.TextGlyph(g, Core.Cp437.Char(look.Code), disabled || !match ? (Color)Glyphs.Literal("DarkGray", "6E6E6E") : (Color)look.Fg);
+						UiGlyphs.TextGlyph(g, Core.Cp437.Char(look.Code), disabled || !match ? (Color)Ink.DarkGray : (Color)look.Fg);
 					}
 				}
 				UiGlyphs.Text(r.x + (keyWidth + 3) * w, r.y, d.LabelCap, labelColor);

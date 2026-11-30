@@ -168,10 +168,10 @@ namespace ASCIIWorld
 				look.Code = Glyphs.Code(Glyphs.MapCp437 ? f.Glyph : f.Ascii);
 			if (f.Fg != null)
 			{
-				Color32 fg = Glyphs.Literal(f.Fg.ansi, f.Fg.rgb);
+				Color32 fg = Glyphs.Literal(f.Fg);
 				if (f.FgAlternate != null)
 				{
-					Color32 alt = Glyphs.Literal(f.FgAlternate.ansi, f.FgAlternate.rgb);
+					Color32 alt = Glyphs.Literal(f.FgAlternate);
 					if (SameHue(look.Fg, fg, alt))
 						fg = Brightness(look.Fg) >= (Brightness(fg) + Brightness(alt)) / 2 ? Darker(fg, alt) : Brighter(fg, alt);
 				}
@@ -180,7 +180,7 @@ namespace ASCIIWorld
 			if (f.Dim)
 				look.Fg = Glyphs.Sixteen ? Glyphs.Literal("DarkGray", "") : Glyphs.Dim(look.Fg, 0.55f);
 			if (f.Bg != null)
-				look.Bg = Glyphs.Literal(f.Bg.ansi, f.Bg.rgb, background: true);
+				look.Bg = Glyphs.Resolve(f.Bg, null, null, true);
 			if (f.Invert)
 			{
 				Color32 fg = look.Fg;

@@ -183,19 +183,19 @@ namespace ASCIIWorld.Interface
 			float cell = Cell, w = cell / 2f;
 			EdgeDeadZones.Add(rect);
 			bool selected = colonist.Dead ? Find.Selector.IsSelected(colonist.Corpse) : Find.Selector.IsSelected(colonist);
-			Color bg = selected ? Theme.ButtonDown : Mouse.IsOver(rect) ? Theme.ButtonOver : highlight ? Glyphs.Literal("Blue", "283C78") : (Color)Glyphs.BackgroundColor;
+			Color bg = selected ? Theme.ButtonDown : Mouse.IsOver(rect) ? Theme.ButtonOver : highlight ? Theme.ButtonOver : (Color)Glyphs.BackgroundColor;
 			UiGlyphs.FillToEdges(rect, bg);
 			float x = rect.x;
 			// The pawn's glyph, as on the map.
 			Look look = Glyphs.ForPawn(colonist);
 			char glyph = colonist.Dead ? '%' : '@';
-			Color glyphColor = colonist.Dead ? (Color)Glyphs.Literal("DarkGray", "6E6E6E") : (Color)look.Fg;
+			Color glyphColor = colonist.Dead ? (Color)Ink.DarkGray : (Color)look.Fg;
 			UiGlyphs.TextGlyph(new Rect(x, rect.y, w, cell), glyph, glyphColor);
 			x += 2f * w;
 			string name = colonist.LabelShortCap ?? "";
 			if (name.Length > 12)
 				name = name.Substring(0, 12);
-			UiGlyphs.Text(x, rect.y, name, Glyphs.Literal("White", "FFFFFF"));
+			UiGlyphs.Text(x, rect.y, name, Ink.White);
 			x += 13f * w;
 			// Mood as a bar of eight, colored by how close the pawn is to a break.
 			Need_Mood mood = colonist.needs?.mood;
@@ -203,16 +203,16 @@ namespace ASCIIWorld.Interface
 			{
 				float level = mood.CurLevelPercentage;
 				var breaker = colonist.mindState?.mentalBreaker;
-				Color c = breaker == null ? Glyphs.Literal("LightGray", "B4B4B4")
+				Color c = breaker == null ? Ink.LightGray
 					: level < breaker.BreakThresholdExtreme ? Glyphs.Literal("LightRed", "FF4040")
 					: level < breaker.BreakThresholdMajor ? Glyphs.Literal("Brown", "E08A30")
-					: level < breaker.BreakThresholdMinor ? Glyphs.Literal("Yellow", "F0DC50")
-					: Glyphs.Literal("LightGreen", "64DC64");
+					: level < breaker.BreakThresholdMinor ? Ink.Yellow
+					: Ink.LightGreen;
 				int filled = Mathf.Clamp(Mathf.RoundToInt(level * 8f), 0, 8);
 				Color bracket = Theme.ButtonBracket;
 				UiGlyphs.Text(x, rect.y, "[", bracket);
 				UiGlyphs.Text(x + w, rect.y, new string('#', filled), c);
-				UiGlyphs.Text(x + (1 + filled) * w, rect.y, new string('-', 8 - filled), Glyphs.Literal("DarkGray", "6E6E6E"));
+				UiGlyphs.Text(x + (1 + filled) * w, rect.y, new string('-', 8 - filled), Ink.DarkGray);
 				UiGlyphs.Text(x + 9f * w, rect.y, "]", bracket);
 			}
 			x += 11f * w;
@@ -220,7 +220,7 @@ namespace ASCIIWorld.Interface
 			int room = (int)((rect.xMax - x) / w);
 			if (job.Length > room)
 				job = job.Substring(0, Mathf.Max(0, room - 2)) + "..";
-			Color jobColor = colonist.InMentalState ? Glyphs.Literal("LightRed", "FF5050") : colonist.Downed || colonist.Dead ? Glyphs.Literal("Yellow", "F0DC50") : Glyphs.Literal("LightGray", "B4B4B4");
+			Color jobColor = colonist.InMentalState ? Ink.LightRed : colonist.Downed || colonist.Dead ? Ink.Yellow : Ink.LightGray;
 			UiGlyphs.Text(x, rect.y, job, jobColor);
 			return false;
 		}

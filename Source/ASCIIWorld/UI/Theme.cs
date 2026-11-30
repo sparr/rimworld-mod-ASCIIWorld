@@ -27,9 +27,9 @@ namespace ASCIIWorld.Interface
 		public static Color WindowBg => Glyphs.BackgroundColor;
 		public static Color WindowFrame => Glyphs.Literal("LightGray", "A8A8A8");
 		public static Color SectionBg => Glyphs.Sixteen ? (Color)Glyphs.BackgroundColor : new Color(0.07f, 0.07f, 0.07f, 1f);
-		public static Color SectionFrame => Glyphs.Literal("DarkGray", "6E6E6E");
+		public static Color SectionFrame => Ink.DarkGray;
 		public static Color ButtonBg => Glyphs.Sixteen ? (Color)Glyphs.BackgroundColor : new Color(0.1f, 0.1f, 0.1f, 1f);
-		public static Color ButtonOver => Glyphs.Literal("Blue", "283C78");
+		public static Color ButtonOver => Ink.Blue;
 		public static Color ButtonDown => Glyphs.Literal("Cyan", "2C7C8C");
 		public static Color ButtonBracket => Glyphs.Literal("LightGray", "A8A8A8");
 
@@ -107,7 +107,7 @@ namespace ASCIIWorld.Interface
 			if (!On)
 				return true;
 			UiGlyphs.Fill(rect, WindowBg);
-			UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, Glyphs.Literal("Brown", "B4823C"));
+			UiGlyphs.Frame(rect, UiGlyphs.Lines.Single, Ink.Brown);
 			return false;
 		}
 

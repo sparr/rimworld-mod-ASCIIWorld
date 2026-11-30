@@ -83,8 +83,8 @@ namespace ASCIIWorld.Interface
 			Vector3 light = new Vector3(-0.55f, 0.5f, 0.67f).normalized;
 			Color32 ocean = Glyphs.Literal("Blue", "2850B4"), oceanLit = Glyphs.Literal("LightBlue", "5A82E6");
 			Color32 land = Glyphs.Literal("Green", "3C8C3C"), landLit = Glyphs.Literal("LightGreen", "78C850");
-			Color32 desert = Glyphs.Literal("Brown", "B4823C"), ice = Glyphs.Literal("White", "F0F0F0");
-			Color32 dim = Glyphs.Literal("DarkGray", "505050"), mid = Glyphs.Literal("LightGray", "A0A0A0"), bright = Glyphs.Literal("White", "FFFFFF");
+			Color32 desert = Ink.Brown, ice = Glyphs.Literal("White", "F0F0F0");
+			Color32 dim = Glyphs.Literal("DarkGray", "505050"), mid = Glyphs.Literal("LightGray", "A0A0A0"), bright = Ink.White;
 			for (int y = 0; y < rows; y++)
 			{
 				for (int x = 0; x < cols; x++)
@@ -141,7 +141,7 @@ namespace ASCIIWorld.Interface
 			// Vanilla's title art has margins; the glyphs keep clear of the corner logo above.
 			float size = Mathf.Max(cell, Mathf.Floor(Mathf.Min(r.width * 0.8f / text.Length, r.height * 0.6f) / cell) * cell);
 			float x = UiGlyphs.Pixel(r.xMax - size * text.Length), y = UiGlyphs.Pixel(r.yMax - size);
-			Color fg = Glyphs.Literal("White", "FFFFFF");
+			Color fg = Ink.White;
 			fg.a = GUI.color.a;
 			for (int i = 0; i < text.Length; i++)
 				UiGlyphs.Square(new Rect(x + i * size, y, size, size), text[i], fg);

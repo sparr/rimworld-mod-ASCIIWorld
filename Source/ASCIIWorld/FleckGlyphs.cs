@@ -78,7 +78,7 @@ namespace ASCIIWorld
 				var look = new Look
 				{
 					Code = Glyphs.Code(glyph[0]),
-					Fg = Glyphs.Literal(s.Def.fg.ansi, s.Def.fg.rgb),
+					Fg = Glyphs.Literal(s.Def.fg),
 					Bg = Glyphs.BackgroundColor,
 				};
 				// Over the cell's mark (a zone, say), as other glyphs in the cell show.

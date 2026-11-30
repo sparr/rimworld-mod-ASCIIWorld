@@ -107,12 +107,12 @@ namespace ASCIIWorld
 			{
 				string label = biome?.LabelCap ?? "?";
 				look.Code = Glyphs.Code(label.Length > 0 ? label[0] : '?');
-				look.Fg = Glyphs.Literal("LightGray", "B4B4B4");
+				look.Fg = Ink.LightGray;
 			}
 			else
 			{
 				look.Code = Glyphs.Code(glyph[0]);
-				look.Fg = fg != null ? Glyphs.Resolve(fg, null, null, false) : Glyphs.Literal("LightGray", "B4B4B4");
+				look.Fg = fg != null ? Glyphs.Resolve(fg, null, null, false) : Ink.LightGray;
 			}
 			// Code 0 marks an empty cache slot; no glyph rule uses CP437 code 0 (the solid cell).
 			if (look.Code == 0)

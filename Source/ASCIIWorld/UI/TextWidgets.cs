@@ -102,9 +102,9 @@ namespace ASCIIWorld.Interface
 			painters[Widgets.CheckboxOnTex] = r =>
 			{
 				if (Small(r))
-					Centered(r, UiGlyphs.LineDrawing ? '√' : 'v', 1, Glyphs.Literal("LightGreen", "64DC64") * GUI.color);
+					Centered(r, UiGlyphs.LineDrawing ? '√' : 'v', 1, Ink.LightGreen * GUI.color);
 				else
-					Boxed(r, '[', 'x', ']', Glyphs.Literal("LightGreen", "64DC64"));
+					Boxed(r, '[', 'x', ']', Ink.LightGreen);
 			};
 			painters[Widgets.CheckboxOffTex] = r =>
 			{
@@ -126,7 +126,7 @@ namespace ASCIIWorld.Interface
 			// The chosen storyteller's highlight: a frame.
 			Texture2D storytellerHighlight = ContentFinder<Texture2D>.Get("UI/HeroArt/Storytellers/Highlight", reportFailure: false);
 			if (storytellerHighlight != null)
-				painters[storytellerHighlight] = r => UiGlyphs.Frame(r, UiGlyphs.Lines.Double, Glyphs.Literal("White", "FFFFFF"));
+				painters[storytellerHighlight] = r => UiGlyphs.Frame(r, UiGlyphs.Lines.Double, Ink.White);
 			// Schedule hours: the assignment's color with its initial, as the plan's one letter
 			// per hour. Wide rects (the assignment selector's buttons) keep only the color, since
 			// vanilla labels them.
@@ -139,13 +139,13 @@ namespace ASCIIWorld.Interface
 					c.a *= GUI.color.a;
 					UiGlyphs.Fill(r, c * new Color(0.55f, 0.55f, 0.55f, 1f));
 					if (r.width < 1.5f * UiGlyphs.CellSize && !def.LabelCap.NullOrEmpty())
-						Centered(r, char.ToUpperInvariant(def.LabelCap.RawText[0]), 1, Glyphs.Literal("White", "FFFFFF"));
+						Centered(r, char.ToUpperInvariant(def.LabelCap.RawText[0]), 1, Ink.White);
 				};
 			}
 			// The colonist bar's background, the same texture as a gizmo's.
 			painters[ColonistBar.BGTex] = r => Chrome.Gizmo(r, false, null);
 			painters[Widgets.CheckboxPartialTex] = r => Boxed(r, '[', '-', ']', Glyphs.Literal("Yellow", "E6D25A"));
-			painters[Widgets.RadioButOnTex] = r => Boxed(r, '(', '*', ')', Glyphs.Literal("LightGreen", "64DC64"));
+			painters[Widgets.RadioButOnTex] = r => Boxed(r, '(', '*', ')', Ink.LightGreen);
 			painters[Field("RadioButOffTex")] = r => Boxed(r, '(', ' ', ')', Color.clear);
 			painters[Field("SliderHandle")] = r => Centered(r, '█', 1, GUI.color);
 			painters[TexButton.CloseXSmall] = r => Centered(r, 'X', 1, Mouse.IsOver(r) ? Glyphs.Literal("LightRed", "FF6464") : GUI.color);
