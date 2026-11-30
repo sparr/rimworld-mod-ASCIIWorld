@@ -43,7 +43,7 @@ namespace ASCIIWorld.Interface
 			if (Mouse.IsOver(rect))
 				bg = Input.GetMouseButton(0) ? Theme.ButtonDown : Theme.ButtonOver;
 			UiGlyphs.Fill(rect, bg);
-			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			if (rect.width >= 2f * w && rect.height >= h * 0.75f)
 				UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), UiGlyphs.Pixel(rect.center.y - h / 2f), w, h),
 					UiGlyphs.LineDrawing ? '│' : '|', Theme.SectionFrame);
@@ -107,7 +107,7 @@ namespace ASCIIWorld.Interface
 			if (workDef.relevantSkills.Any() && skill <= 2f && p.workSettings.WorkIsActive(workDef))
 				c = Ink.LightRed;
 			UiGlyphs.Fill(rect, Theme.ButtonBg);
-			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			float y = UiGlyphs.Pixel(rect.center.y - h / 2f);
 			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.x), y, w, h), '[', c);
 			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), y, w, h), ']', c);

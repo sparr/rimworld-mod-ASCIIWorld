@@ -56,17 +56,16 @@ namespace ASCIIWorld.Interface
 				Event.current.mousePosition = __state.Value;
 		}
 
-		private static float Cell => UiGlyphs.CellSize;
 
 		// The letter rows drawn in the last repaint, for the in-game tests to click.
 		public static readonly List<(Letter letter, Rect rect)> LetterRows = new List<(Letter, Rect)>();
-		private static float Right => Mathf.Floor(UI.screenWidth / Cell) * Cell;
+		private static float Right => UiGlyphs.GridRight;
 
 		public static bool LettersPrefix(LetterStack __instance, float baseY)
 		{
 			if (!GridText.On)
 				return true;
-			float cell = Cell;
+			float cell = UiGlyphs.CellSize;
 			float y = UiGlyphs.SnapY(baseY);
 			if (Event.current.type == EventType.Repaint)
 				LetterRows.Clear();
@@ -96,7 +95,7 @@ namespace ASCIIWorld.Interface
 
 		private static void Row(Letter letter, float y)
 		{
-			float cell = Cell, w = cell / 2f, right = Right;
+			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth, right = Right;
 			var home = new Rect(right - LetterColumns * cell, y, LetterColumns * cell, cell);
 			bool over = Mouse.IsOver(home);
 			LetterDef def = letter.def;
@@ -175,14 +174,14 @@ namespace ASCIIWorld.Interface
 			if (!GridText.On)
 				return;
 			float line = Mathf.Max(1f, Text.LineHeightOf(GameFont.Small));
-			__result = Cell * Mathf.Max(1f, Mathf.Round(__result / line));
+			__result = UiGlyphs.CellSize * Mathf.Max(1f, Mathf.Round(__result / line));
 		}
 
 		public static bool AlertDrawAtPrefix(Alert __instance, float topY, ref Rect __result)
 		{
 			if (!GridText.On)
 				return true;
-			float cell = Cell;
+			float cell = UiGlyphs.CellSize;
 			var rect = new Rect(Right - AlertCells * cell, UiGlyphs.SnapY(topY), AlertCells * cell, __instance.Height);
 			EdgeDeadZones.Add(rect);
 			UiGlyphs.Fill(rect, Glyphs.BackgroundColor);

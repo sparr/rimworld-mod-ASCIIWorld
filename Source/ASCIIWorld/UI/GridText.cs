@@ -198,7 +198,7 @@ namespace ASCIIWorld.Interface
 			float h = UiGlyphs.CellSize;
 			// In the screen's bottom left corner: the first line rests on the main-button bar.
 			rect.x = 0f;
-			rect.y = UI.screenHeight - 35f - (line + 1) * h;
+			rect.y = UiGlyphs.BarTop - (line + 1) * h;
 			rect.height = h;
 			Color was = GUI.color;
 			GUI.color = new Color(was.r, was.g, was.b, 1f);
@@ -328,7 +328,7 @@ namespace ASCIIWorld.Interface
 			if (label.NullOrEmpty())
 				return;
 			string plain = label.IndexOf('<') >= 0 ? tagPattern.Replace(label, "") : label;
-			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			if (!AllCp437(plain))
 			{
 				TextAnchor was = Text.Anchor;
@@ -360,7 +360,7 @@ namespace ASCIIWorld.Interface
 				Widgets.Label(rect, label);
 				return;
 			}
-			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			List<List<(string text, Color color)>> lines = Layout(label, Mathf.FloorToInt((rect.width + w / 2f) / w), multiline);
 			if (lines == null || lines.Count * h > Mathf.Max(rect.height, h) + h / 2f)
 			{

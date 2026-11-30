@@ -168,7 +168,7 @@ namespace ASCIIWorld.Interface
 		// one in mark's color.
 		private static void Boxed(Rect r, char open, char mark, char close, Color markColor)
 		{
-			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			float scale = Mathf.Min(1f, r.width / (3f * w), r.height / h);
 			w *= scale;
 			h *= scale;
@@ -184,7 +184,7 @@ namespace ASCIIWorld.Interface
 		// n text glyphs of c, centered in r and scaled down to fit it.
 		private static void Centered(Rect r, char c, int n, Color color)
 		{
-			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			float scale = Mathf.Min(1f, r.width / (n * w), r.height / h);
 			w *= scale;
 			h *= scale;
@@ -225,7 +225,7 @@ namespace ASCIIWorld.Interface
 			}
 			if (atlas != sliderRail)
 				return true;
-			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			int n = Mathf.Max(1, Mathf.RoundToInt(rect.width / w));
 			float cw = rect.width / n;
 			char line = UiGlyphs.LineDrawing ? '─' : '-';
@@ -247,7 +247,7 @@ namespace ASCIIWorld.Interface
 				rect = rect.ContractedBy(3f);
 			}
 			__result = rect;
-			float w = UiGlyphs.CellSize / 2f;
+			float w = UiGlyphs.TextWidth;
 			int cells = Mathf.Max(1, Mathf.RoundToInt(rect.width / w));
 			float cw = rect.width / cells;
 			int filled = Mathf.Clamp(Mathf.RoundToInt(Mathf.Clamp01(fillPercent) * cells), 0, cells);

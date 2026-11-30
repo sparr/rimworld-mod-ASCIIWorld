@@ -56,7 +56,7 @@ namespace ASCIIWorld.Interface
 		// the main-button bar keep touching it. Draggable windows are left alone while the mouse
 		// button is down, so that a drag moves freely and snaps when it is let go.
 		// GenUI.DrawMouseAttachment's immediate window ID, as WindowStack stores it (negated).
-		private const int MouseAttachmentId = -34003428;
+		private const int MouseAttachmentId = -MouseAttachment.WindowId;
 		// LearningReadout's immediate window, likewise.
 		private const int LearningReadoutId = -76136312;
 
@@ -76,7 +76,7 @@ namespace ASCIIWorld.Interface
 				return;
 			}
 			Rect r = __instance.windowRect;
-			float w = UiGlyphs.CellSize / 2f, h = UiGlyphs.CellSize;
+			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			// Immediate windows (the learning helper, info boxes) are re-placed by vanilla every
 			// frame and drawn at vanilla's size, so only their position moves onto the grid;
 			// resizing them would clip what vanilla draws at their edges.

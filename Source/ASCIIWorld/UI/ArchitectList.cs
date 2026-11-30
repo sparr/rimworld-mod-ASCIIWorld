@@ -38,7 +38,7 @@ namespace ASCIIWorld.Interface
 		{
 			float h = UiGlyphs.CellSize;
 			float height = Mathf.Max(h, Mathf.Round(Window.WinHeight / h) * h);
-			return UiGlyphs.SnapY(UI.screenHeight - 35f) - height;
+			return UiGlyphs.SnapY(UiGlyphs.BarTop) - height;
 		}
 
 		// The info box above the architect window, on the grid, so it does not move when window
@@ -75,7 +75,7 @@ namespace ASCIIWorld.Interface
 			if (items.Count == 0)
 				return null;
 			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
-			float bottom = UiGlyphs.SnapY(UI.screenHeight - 35f);
+			float bottom = UiGlyphs.SnapY(UiGlyphs.BarTop);
 			int maxRows = Mathf.Max(4, Mathf.FloorToInt((bottom - ArchitectCategoryTab.InfoRect.y) / cell) - 2);
 			int rows = Mathf.Min(items.Count, maxRows), cols = Mathf.CeilToInt(items.Count / (float)rows);
 			int keyWidth = Mathf.Max(1, items.Max(KeyLength));

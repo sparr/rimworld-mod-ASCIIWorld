@@ -79,9 +79,9 @@ namespace ASCIIWorld.Interface
 			int i = drawing++;
 			if (i >= 26)
 				return;
-			float w = UiGlyphs.CellSize / 2f;
+			float w = UiGlyphs.TextWidth;
 			Color c = disabled ? Ink.DarkGray : Ink.Yellow;
-			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - 1.5f * w), UiGlyphs.Pixel(rect.center.y - UiGlyphs.CellSize / 2f), w, UiGlyphs.CellSize), (char)('a' + i), c);
+			UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - 1.5f * w), UiGlyphs.Pixel(rect.center.y - UiGlyphs.TextWidth), w, UiGlyphs.CellSize), (char)('a' + i), c);
 		}
 	}
 }

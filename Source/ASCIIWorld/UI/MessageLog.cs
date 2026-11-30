@@ -71,7 +71,6 @@ namespace ASCIIWorld.Interface
 			Add(new Entry { Text = let.Label, Letter = let, Color = c, RealTime = Time.realtimeSinceStartup });
 		}
 
-		private static float Cell => UiGlyphs.CellSize;
 
 		public static bool MessagesDoGUIPrefix()
 		{
@@ -81,7 +80,7 @@ namespace ASCIIWorld.Interface
 			// resource readout there for.
 			if (history.Count == 0 || Find.MainTabsRoot.OpenTab == MainButtonDefOf.Menu)
 				return false;
-			float cell = Cell, w = cell / 2f;
+			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			float x0 = Mathf.Ceil(Messages.MessagesTopLeftStandard.x / w) * w;
 			float y0 = UiGlyphs.OriginY;
 			if (Find.ActiveLesson.ActiveLessonVisible)

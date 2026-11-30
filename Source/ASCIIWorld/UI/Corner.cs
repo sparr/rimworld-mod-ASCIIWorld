@@ -49,7 +49,6 @@ namespace ASCIIWorld.Interface
 			p.Patch(typeof(WidgetRow), nameof(WidgetRow.ButtonIcon), prefix: nameof(ButtonIconPrefix));
 		}
 
-		private static float Cell => UiGlyphs.CellSize;
 
 		// What the last repaint drew, for the in-game tests to click.
 		public static readonly List<(Texture2D tex, Rect rect)> Toggles = new List<(Texture2D, Rect)>();
@@ -78,12 +77,12 @@ namespace ASCIIWorld.Interface
 
 		private static void Layout(WidgetRow row, bool world, GlobalControls map)
 		{
-			float cell = Cell;
+			float cell = UiGlyphs.CellSize;
 			bool playing = Current.ProgramState == ProgramState.Playing;
-			right = Mathf.Floor(UI.screenWidth / cell) * cell;
+			right = UiGlyphs.GridRight;
 			// A grid row (UiGlyphs.OriginY): the top of the main-button bar, or the screen's
 			// bottom when there is no bar.
-			bottom = playing ? UI.screenHeight - 35f : UiGlyphs.SnapY(UI.screenHeight - cell / 2f);
+			bottom = playing ? UiGlyphs.BarTop : UiGlyphs.SnapY(UI.screenHeight - cell / 2f);
 			float left = right - Columns * cell;
 			if (lastTop < 0f)
 				lastTop = bottom - 10f * cell;
@@ -207,7 +206,7 @@ namespace ASCIIWorld.Interface
 		{
 			int col = cellIndex % PerRow, row = cellIndex / PerRow;
 			cellIndex++;
-			float size = ToggleSize * Cell;
+			float size = ToggleSize * UiGlyphs.CellSize;
 			return new Rect(right - (col + 1) * size, bottom - (row + 1) * size, size, size);
 		}
 
@@ -267,7 +266,7 @@ namespace ASCIIWorld.Interface
 			TimeSpeed current = tm.ForcePaused ? TimeSpeed.Paused : tm.CurTimeSpeed;
 			bool box = UiGlyphs.LineDrawing;
 			string[] labels = box ? new[] { "║", "►", "►►", "►►►" } : new[] { "|", ">", ">>", ">>>" };
-			float cell = Cell, w = cell / 2f;
+			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			for (int i = 0; i < speeds.Length; i++)
 			{
 				TimeSpeed s = speeds[i];

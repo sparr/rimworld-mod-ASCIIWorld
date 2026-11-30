@@ -47,7 +47,6 @@ namespace ASCIIWorld
 			p.Patch(typeof(WorldObjectSelectionUtility), nameof(WorldObjectSelectionUtility.DistanceToMouse), prefix: nameof(DistanceToMousePrefix));
 		}
 
-		private static float Cell => UiGlyphs.CellSize;
 
 		public static bool SkipWhenActive() => !Active;
 
@@ -75,7 +74,7 @@ namespace ASCIIWorld
 							meridian = t.Layer.LongLatOf(t).x;
 					}
 					view = WorldView.Centered(ASCIIWorldMod.Settings.worldProjection, meridian, Levels[Level], look.x, look.y);
-					float cell = Cell;
+					float cell = UiGlyphs.CellSize;
 					cols = Mathf.CeilToInt(UI.screenWidth / cell);
 					rows = Mathf.CeilToInt((UI.screenHeight - UiGlyphs.OriginY) / cell) + 1;
 					col0 = cols / 2;
@@ -88,14 +87,14 @@ namespace ASCIIWorld
 		// A cell's screen rect, from its offset to the center cell.
 		private static Rect CellRect(int dc, int dr)
 		{
-			float cell = Cell;
+			float cell = UiGlyphs.CellSize;
 			return new Rect((col0 + dc) * cell, UiGlyphs.OriginY + (row0 + dr) * cell - cell, cell, cell);
 		}
 
 		// The cell offset under a UI position (top left origin).
 		private static (int dc, int dr) CellAt(Vector2 ui)
 		{
-			float cell = Cell;
+			float cell = UiGlyphs.CellSize;
 			return (Mathf.FloorToInt(ui.x / cell) - col0, Mathf.FloorToInt((ui.y - UiGlyphs.OriginY + cell) / cell) - row0);
 		}
 
@@ -325,7 +324,7 @@ namespace ASCIIWorld
 		{
 			placedLabels.Clear();
 			LabelsDrawn = 0;
-			float cell = Cell, w = cell / 2f;
+			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			WorldView v = View;
 			var objects = new List<(WorldObject o, int dc, int dr)>();
 			foreach (WorldObject o in Find.WorldObjects.AllWorldObjects)
@@ -402,7 +401,7 @@ namespace ASCIIWorld
 		{
 			UiGlyphs.Fill(new Rect(0f, 0f, UI.screenWidth, UI.screenHeight), Glyphs.BackgroundColor);
 			WorldView v = View;
-			float cell = Cell;
+			float cell = UiGlyphs.CellSize;
 			int pixelsPerCell = Mathf.RoundToInt(cell * Prefs.UIScale);
 			var key = (v.Projection, v.CentralMeridian, v.DegreesPerCell, layer, Glyphs.Generation, UiGlyphs.SquareAtlas, pixelsPerCell);
 			(long x0, long y0) = v.PlaneCell(0, 0);
@@ -557,7 +556,7 @@ namespace ASCIIWorld
 		{
 			if (!Active)
 				return true;
-			__result = Cell;
+			__result = UiGlyphs.CellSize;
 			return false;
 		}
 

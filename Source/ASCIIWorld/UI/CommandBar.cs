@@ -53,8 +53,7 @@ namespace ASCIIWorld.Interface
 				(gizmoOnGUIShrunk, AccessTools.Method(typeof(CommandBar), nameof(OnGUIShrunk))),
 				(absorbClicks, AccessTools.Method(typeof(CommandBar), nameof(Absorb))));
 
-		private static float Cell => UiGlyphs.CellSize;
-		private static float Bottom => UI.screenHeight - 35f;
+		private static float Bottom => UiGlyphs.BarTop;
 
 		private static bool IsRow(Gizmo g)
 		{
@@ -75,7 +74,7 @@ namespace ASCIIWorld.Interface
 			drawing = On && Event.current.type != EventType.Layout;
 			if (!drawing)
 				return;
-			float w = Cell / 2f;
+			float w = UiGlyphs.TextWidth;
 			CommandBar.startX = Mathf.Ceil(startX / w) * w;
 			rowIndex = 0;
 			if (Event.current.type == EventType.Repaint)
@@ -109,7 +108,7 @@ namespace ASCIIWorld.Interface
 
 		private static Rect Panel(int rows, int cols)
 		{
-			float cell = Cell, w = cell / 2f;
+			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			return new Rect(startX, Bottom - (rows + 2) * cell, cols * lastColumnWidth + 2f * w, (rows + 2) * cell);
 		}
 
@@ -147,7 +146,7 @@ namespace ASCIIWorld.Interface
 			// A gizmo that draws itself: its own drawing in the next slot to the right.
 			float width = g.GetWidth(maxWidth);
 			var pos = new Vector2(slotX, Bottom - 75f);
-			slotX += width + Cell / 2f;
+			slotX += width + UiGlyphs.TextWidth;
 			GizmoResult result = g.GizmoOnGUI(pos, maxWidth, parms);
 			GenUI.AbsorbClicksInRect(new Rect(pos.x, pos.y, width, 75f));
 			return result;
@@ -155,7 +154,7 @@ namespace ASCIIWorld.Interface
 
 		private static GizmoResult Row(Command c, GizmoRenderParms parms)
 		{
-			float cell = Cell, w = cell / 2f;
+			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			int i = rowIndex++;
 			int rows = lastRows;
 			int col = i / MaxRows, row = i % MaxRows;

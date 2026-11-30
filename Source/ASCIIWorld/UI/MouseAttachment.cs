@@ -15,7 +15,7 @@ namespace ASCIIWorld.Interface
 	public static class MouseAttachment
 	{
 		// GenUI.DrawMouseAttachment's immediate window.
-		private const int WindowId = 34003428;
+		public const int WindowId = 34003428;
 		private static readonly Vector2 Hotspot = new Vector2(3f, 3f);
 
 		private static bool suppressWindow;

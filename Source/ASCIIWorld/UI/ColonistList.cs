@@ -39,8 +39,7 @@ namespace ASCIIWorld.Interface
 			p.Patch(typeof(ColonistBar), nameof(ColonistBar.ColonistBarOnGUI), prefix: nameof(ColonistBarOnGUIPrefix), transpiler: nameof(Transpiler));
 		}
 
-		private static float Cell => UiGlyphs.CellSize;
-		private static Vector2 RowSize => new Vector2(RowChars * Cell / 2f, Cell);
+		private static Vector2 RowSize => new Vector2(RowChars * UiGlyphs.TextWidth, UiGlyphs.CellSize);
 
 		// Re-lay the bar when the list is switched on or off.
 		public static void ColonistBarOnGUIPrefix(ColonistBar __instance)
@@ -99,7 +98,7 @@ namespace ASCIIWorld.Interface
 				slots.Add((i, entries[i].group));
 			}
 			Vector2 size = RowSize;
-			float cell = Cell, w = cell / 2f;
+			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			int columns = Mathf.Max(1, Mathf.CeilToInt(slots.Count / (float)RowsPerColumn));
 			float width = columns * size.x + (columns - 1) * cell;
 			float x0 = Mathf.Round((UI.screenWidth - width) / 2f / w) * w;
@@ -172,7 +171,7 @@ namespace ASCIIWorld.Interface
 		{
 			if (!On)
 				return true;
-			float cell = Cell, w = cell / 2f;
+			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
 			EdgeDeadZones.Add(rect);
 			bool selected = colonist.Dead ? Find.Selector.IsSelected(colonist.Corpse) : Find.Selector.IsSelected(colonist);
 			Color bg = selected ? Theme.ButtonDown : Mouse.IsOver(rect) ? Theme.ButtonOver : highlight ? Theme.ButtonOver : (Color)Glyphs.BackgroundColor;

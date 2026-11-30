@@ -31,7 +31,13 @@ namespace ASCIIWorld.Interface
 		// The grid's rows start where they meet the top of vanilla's main-button bar (35 units
 		// above the screen's bottom), so that windows, panels, and readouts resting on the bar
 		// line up with the rest of the grid. Columns start at the screen's left edge.
-		public static float OriginY => Mathf.Repeat(UI.screenHeight - 35f, CellSize);
+		public static float OriginY => Mathf.Repeat(BarTop, CellSize);
+
+		// The top of vanilla's main-button bar, which is 35 units tall.
+		public static float BarTop => UI.screenHeight - 35f;
+
+		// The right edge of the grid's last whole column.
+		public static float GridRight => Mathf.Floor(UI.screenWidth / CellSize) * CellSize;
 
 		// y rounded to a grid row.
 		public static float SnapY(float y) => Mathf.Round((y - OriginY) / CellSize) * CellSize + OriginY;
@@ -104,7 +110,7 @@ namespace ASCIIWorld.Interface
 		{
 			if (!Ready || s == null)
 				return;
-			float w = CellSize / 2f, h = CellSize;
+			float w = TextWidth, h = CellSize;
 			Color was = GUI.color;
 			GUI.color = color;
 			for (int i = 0; i < s.Length; i++)
@@ -219,7 +225,7 @@ namespace ASCIIWorld.Interface
 				for (int x = cw - 1; x >= 0 && right < 0; x--)
 					for (int y = 0; y < chh; y++)
 						if (Ink(vc, x, y)) { right = cw - 1 - x; break; }
-				float sx = CellSize / 2f / cw, sy = CellSize / chh;
+				float sx = TextWidth / cw, sy = CellSize / chh;
 				v = new Vector4(Pixel(Mathf.Max(0, left) * sx), Pixel(Mathf.Max(0, top) * sy), Pixel(Mathf.Max(0, right) * sx), Pixel(Mathf.Max(0, bottom) * sy));
 			}
 			inkMargins[(text, hz, vt)] = v;
@@ -236,7 +242,7 @@ namespace ASCIIWorld.Interface
 		{
 			if (!Ready)
 				return;
-			float w = CellSize / 2f, h = CellSize;
+			float w = TextWidth, h = CellSize;
 			bool box = LineDrawing;
 			bool dbl = lines == Lines.Double;
 			char hz = box ? (dbl ? '═' : '─') : '-';

@@ -193,7 +193,7 @@ namespace ASCIIWorld.Interface
 				Color fill = (Color)e.Look.Fg * 0.45f;
 				fill.a = GUI.color.a;
 				UiGlyphs.Fill(r, fill);
-				float w = UiGlyphs.CellSize / 2f;
+				float w = UiGlyphs.TextWidth;
 				UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(r.x + 2f), UiGlyphs.Pixel(r.y), w, UiGlyphs.CellSize), e.Glyph, Tinted(e.Look.Fg, dim));
 			}
 			else if (e.Text != null)
