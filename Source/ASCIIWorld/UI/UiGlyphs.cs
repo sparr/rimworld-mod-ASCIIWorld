@@ -1,4 +1,4 @@
-using System.IO;
+using System.Collections.Generic;
 using ASCIIWorld.Core;
 using UnityEngine;
 using Verse;
@@ -13,7 +13,7 @@ namespace ASCIIWorld.Interface
 	{
 		private static Texture2D square, text;
 		private static FontSetDef loadedFor;
-		private static SquareVariant loadedVariant;
+		private static int loadedGeneration = -1;
 
 		// UI units per cell: 16 screen pixels at UI scale 1, times the whole-number scale nearest
 		// the UI scale, so bitmap glyphs stay pixel perfect.
@@ -40,56 +40,53 @@ namespace ASCIIWorld.Interface
 			}
 		}
 
+		// The interface font set and its square variant come from the display options, which
+		// change only through Glyphs.Rebuild. Before its first rebuild (generation 0) the defs
+		// may not be loaded yet, so nothing is kept.
 		private static void EnsureLoaded()
 		{
+			if (loadedGeneration == GlyphsState.Generation && loadedGeneration > 0)
+				return;
+			loadedGeneration = GlyphsState.Generation;
 			DisplayOptions o = ASCIIWorldMod.Settings.display;
 			FontSetDef set = o.InterfaceFontSetDef;
-			SquareVariant v = o.EffectiveSquareVariantFor(set);
-			if (set == loadedFor && v == loadedVariant && square != null)
-				return;
 			loadedFor = set;
-			loadedVariant = v;
-			square = Load(set, set?.Square(v)?.path, set?.Bitmap ?? true);
-			text = Load(set, set?.text?.path, set?.Bitmap ?? true);
+			square = Load(set, set?.Square(o.EffectiveSquareVariantFor(set))?.path);
+			text = Load(set, set?.text?.path);
 		}
 
-		private static Texture2D Load(FontSetDef set, string relative, bool bitmap)
+		private static Texture2D Load(FontSetDef set, string relative)
 		{
 			string path = relative != null ? set.ResolvePath(relative) : null;
-			if (path == null)
-				return null;
-			var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-			tex.LoadImage(File.ReadAllBytes(path));
-			tex.filterMode = bitmap ? FilterMode.Point : FilterMode.Bilinear;
-			tex.wrapMode = TextureWrapMode.Clamp;
-			tex.Apply(false, false);
-			return tex;
+			return path != null ? AtlasTextures.Load(path, set.Bitmap) : null;
 		}
 
 		private static Rect Uv(int code) =>
 			new Rect((code & 15) / 16f, 1f - ((code >> 4) + 1) / 16f, 1f / 16f, 1f / 16f);
 
 		// One square glyph filling r.
-		public static void Square(Rect r, char c, Color color)
-		{
-			if (!Ready)
-				return;
-			Color was = GUI.color;
-			GUI.color = color;
-			if (!DrawEnlarged(r, square, Cp437.CodeOrQuestion(c), color))
-				GUI.DrawTextureWithTexCoords(r, square, Uv(Cp437.CodeOrQuestion(c)));
-			GUI.color = was;
-		}
+		public static void Square(Rect r, char c, Color color) => SquareCode(r, Cp437.CodeOrQuestion(c), color);
 
 		// One square glyph by CP437 code, filling r.
 		public static void SquareCode(Rect r, int code, Color color)
 		{
-			if (!Ready)
-				return;
+			if (Ready)
+				Glyph(r, square, code, color);
+		}
+
+		// One half-width text glyph filling r.
+		public static void TextGlyph(Rect r, char c, Color color)
+		{
+			if (Ready)
+				Glyph(r, text, Cp437.CodeOrQuestion(c), color);
+		}
+
+		private static void Glyph(Rect r, Texture2D atlas, int code, Color color)
+		{
 			Color was = GUI.color;
 			GUI.color = color;
-			if (!DrawEnlarged(r, square, code, color))
-				GUI.DrawTextureWithTexCoords(r, square, Uv(code));
+			if (!DrawEnlarged(r, atlas, code, color))
+				GUI.DrawTextureWithTexCoords(r, atlas, Uv(code));
 			GUI.color = was;
 		}
 
@@ -135,22 +132,7 @@ namespace ASCIIWorld.Interface
 		// pixel boundaries leave no gaps between point-sampled cells.
 		public static float Pixel(float ui) => Mathf.Round(ui * Prefs.UIScale) / Prefs.UIScale;
 
-		// One half-width text glyph filling r.
-		public static void TextGlyph(Rect r, char c, Color color)
-		{
-			if (!Ready)
-				return;
-			Color was = GUI.color;
-			GUI.color = color;
-			if (!DrawEnlarged(r, text, Cp437.CodeOrQuestion(c), color))
-				GUI.DrawTextureWithTexCoords(r, text, Uv(Cp437.CodeOrQuestion(c)));
-			GUI.color = was;
-		}
-
-		private static readonly System.Collections.Generic.Dictionary<(Texture2D, int), System.Collections.Generic.List<RectInt>> inkRuns =
-			new System.Collections.Generic.Dictionary<(Texture2D, int), System.Collections.Generic.List<RectInt>>();
-		private static readonly System.Collections.Generic.Dictionary<Texture2D, Color32[]> atlasPixels =
-			new System.Collections.Generic.Dictionary<Texture2D, Color32[]>();
+		private static readonly Dictionary<(Texture2D, int), List<RectInt>> inkRuns = new Dictionary<(Texture2D, int), List<RectInt>>();
 
 		// A bitmap glyph drawn larger than its atlas cell, as solid rectangles: one per run of
 		// ink texels in a row, with edges on whole pixels. 1.7's interface drawing samples every
@@ -165,28 +147,16 @@ namespace ASCIIWorld.Interface
 				return false;
 			if (!inkRuns.TryGetValue((tex, code), out var runs))
 			{
-				if (!atlasPixels.TryGetValue(tex, out Color32[] px))
-				{
-					try
-					{
-						px = tex.GetPixels32();
-					}
-					catch (System.Exception)
-					{
-						px = null;
-					}
-					atlasPixels[tex] = px;
-				}
-				runs = new System.Collections.Generic.List<RectInt>();
+				Color32[] px = AtlasTextures.Pixels(tex);
+				runs = new List<RectInt>();
 				if (px != null)
 				{
 					for (int y = 0; y < ch; y++)
 					{
-						int row = ((15 - (code >> 4)) * ch + (ch - 1 - y)) * tex.width + (code & 15) * cw;
 						int start = -1;
 						for (int x = 0; x <= cw; x++)
 						{
-							bool ink = x < cw && px[row + x].a >= 128;
+							bool ink = x < cw && AtlasTextures.Texel(px, tex, code, x, ch - 1 - y) >= 128;
 							if (ink && start < 0)
 								start = x;
 							else if (!ink && start >= 0)
@@ -210,22 +180,21 @@ namespace ASCIIWorld.Interface
 			return true;
 		}
 
-		private static readonly System.Collections.Generic.Dictionary<(Texture2D, char, char), Vector4> inkMargins =
-			new System.Collections.Generic.Dictionary<(Texture2D, char, char), Vector4>();
+		private static readonly Dictionary<(Texture2D, char, char), Vector4> inkMargins = new Dictionary<(Texture2D, char, char), Vector4>();
 
 		// The blank margins, in UI units, between a text glyph cell's edges and the ink of a
 		// horizontal line glyph (top and bottom) and of a vertical one (left and right): x left,
-		// y top, z right, w bottom.
+		// y top, z right, w bottom. An unreadable atlas keeps the frame inside r.
 		private static Vector4 InkMargins(char hz, char vt)
 		{
 			if (inkMargins.TryGetValue((text, hz, vt), out Vector4 v))
 				return v;
 			v = Vector4.zero;
-			try
+			Color32[] px = AtlasTextures.Pixels(text);
+			if (px != null)
 			{
 				int cw = text.width / 16, chh = text.height / 16;
-				Color32[] px = text.GetPixels32();
-				bool Ink(int code, int x, int y) => px[((15 - (code >> 4)) * chh + y) * text.width + (code & 15) * cw + x].a >= 128;
+				bool Ink(int code, int x, int y) => AtlasTextures.Texel(px, text, code, x, y) >= 128;
 				int hc = Cp437.CodeOrQuestion(hz), vc = Cp437.CodeOrQuestion(vt);
 				// Texture rows count up from the bottom of the cell.
 				int top = -1, bottom = -1, left = -1, right = -1;
@@ -243,10 +212,6 @@ namespace ASCIIWorld.Interface
 						if (Ink(vc, x, y)) { right = cw - 1 - x; break; }
 				float sx = CellSize / 2f / cw, sy = CellSize / chh;
 				v = new Vector4(Pixel(Mathf.Max(0, left) * sx), Pixel(Mathf.Max(0, top) * sy), Pixel(Mathf.Max(0, right) * sx), Pixel(Mathf.Max(0, bottom) * sy));
-			}
-			catch (UnityException)
-			{
-				// An unreadable atlas keeps the frame inside r.
 			}
 			inkMargins[(text, hz, vt)] = v;
 			return v;

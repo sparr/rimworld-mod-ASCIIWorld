@@ -57,7 +57,9 @@ namespace ASCIIWorld.Interface
 		private static void Compose(int cols, int rows, Texture2D atlas)
 		{
 			int px = atlas.width / 16;
-			Color32[] glyphs = atlas.GetPixels32();
+			Color32[] glyphs = AtlasTextures.Pixels(atlas);
+			if (glyphs == null)
+				return;
 			Color32 ground = Glyphs.BackgroundColor;
 			var pixels = new Color32[cols * px * rows * px];
 			for (int i = 0; i < pixels.Length; i++)
@@ -66,17 +68,12 @@ namespace ASCIIWorld.Interface
 			// Rows count down from the top of the screen; textures count up from the bottom.
 			void Put(int cx, int cy, char c, Color32 fg)
 			{
-				int code = Cp437Code(c);
-				int gx = (code & 15) * px, gy = (15 - (code >> 4)) * px;
+				int code = Glyphs.Code(c);
 				int ox = cx * px, oy = (rows - 1 - cy) * px;
 				for (int y = 0; y < px; y++)
 					for (int x = 0; x < px; x++)
-					{
-						byte a = glyphs[(gy + y) * atlas.width + gx + x].a;
-						if (a < 128)
-							continue;
-						pixels[(oy + y) * cols * px + ox + x] = fg;
-					}
+						if (AtlasTextures.Texel(glyphs, atlas, code, x, y) >= 128)
+							pixels[(oy + y) * cols * px + ox + x] = fg;
 			}
 
 			float pcx = cols * 0.36f, pcy = rows * 0.55f, radius = rows * 0.36f;
@@ -130,8 +127,6 @@ namespace ASCIIWorld.Interface
 			composedFor = Glyphs.Generation;
 			composedAtlas = atlas;
 		}
-
-		private static int Cp437Code(char c) => Glyphs.Code(c);
 
 		// The title in square glyphs, as large as fits the title's rect in whole cells.
 		private static void Title(Rect r)

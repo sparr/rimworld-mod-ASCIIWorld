@@ -163,20 +163,17 @@ namespace ASCIIWorld.Interface
 			for (int y = 0; y < baseHeight; y++)
 				for (int x = 0; x < baseWidth; x++)
 					px[Index(x, y)] = basePixels[(baseHeight - 1 - y) * baseWidth + x];
-			Color32[] atlasPx = AtlasPixels(atlas);
-			int cell = atlas.width / 16;
-			int ax = (look.Code & 15) * cell, ay = (15 - (look.Code >> 4)) * cell;
+			Color32[] atlasPx = AtlasTextures.Pixels(atlas);
+			if (atlasPx == null)
+				return null;
 			Color32 ground = Glyphs.BackgroundColor;
 			bool fillBg = look.Bg.r != ground.r || look.Bg.g != ground.g || look.Bg.b != ground.b;
 			for (int y = 0; y < gs; y++)
 			{
-				int ty = Mathf.Min(cell - 1, (int)((y + 0.5f) * cell / gs));
 				for (int x = 0; x < gs; x++)
 				{
-					int tx = Mathf.Min(cell - 1, (int)((x + 0.5f) * cell / gs));
-					byte a = atlasPx[(ay + cell - 1 - ty) * atlas.width + ax + tx].a;
 					Color32 c = look.Fg;
-					if (a >= 128)
+					if (AtlasTextures.Coverage(atlasPx, atlas, look.Code, x, gs - 1 - y, gs) >= 128)
 						c.a = 255;
 					else if (fillBg)
 						c = new Color32(look.Bg.r, look.Bg.g, look.Bg.b, 255);
@@ -191,17 +188,5 @@ namespace ASCIIWorld.Interface
 			return tex;
 		}
 
-		private static Texture2D atlasPixelsFor;
-		private static Color32[] atlasPixels;
-
-		private static Color32[] AtlasPixels(Texture2D atlas)
-		{
-			if (atlas != atlasPixelsFor)
-			{
-				atlasPixels = atlas.GetPixels32();
-				atlasPixelsFor = atlas;
-			}
-			return atlasPixels;
-		}
 	}
 }

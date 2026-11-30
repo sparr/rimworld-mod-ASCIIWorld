@@ -16,6 +16,9 @@ namespace ASCIIWorld
 	{
 		public static bool Initialized;
 
+		// Counts Glyphs.Rebuild calls: what depends on the display options rebuilds when it changes.
+		public static int Generation;
+
 		// Glyphs.Active, without initializing Glyphs early.
 		public static bool Active => Initialized && Glyphs.Active;
 	}
@@ -66,7 +69,7 @@ namespace ASCIIWorld
 		public static GlyphAtlas Atlas { get; private set; }
 		public static bool MapCp437 { get; private set; }
 		public static bool Ready => Atlas != null && classifier != null;
-		public static int Generation { get; private set; }
+		public static int Generation => GlyphsState.Generation;
 
 		private static ASCIIWorldSettings Settings => ASCIIWorldMod.Settings;
 
@@ -100,7 +103,7 @@ namespace ASCIIWorld
 			colorOptions = o.ColorOptions();
 			MapCp437 = o.cp437 == Cp437Level.On;
 			Atlas = GlyphAtlas.Load(o.FontSetDef, o.EffectiveSquareVariant);
-			Generation++;
+			GlyphsState.Generation++;
 			UiFonts.Apply();
 		}
 

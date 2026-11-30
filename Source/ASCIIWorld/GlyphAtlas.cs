@@ -44,6 +44,10 @@ namespace ASCIIWorld
 			}
 		}
 
+		private static readonly Dictionary<string, GlyphAtlas> loaded = new Dictionary<string, GlyphAtlas>();
+
+		// The atlas for a font set's square variant, loaded once and kept, with its meshes and
+		// materials, for as long as the game runs.
 		public static GlyphAtlas Load(FontSetDef set, SquareVariant variant)
 		{
 			FontSquareRef square = set?.Square(variant);
@@ -53,13 +57,13 @@ namespace ASCIIWorld
 				Log.Error($"[ASCIIWorld] no square atlas for font set {set?.defName} ({variant})");
 				return null;
 			}
-			var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-			tex.LoadImage(File.ReadAllBytes(path));
-			tex.name = "ASCIIWorld " + set.defName + " " + square.variant;
-			tex.filterMode = set.Bitmap ? FilterMode.Point : FilterMode.Bilinear;
-			tex.wrapMode = TextureWrapMode.Clamp;
-			tex.Apply(false, false);
-			return new GlyphAtlas(tex, square.cell, set.Bitmap, path, new Vector2(square.inkOffsetX, square.inkOffsetY), square.texelsPerPixel);
+			if (!loaded.TryGetValue(path, out GlyphAtlas atlas))
+			{
+				Texture2D tex = AtlasTextures.Load(path, set.Bitmap);
+				atlas = new GlyphAtlas(tex, square.cell, set.Bitmap, path, new Vector2(square.inkOffsetX, square.inkOffsetY), square.texelsPerPixel);
+				loaded[path] = atlas;
+			}
+			return atlas;
 		}
 
 		public Vector2[] Uvs(int code) => uvs[code & 255];
@@ -90,6 +94,9 @@ namespace ASCIIWorld
 		}
 
 		// For drawing dynamic things, whose color is in the material instead of the vertices.
+		// MaterialPool.MatFrom caches too, but checks the thread and the request and hashes all
+		// of it on every call; this runs for every dynamic glyph each frame. The colors are rule
+		// colors and fixed dimmings of them, so the set stays small.
 		public Material MaterialFor(Color32 c)
 		{
 			if (!colored.TryGetValue(c, out Material m))
@@ -98,6 +105,75 @@ namespace ASCIIWorld
 				colored[c] = m;
 			}
 			return m;
+		}
+	}
+
+	// Atlas textures by file, each loaded once and shared by the map and the interface, and their
+	// pixels, read once, for code that composes glyphs on the CPU.
+	public static class AtlasTextures
+	{
+		private static readonly Dictionary<(string, bool), Texture2D> textures = new Dictionary<(string, bool), Texture2D>();
+		private static readonly Dictionary<Texture2D, Color32[]> pixels = new Dictionary<Texture2D, Color32[]>();
+
+		public static Texture2D Load(string path, bool bitmap)
+		{
+			if (textures.TryGetValue((path, bitmap), out Texture2D tex))
+				return tex;
+			tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+			tex.LoadImage(File.ReadAllBytes(path));
+			tex.name = "ASCIIWorld " + Path.GetFileNameWithoutExtension(path);
+			tex.filterMode = bitmap ? FilterMode.Point : FilterMode.Bilinear;
+			tex.wrapMode = TextureWrapMode.Clamp;
+			tex.Apply(false, false);
+			textures[(path, bitmap)] = tex;
+			return tex;
+		}
+
+		// The atlas's pixels, rows from the bottom as textures store them; null when unreadable.
+		public static Color32[] Pixels(Texture2D atlas)
+		{
+			if (pixels.TryGetValue(atlas, out Color32[] px))
+				return px;
+			try
+			{
+				px = atlas.GetPixels32();
+			}
+			catch (System.Exception)
+			{
+				px = null;
+			}
+			pixels[atlas] = px;
+			return px;
+		}
+
+		// The alpha of texel (x, y) of a glyph's cell, with y counted from the cell's bottom.
+		// Cells are a sixteenth of the atlas each way.
+		public static byte Texel(Color32[] px, Texture2D atlas, int code, int x, int y)
+		{
+			int cw = atlas.width / 16, ch = atlas.height / 16;
+			return px[((15 - (code >> 4)) * ch + y) * atlas.width + (code & 15) * cw + x].a;
+		}
+
+		// A square glyph's coverage (0 to 255) at pixel (x, y) of the glyph drawn size pixels
+		// square, y counted from the bottom: the mean of the texels under the pixel when the cell
+		// is a whole multiple of size, else the nearest texel.
+		public static int Coverage(Color32[] px, Texture2D atlas, int code, int x, int y, int size)
+		{
+			int cell = atlas.width / 16;
+			int k = cell % size == 0 ? cell / size : 0;
+			if (k == 1)
+				return Texel(px, atlas, code, x, y);
+			if (k > 1)
+			{
+				int sum = 0;
+				for (int dy = 0; dy < k; dy++)
+					for (int dx = 0; dx < k; dx++)
+						sum += Texel(px, atlas, code, x * k + dx, y * k + dy);
+				return sum / (k * k);
+			}
+			int tx = Mathf.Min(cell - 1, (int)((x + 0.5f) * cell / size));
+			int ty = Mathf.Min(cell - 1, (int)((y + 0.5f) * cell / size));
+			return Texel(px, atlas, code, tx, ty);
 		}
 	}
 }
