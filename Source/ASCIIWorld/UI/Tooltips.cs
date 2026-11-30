@@ -16,8 +16,24 @@ namespace ASCIIWorld.Interface
 		private const float PinnedRows = 4f;
 		private const float Gap = 2f;
 
-		// Each tip's region on the screen in UI units, from the last repaint it was hovered in.
-		private static readonly Dictionary<int, Rect> regions = new Dictionary<int, Rect>();
+		// Each hovered tip's region on the screen in UI units, from this frame's repaint and the
+		// last frame's. A tip is placed in the frame it appears, after its region is recorded.
+		private static Dictionary<int, Rect> regions = new Dictionary<int, Rect>(), lastFrame = new Dictionary<int, Rect>();
+		private static int regionsFrame = -1;
+
+		private static Dictionary<int, Rect> Regions
+		{
+			get
+			{
+				if (regionsFrame != Time.frameCount)
+				{
+					regionsFrame = Time.frameCount;
+					(regions, lastFrame) = (lastFrame, regions);
+					regions.Clear();
+				}
+				return regions;
+			}
+		}
 
 		// The last pinned tooltip and the region it was pinned to, for the in-game tests.
 		public static Rect? LastPinned { get; private set; }
@@ -53,7 +69,7 @@ namespace ASCIIWorld.Interface
 			// The rect is in the current GUI group's coordinates; the mouse's position in both
 			// gives the offset to the screen's.
 			Vector2 offset = UI.MousePositionOnUIInverted - Event.current.mousePosition;
-			regions[tip.uniqueId] = new Rect(rect.position + offset, rect.size);
+			Regions[tip.uniqueId] = new Rect(rect.position + offset, rect.size);
 		}
 
 		public static bool InitialPositionPrefix(List<ActiveTip> drawingTips, ref Vector2 __result)
@@ -67,7 +83,8 @@ namespace ASCIIWorld.Interface
 				Rect tip = drawingTips[i].TipRect;
 				height += tip.height + (i > 0 ? Gap : 0f);
 				width = Mathf.Max(width, tip.width);
-				if (!regions.TryGetValue(drawingTips[i].signal.uniqueId, out Rect r))
+				int id = drawingTips[i].signal.uniqueId;
+				if (!Regions.TryGetValue(id, out Rect r) && !lastFrame.TryGetValue(id, out r))
 					return true;
 				around = around.HasValue ? Union(around.Value, r) : r;
 			}

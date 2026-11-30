@@ -24,7 +24,7 @@ namespace ASCIIWorld.Interface
 		private static readonly MethodInfo newGroup = AccessTools.Method(typeof(ReorderableWidget), nameof(ReorderableWidget.NewGroup));
 
 		private static readonly Dictionary<int, Rect> headers = new Dictionary<int, Rect>();
-		private static readonly Dictionary<Pawn, (int frame, string text)> jobs = new Dictionary<Pawn, (int, string)>();
+		private static readonly Dictionary<Pawn, (int frame, string text)> jobs = Caches.Track(new Dictionary<Pawn, (int, string)>());
 		private static bool laidOutOn;
 
 		public static bool On => Theme.On && ASCIIWorldMod.Settings.colonistList;

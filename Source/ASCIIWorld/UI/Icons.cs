@@ -43,7 +43,7 @@ namespace ASCIIWorld.Interface
 		}
 
 		private static readonly Dictionary<Texture, Entry> byTexture = new Dictionary<Texture, Entry>();
-		private static readonly Dictionary<Texture, Pawn> portraits = new Dictionary<Texture, Pawn>();
+		private static readonly Dictionary<Texture, Pawn> portraits = Caches.Track(new Dictionary<Texture, Pawn>());
 		private static int builtFor = -1;
 		private static bool builtLineDrawing;
 

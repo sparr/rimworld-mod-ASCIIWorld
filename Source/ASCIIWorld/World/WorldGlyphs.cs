@@ -50,7 +50,7 @@ namespace ASCIIWorld
 	// font set changes.
 	public static class WorldGlyphs
 	{
-		private static readonly Dictionary<PlanetLayer, Look[]> looks = new Dictionary<PlanetLayer, Look[]>();
+		private static readonly Dictionary<PlanetLayer, Look[]> looks = Caches.Track(new Dictionary<PlanetLayer, Look[]>());
 		private static int builtFor = -1;
 		private static List<WorldGlyphDef> rules;
 
@@ -130,7 +130,7 @@ namespace ASCIIWorld
 		private readonly Dictionary<int, List<int>> buckets = new Dictionary<int, List<int>>();
 		private readonly float radius;
 
-		private static readonly Dictionary<PlanetLayer, TileLookup> cache = new Dictionary<PlanetLayer, TileLookup>();
+		private static readonly Dictionary<PlanetLayer, TileLookup> cache = Caches.Track(new Dictionary<PlanetLayer, TileLookup>());
 
 		public static TileLookup For(PlanetLayer layer)
 		{

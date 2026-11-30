@@ -103,6 +103,18 @@ namespace ASCIIWorld
 		private static readonly Dictionary<(long, long), int> tileCache = new Dictionary<(long, long), int>();
 		private static (Projection, double, double, PlanetLayer) cacheKey;
 
+		static FlatWorld()
+		{
+			// The layers of an earlier world, and the chunks drawn from them.
+			Caches.Register(() =>
+			{
+				tileCache.Clear();
+				cacheKey = default;
+				featured = null;
+				WorldChunks.Clear();
+			});
+		}
+
 		private static int TileIn(int dc, int dr)
 		{
 			WorldView v = View;
