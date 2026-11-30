@@ -88,7 +88,8 @@ namespace ASCIIWorld.GameTests
 		}
 
 		// X key names for UnityStubs' Key names used by the tests (letters).
-		private static string XKey(string name) => name.Length == 1 ? name.ToLowerInvariant() : name;
+		private static string XKey(string name) =>
+			name.Length == 1 ? name.ToLowerInvariant() : name.Length == 6 && name.StartsWith("Alpha") ? name.Substring(5) : name;
 
 		// Waylith runs a frame as: end-of-frame coroutines, IMGUI input dispatch, the game's
 		// update and drawing, then a clear of the frame's presses. Input queued from a test step
@@ -303,6 +304,7 @@ namespace ASCIIWorld.GameTests
 			Click(steps, "CornerToggleSwitchesBack", ZonesCell, () => Check.True(Find.PlaySettings.showZones == zonesBefore, "the zones toggle did not switch back"));
 			Click(steps, "TimeSpeedApplies", () => Interface.Corner.Speeds.TryGetValue(TimeSpeed.Fast, out Rect r) ? r : (Rect?)null,
 				() => Check.Equal(TimeSpeed.Fast, Find.TickManager.CurTimeSpeed, "time speed"));
+			Key(steps, "TimeSpeedKeyApplies", "Alpha3", () => Check.Equal(TimeSpeed.Superfast, Find.TickManager.CurTimeSpeed, "time speed after its key"));
 			steps.Add((null, () => Find.TickManager.CurTimeSpeed = TimeSpeed.Paused, 2));
 
 			// Architect: a designator's row selects it.

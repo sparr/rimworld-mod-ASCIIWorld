@@ -419,20 +419,22 @@ namespace ASCIIWorld
 		}
 
 		private static readonly AccessTools.FieldRef<CameraDriver, float> desiredSize = AccessTools.FieldRefAccess<CameraDriver, float>("desiredSize");
-		private static readonly MethodInfo setRootSize = AccessTools.PropertySetter(typeof(CameraDriver), "RootSize");
-		private static readonly MethodInfo preventsMotion = AccessTools.PropertyGetter(typeof(CameraDriver), "AnythingPreventsCameraMotion");
-		private static readonly FieldInfo config = AccessTools.Field(typeof(CameraDriver), "config");
+		private static readonly Action<CameraDriver, float> setRootSize =
+			AccessTools.MethodDelegate<Action<CameraDriver, float>>(AccessTools.PropertySetter(typeof(CameraDriver), "RootSize"));
+		private static readonly Func<CameraDriver, bool> preventsMotion =
+			AccessTools.MethodDelegate<Func<CameraDriver, bool>>(AccessTools.PropertyGetter(typeof(CameraDriver), "AnythingPreventsCameraMotion"));
+		private static readonly AccessTools.FieldRef<CameraDriver, CameraMapConfig> config = AccessTools.FieldRefAccess<CameraDriver, CameraMapConfig>("config");
 
 		// Moves the camera one zoom level in (+1) or out (-1), within vanilla's size range.
 		public static void StepZoom(CameraDriver driver, int direction)
 		{
 			float scale = StepScale(SnappedScale(driver.RootSize), direction);
-			FloatRange range = ((CameraMapConfig)config.GetValue(driver)).sizeRange;
+			FloatRange range = config(driver).sizeRange;
 			float size = SizeForScale(scale);
 			if (size < range.min || size > range.max)
 				return;
 			desiredSize(driver) = size;
-			setRootSize.Invoke(driver, new object[] { size });
+			setRootSize(driver, size);
 		}
 
 		private static FloatRange vanillaRange = new FloatRange(-1f, -1f);
@@ -445,7 +447,7 @@ namespace ASCIIWorld
 		//   pixel per half screen pixel), which at 1080p is past vanilla's farthest zoom.
 		private static void UpdateSizeRange(CameraDriver driver)
 		{
-			var c = (CameraMapConfig)config.GetValue(driver);
+			CameraMapConfig c = config(driver);
 			if (vanillaRange.min < 0f)
 				vanillaRange = c.sizeRange;
 			if (!Active)
@@ -460,6 +462,7 @@ namespace ASCIIWorld
 		// Vanilla's zoom ranges (CameraDriver.CurrentZoom) are relative to its size range, which
 		// UpdateSizeRange widens; they are measured against vanilla's own range, so that what
 		// depends on them (item labels show only at the closest range) behaves as in vanilla.
+		// The thresholds are CurrentZoom's, the same in 1.7.5021 and 1.6.4871.
 		public static void CurrentZoomPostfix(CameraDriver __instance, ref CameraZoomRange __result)
 		{
 			if (vanillaRange.min < 0f || !Active)
@@ -481,7 +484,7 @@ namespace ASCIIWorld
 		{
 			UpdateSizeRange(__instance);
 			Event e = Event.current;
-			if (e == null || !Active || Find.CurrentMap == null || (bool)preventsMotion.Invoke(__instance, null))
+			if (e == null || !Active || Find.CurrentMap == null || preventsMotion(__instance))
 				return;
 			int levels = 0;
 			if (e.type == EventType.ScrollWheel)
@@ -505,7 +508,8 @@ namespace ASCIIWorld
 
 		// Vanilla culls map sections and dynamic things against a rect it computes from RootSize,
 		// so when the snapped camera shows more than RootSize, the edges went undrawn. This is
-		// CameraDriver.CurrentViewRect's own formula, with the camera's actual size and position.
+		// CameraDriver.CurrentViewRect's own formula, with the camera's actual size and position
+		// (the same in 1.7.5021 and 1.6.4871).
 		public static void ViewRectPostfix(ref CellRect __result)
 		{
 			if (!applied)

@@ -31,6 +31,8 @@ namespace ASCIIWorld.Interface
 			AccessTools.MethodDelegate<Func<string>>(AccessTools.Method(typeof(GlobalControls), "TemperatureString"));
 		private static readonly Action<TimeSpeed> playSoundOf =
 			AccessTools.MethodDelegate<Action<TimeSpeed>>(AccessTools.Method(typeof(TimeControls), "PlaySoundOf"));
+		private static readonly Func<TimeSpeed, KeyBindingDef> bindingFor =
+			AccessTools.MethodDelegate<Func<TimeSpeed, KeyBindingDef>>(AccessTools.Method(typeof(TimeControls), "GetBindingFor"));
 		private static readonly FieldInfo activeAlerts = AccessTools.Field(typeof(AlertsReadout), "activeAlerts");
 		private static readonly MethodInfo doCountdownTimer = AccessTools.Method(typeof(GlobalControls), "DoCountdownTimer");
 
@@ -256,8 +258,8 @@ namespace ASCIIWorld.Interface
 
 		private static readonly TimeSpeed[] speeds = { TimeSpeed.Paused, TimeSpeed.Normal, TimeSpeed.Fast, TimeSpeed.Superfast };
 
-		// The time speeds, two cells each, the current one lit. Clicks and key bindings as in
-		// vanilla's TimeControls.DoTimeControlsGUI.
+		// The time speeds, two cells each, the current one lit. Clicks as in vanilla's
+		// TimeControls.DoTimeControlsGUI, which handles the keys itself.
 		private static void TimeSpeeds(Rect rect)
 		{
 			TickManager tm = Find.TickManager;
@@ -279,7 +281,7 @@ namespace ASCIIWorld.Interface
 				Color fg = blocked ? Ink.DarkGray : lit ? Ink.White : Ink.LightGray;
 				string label = labels[i];
 				UiGlyphs.Text(r.x + Mathf.Floor((4 - label.Length) / 2f) * w, r.y, label, fg);
-				string key = KeyPrefs.KeyPrefsData.GetBoundKeyCode(BindingFor(s), KeyPrefs.BindingSlot.A).ToStringReadable();
+				string key = KeyPrefs.KeyPrefsData.GetBoundKeyCode(bindingFor(s), KeyPrefs.BindingSlot.A).ToStringReadable();
 				TooltipHandler.TipRegion(r, $"{"HotKeyTip".Translate()}: {key}");
 				MouseoverSounds.DoRegion(r);
 				if (Widgets.ButtonInvisible(r) && !tm.ForcePaused)
@@ -299,58 +301,10 @@ namespace ASCIIWorld.Interface
 			}
 			GenUI.AbsorbClicksInRect(rect);
 			UIHighlighter.HighlightOpportunity(rect, "TimeControls");
+			// Vanilla's time keys: DoTimeControlsGUI reads them after its buttons, which draw only in
+			// a repaint and take only clicks, so off screen it handles the keys alone.
 			if (Event.current.type == EventType.KeyDown)
-				TimeKeys(tm);
-		}
-
-		private static KeyBindingDef BindingFor(TimeSpeed s) =>
-			s == TimeSpeed.Paused ? KeyBindingDefOf.TogglePause
-			: s == TimeSpeed.Normal ? KeyBindingDefOf.TimeSpeed_Normal
-			: s == TimeSpeed.Fast ? KeyBindingDefOf.TimeSpeed_Fast
-			: s == TimeSpeed.Superfast ? KeyBindingDefOf.TimeSpeed_Superfast
-			: KeyBindingDefOf.TimeSpeed_Ultrafast;
-
-		// Vanilla's time key bindings, from TimeControls.DoTimeControlsGUI.
-		private static void TimeKeys(TickManager tm)
-		{
-			void Set(TimeSpeed s, ConceptDef concept)
-			{
-				tm.CurTimeSpeed = s;
-				playSoundOf(tm.CurTimeSpeed);
-				if (concept != null)
-					PlayerKnowledgeDatabase.KnowledgeDemonstrated(concept, KnowledgeAmount.SpecificInteraction);
-				Event.current.Use();
-			}
-			if (KeyBindingDefOf.TogglePause.KeyDownEvent)
-			{
-				tm.TogglePaused();
-				playSoundOf(tm.CurTimeSpeed);
-				PlayerKnowledgeDatabase.KnowledgeDemonstrated(ConceptDefOf.Pause, KnowledgeAmount.SpecificInteraction);
-				Event.current.Use();
-			}
-			if (!Find.WindowStack.WindowsForcePause)
-			{
-				if (KeyBindingDefOf.TimeSpeed_Normal.KeyDownEvent)
-					Set(TimeSpeed.Normal, ConceptDefOf.TimeControls);
-				if (KeyBindingDefOf.TimeSpeed_Fast.KeyDownEvent)
-					Set(TimeSpeed.Fast, ConceptDefOf.TimeControls);
-				if (KeyBindingDefOf.TimeSpeed_Superfast.KeyDownEvent)
-					Set(TimeSpeed.Superfast, ConceptDefOf.TimeControls);
-				if (KeyBindingDefOf.TimeSpeed_Slower.KeyDownEvent && tm.CurTimeSpeed != TimeSpeed.Paused)
-					Set(tm.CurTimeSpeed - 1, ConceptDefOf.TimeControls);
-				if (KeyBindingDefOf.TimeSpeed_Faster.KeyDownEvent && (int)tm.CurTimeSpeed < 3)
-					Set(tm.CurTimeSpeed + 1, ConceptDefOf.TimeControls);
-			}
-			if (Prefs.DevMode)
-			{
-				if (KeyBindingDefOf.TimeSpeed_Ultrafast.KeyDownEvent)
-					Set(TimeSpeed.Ultrafast, null);
-				if (KeyBindingDefOf.Dev_TickOnce.KeyDownEvent && tm.CurTimeSpeed == TimeSpeed.Paused)
-				{
-					tm.DoSingleTick();
-					SoundDefOf.Clock_Stop.PlayOneShotOnCamera();
-				}
-			}
+				TimeControls.DoTimeControlsGUI(new Rect(-10000f, -10000f, 0f, 0f));
 		}
 	}
 }
