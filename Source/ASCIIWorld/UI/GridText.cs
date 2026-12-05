@@ -379,8 +379,12 @@ namespace ASCIIWorld.Interface
 				float x = right ? rect.xMax - width : center ? rect.center.x - width / 2f : rect.x;
 				// Right-aligned text snaps left, so it never runs off the screen's edge.
 				x = (right ? Mathf.Floor((origin.x + x) / w) : Mathf.Round((origin.x + x) / w)) * w - origin.x;
+				// Snapping must not move text out of its rect across either, where a group would
+				// clip it (a slider's end label at a window's edge).
 				if (!right && x < rect.x - 0.5f)
 					x += w;
+				else if (!right && x + width > rect.xMax + 0.5f && x - w >= rect.x - w / 2f)
+					x -= w;
 				if (backdrop)
 				{
 					Color bg = Glyphs.BackgroundColor;

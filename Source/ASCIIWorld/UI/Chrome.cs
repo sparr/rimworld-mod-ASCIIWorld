@@ -37,8 +37,38 @@ namespace ASCIIWorld.Interface
 		// with a │ at the right edge, so a row reads as one menu bar.
 		public static bool IsSubtleButton(Texture2D atlas) => atlas == Widgets.ButtonSubtleAtlas;
 
+		// Subtle buttons drawn this frame and the last, in screen coordinates, for telling a row
+		// from a button standing alone.
+		private static List<Rect> subtleNow = new List<Rect>(), subtleLast = new List<Rect>();
+		private static int subtleFrame = -1;
+
+		// Whether another subtle button touches r at either end, at its height: a row, such as
+		// the main-button bar.
+		private static bool InRow(Rect r)
+		{
+			bool Touches(Rect o) => Mathf.Abs(o.y - r.y) < 1f && Mathf.Abs(o.height - r.height) < 1f
+				&& (Mathf.Abs(o.x - r.xMax) <= 2f || Mathf.Abs(o.xMax - r.x) <= 2f);
+			return subtleNow.Any(Touches) || subtleLast.Any(Touches);
+		}
+
+		// A subtle button standing alone (one a mod draws as a disabled button, say) is drawn as a
+		// button, with brackets; in a row, as below.
 		public static void SubtleButton(Rect rect)
 		{
+			if (subtleFrame != Time.frameCount)
+			{
+				(subtleLast, subtleNow) = (subtleNow, subtleLast);
+				subtleNow.Clear();
+				subtleFrame = Time.frameCount;
+			}
+			var screen = new Rect(GUIUtility.GUIToScreenPoint(rect.position), rect.size);
+			if (!subtleNow.Contains(screen))
+				subtleNow.Add(screen);
+			if (!InRow(screen))
+			{
+				Theme.Button(rect);
+				return;
+			}
 			UiGlyphs.Fill(rect, Theme.ButtonFill(rect));
 			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			if (rect.width >= 2f * w && rect.height >= h * 0.75f)
