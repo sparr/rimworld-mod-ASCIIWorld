@@ -10,12 +10,12 @@ using Verse.Steam;
 
 namespace ASCIIWorld.Interface
 {
-	// Labels drawn in text glyphs on the screen's cell grid instead of in the game's font, for
-	// the parts of the interface reworked so far: the status column at the bottom right (date,
-	// weather, temperature, and the readouts below them), the resource readout, alerts,
-	// messages, and the learning helper. Vanilla keeps the layout, tooltips,
-	// and clicks; only the text drawing changes. Labels that do not fit on one line, or are in a
-	// font other than Small, keep vanilla's drawing.
+	// Labels drawn in text glyphs on the screen's cell grid instead of in the game's font: the
+	// status column at the bottom right (date, weather, temperature, and the readouts below
+	// them), the resource readout, alerts, messages, and the learning helper, each placed for its
+	// spot, and every other Widgets.Label wrapped where vanilla put it (LabelPrefix). Vanilla
+	// keeps the layout, tooltips, and clicks; only the text drawing changes. Labels that do not
+	// fit, or are in a font other than Small, keep vanilla's drawing.
 	public static class GridText
 	{
 		private static readonly MethodInfo widgetsLabel = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) });
@@ -45,77 +45,46 @@ namespace ASCIIWorld.Interface
 					yield return (m, nameof(Transpiler));
 		}
 
-		// The side panel: the inspect pane and the pawn tabs, whose
-		// labels wrap over several lines.
-		private static readonly System.Type[] panelTypes =
-		{
-			typeof(InspectPaneUtility), typeof(InspectPaneFiller), typeof(ITab_Pawn_Character), typeof(CharacterCardUtility),
-			typeof(ITab_Pawn_Health), typeof(HealthCardUtility), typeof(ITab_Pawn_Gear), typeof(ITab_Pawn_Needs), typeof(NeedsCardUtility),
-			typeof(Need), typeof(ITab_Pawn_Social), typeof(SocialCardUtility), typeof(ITab_Pawn_Log), typeof(ITab_Pawn_Log_Utility),
-			typeof(ITab_Pawn_Training), typeof(ITab_Pawn_Guest), typeof(ITab_Pawn_Prisoner), typeof(ITab_Pawn_Visitor),
-			// The start-of-game pages (step 11).
-			typeof(Page), typeof(Page_SelectScenario), typeof(ScenarioUI), typeof(Page_SelectStoryteller), typeof(StorytellerUI),
-			typeof(Page_CreateWorldParams), typeof(Page_SelectStartingSite), typeof(Page_ConfigureStartingPawns),
-			// The other main tabs (step 9).
-			typeof(MainTabWindow_Quests), typeof(MainTabWindow_Factions), typeof(FactionUIUtility), typeof(MainTabWindow_History),
-			typeof(MainTabWindow_Menu),
-			// Dialogs (step 10), and the widgets they share.
-			typeof(Dialog_Trade), typeof(TradeUI), typeof(TransferableUIUtility), typeof(TransferableOneWayWidget),
-			typeof(Dialog_FormCaravan), typeof(RimWorld.Planet.CaravanUIUtility), typeof(Dialog_LoadTransporters),
-			typeof(Dialog_BillConfig), typeof(BillStack), typeof(Bill), typeof(ThingFilterUI), typeof(Listing_TreeThingFilter),
-			typeof(ITab_Bills), typeof(ITab_Storage), typeof(Dialog_MessageBox), typeof(Dialog_NodeTree), typeof(Dialog_InfoCard),
-			typeof(StatsReportUtility), typeof(Listing_Standard),
-		};
+		// Every other label drawn through Widgets.Label, in any window or panel, the game's or
+		// another mod's: wrapped on the grid, as the inspect pane, the pawn tabs, the main tabs,
+		// the dialogs, and the new colony's pages need. Labels that do not fit, are in another
+		// font size, or are outside CP437 keep vanilla's drawing (Vanilla, which this skips).
+		public static bool WindowTextOn => On && ASCIIWorldMod.Settings.windowText;
 
-		private static readonly MethodInfo widgetsLabelTagged = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) });
+		// Labels this prefix has drawn on the grid, for the in-game tests.
+		public static int WindowLabels;
 
-		public static IEnumerable<MethodBase> PanelTargets()
+		private static bool inVanilla;
+
+		public static bool LabelPrefix(Rect rect, string label)
 		{
-			foreach (System.Type root in panelTypes)
-			{
-				var types = new List<System.Type> { root };
-				types.AddRange(root.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic));
-				foreach (System.Type t in types)
-				{
-					if (t.ContainsGenericParameters)
-						continue;
-					foreach (MethodInfo m in t.GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
-					{
-						if (m.IsGenericMethodDefinition || m.IsAbstract || m.GetMethodBody() == null)
-							continue;
-						if (PatchProcessor.GetCurrentInstructions(m).Any(i => i.Calls(widgetsLabel) || i.Calls(widgetsLabelTagged)))
-							yield return m;
-					}
-				}
-			}
+			if (inVanilla || !WindowTextOn)
+				return true;
+			WindowLabels++;
+			Draw(rect, label, false, multiline: true);
+			return false;
 		}
 
-		public static bool PanelOn => On && ASCIIWorldMod.Settings.sidePanel;
-
-		public static IEnumerable<CodeInstruction> TranspilerPanel(IEnumerable<CodeInstruction> instructions) =>
-			Patcher.Reroute(instructions, (widgetsLabel, AccessTools.Method(typeof(GridText), nameof(LabelPanel))),
-				(widgetsLabelTagged, AccessTools.Method(typeof(GridText), nameof(LabelPanelTagged))));
-
-		public static void LabelPanel(Rect rect, string label)
+		// Vanilla's drawing of a label, past LabelPrefix.
+		private static void Vanilla(Rect rect, string label)
 		{
-			if (!PanelOn)
+			bool was = inVanilla;
+			inVanilla = true;
+			try
 			{
 				Widgets.Label(rect, label);
-				return;
 			}
-			Draw(rect, label, false, multiline: true);
+			finally
+			{
+				inVanilla = was;
+			}
 		}
-
-		public static void LabelPanelTagged(Rect rect, TaggedString label) => LabelPanel(rect, label.Resolve());
-
-		public static int PanelPatched;
 
 		public static void Apply(Harmony harmony)
 		{
 			var p = new Patcher(harmony, typeof(GridText));
-			foreach (MethodBase m in PanelTargets().ToList())
-				if (p.Patch(m, transpiler: nameof(TranspilerPanel)))
-					PanelPatched++;
+			// The TaggedString overload calls this one.
+			p.Patch(widgetsLabel, prefix: nameof(LabelPrefix));
 			p.Patch(typeof(ResourceReadout), nameof(ResourceReadout.ResourceReadoutOnGUI), prefix: nameof(ResourceReadoutPrefix));
 			p.Patch(typeof(VersionControl), nameof(VersionControl.DrawInfoInCorner), prefix: nameof(InfoInCornerPrefix));
 			MethodBase dateOnGUI = AccessTools.Method(typeof(DateReadout), nameof(DateReadout.DateOnGUI));
@@ -169,7 +138,7 @@ namespace ASCIIWorld.Interface
 		{
 			if (!On)
 			{
-				Widgets.Label(rect, label);
+				Vanilla(rect, label);
 				return;
 			}
 			if (rect.x < UiGlyphs.CellSize)
@@ -191,7 +160,7 @@ namespace ASCIIWorld.Interface
 		{
 			if (!On)
 			{
-				Widgets.Label(rect, label);
+				Vanilla(rect, label);
 				return;
 			}
 			int line = Mathf.RoundToInt((UI.screenHeight - 65f - rect.y) / 19f);
@@ -313,7 +282,7 @@ namespace ASCIIWorld.Interface
 					float width = Text.CalcSize(line).x + w;
 					UiGlyphs.FillToEdges(new Rect(0f, y, width, h), Glyphs.BackgroundColor);
 					GUI.color = dim;
-					Widgets.Label(new Rect(0f, y, width, h), line);
+					Vanilla(new Rect(0f, y, width, h), line);
 					GUI.color = Color.white;
 				}
 				y += h;
@@ -335,7 +304,7 @@ namespace ASCIIWorld.Interface
 			{
 				TextAnchor was = Text.Anchor;
 				Text.Anchor = TextAnchor.MiddleRight;
-				Widgets.Label(new Rect(right - 400f, y, 400f, h), label);
+				Vanilla(new Rect(right - 400f, y, 400f, h), label);
 				Text.Anchor = was;
 				return;
 			}
@@ -359,15 +328,19 @@ namespace ASCIIWorld.Interface
 			}
 			if (!On || label.NullOrEmpty() || Text.Font != GameFont.Small && !UiFonts.OneSize)
 			{
-				Widgets.Label(rect, label);
+				Vanilla(rect, label);
 				return;
 			}
 			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
-			Laid laid = Layout(label, Mathf.FloorToInt((rect.width + w / 2f) / w), multiline);
+			// Without word wrap (buttons turn it off), lines are not wrapped, and a line wider than
+			// the rect goes to vanilla, which clips it.
+			int cols = Mathf.FloorToInt((rect.width + w / 2f) / w);
+			bool wrap = !multiline || Text.WordWrap;
+			Laid laid = Layout(label, wrap ? cols : 10000, multiline);
 			List<List<(string text, Color color)>> lines = laid?.Lines;
-			if (lines == null || lines.Count * h > Mathf.Max(rect.height, h) + h / 2f)
+			if (lines == null || lines.Count * h > Mathf.Max(rect.height, h) + h / 2f || !wrap && laid.Lengths.Any(n => n > cols))
 			{
-				Widgets.Label(rect, label);
+				Vanilla(rect, label);
 				return;
 			}
 			TextAnchor a = Text.Anchor;
@@ -398,6 +371,9 @@ namespace ASCIIWorld.Interface
 			Color tint = GUI.color;
 			for (int i = 0; i < lines.Count; i++)
 			{
+				// Lines below the rect are clipped, as vanilla clips them.
+				if (multiline && i > 0 && y + h > rect.yMax + 1f)
+					break;
 				List<(string text, Color color)> line = lines[i];
 				float width = laid.Lengths[i] * w;
 				float x = right ? rect.xMax - width : center ? rect.center.x - width / 2f : rect.x;

@@ -102,7 +102,7 @@ namespace ASCIIWorld
 		public float cycleInterval = 1f;
 		public bool themeWindows = true; // vanilla windows, sections, and buttons in the text style
 		public bool statusLine = true; // the date, weather, and temperature at the bottom right in text glyphs on the grid
-		public bool sidePanel = true; // the inspect pane's and pawn tabs' text on the grid
+		public bool windowText = true; // every window's text on the grid (GridText.LabelPrefix)
 		public bool letteredMenus = true; // float menu options picked with letter keys
 		public bool messageLog = true; // messages and letters as a log at the top left
 		public bool colonistList = true; // the colonist bar as lines of text
@@ -157,7 +157,7 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref worldProjection, "worldProjection", Defaults.worldProjection);
 			Scribe_Values.Look(ref worldCentering, "worldCentering", Defaults.worldCentering);
 			Scribe_Values.Look(ref worldLabels, "worldLabels", Defaults.worldLabels);
-			Scribe_Values.Look(ref sidePanel, "sidePanel", Defaults.sidePanel);
+			Scribe_Values.Look(ref windowText, "windowText", Defaults.windowText);
 			Scribe_Values.Look(ref letteredMenus, "letteredMenus", Defaults.letteredMenus);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
 			{

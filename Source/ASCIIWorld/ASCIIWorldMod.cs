@@ -173,7 +173,7 @@ namespace ASCIIWorld
 			Toggle(l, "ASCIIWorld_MessageLog", () => Settings.messageLog, v => Settings.messageLog = v);
 			Toggle(l, "ASCIIWorld_ColonistList", () => Settings.colonistList, v => Settings.colonistList = v);
 			Toggle(l, "ASCIIWorld_CommandBar", () => Settings.commandBar, v => Settings.commandBar = v);
-			Toggle(l, "ASCIIWorld_SidePanel", () => Settings.sidePanel, v => Settings.sidePanel = v);
+			Toggle(l, "ASCIIWorld_WindowText", () => Settings.windowText, v => Settings.windowText = v);
 			Toggle(l, "ASCIIWorld_ArchitectList", () => Settings.architectList, v => Settings.architectList = v);
 			Toggle(l, "ASCIIWorld_ResearchList", () => Settings.researchList, v => Settings.researchList = v);
 			Toggle(l, "ASCIIWorld_LetteredMenus", () => Settings.letteredMenus, v => Settings.letteredMenus = v);

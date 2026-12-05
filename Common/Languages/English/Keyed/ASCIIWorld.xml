@@ -42,8 +42,8 @@
 	<ASCIIWorld_ColonistListTip>The colonist bar as lines at the top of the screen, each with the colonist's glyph, name, mood, and what they are doing.</ASCIIWorld_ColonistListTip>
 	<ASCIIWorld_MessageLog>Show messages as a log</ASCIIWorld_MessageLog>
 	<ASCIIWorld_MessageLogTip>Messages and letters as lines at the top left, newest at the bottom, with the history above them. The mouse wheel over the log scrolls back.</ASCIIWorld_MessageLogTip>
-	<ASCIIWorld_SidePanel>Draw the inspect pane's text on the grid</ASCIIWorld_SidePanel>
-	<ASCIIWorld_SidePanelTip>The inspect pane's and the pawn tabs' text in text glyphs, wrapped on the grid, instead of in the game's font.</ASCIIWorld_SidePanelTip>
+	<ASCIIWorld_WindowText>Draw windows' text on the grid</ASCIIWorld_WindowText>
+	<ASCIIWorld_WindowTextTip>Text in the inspect pane, the tabs, dialogs, and other windows, including other mods', in text glyphs wrapped on the grid instead of in the game's font. Text that does not fit, or is in another size, keeps the game's font.</ASCIIWorld_WindowTextTip>
 	<ASCIIWorld_LetteredMenus>Letter keys for menu options</ASCIIWorld_LetteredMenus>
 	<ASCIIWorld_LetteredMenusTip>Float menus show a letter beside each option, and pressing it picks the option.</ASCIIWorld_LetteredMenusTip>
 	<ASCIIWorld_WorldView>World view</ASCIIWorld_WorldView>

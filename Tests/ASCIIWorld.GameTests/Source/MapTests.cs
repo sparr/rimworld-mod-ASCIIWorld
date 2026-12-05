@@ -819,7 +819,8 @@ namespace ASCIIWorld.GameTests
 			// second font set.
 			steps.Add(("InterfaceUnderOtherOptions", () =>
 			{
-				Check.True(Interface.GridText.PanelPatched > 10, $"only {Interface.GridText.PanelPatched} side panel methods draw text on the grid");
+				// The inspect pane drew in the steps before, through Widgets.Label's prefix.
+				Check.True(Interface.GridText.WindowLabels > 0, "no window label was drawn on the grid");
 				var o = new DisplayOptions { paletteMode = Core.PaletteMode.Sixteen, cp437 = Core.Cp437Level.Off, fontSet = "DejaVu" };
 				ASCIIWorldMod.Settings.display = o;
 				Glyphs.Apply();
