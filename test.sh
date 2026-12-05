@@ -14,7 +14,10 @@
 #                        294100), for the Harmony mod (2009463077) and the COMPAT mods
 #   COMPAT=1             also run the map tests with the mods in Tests/compat-mods.txt
 #                        loaded, reported apart (Tests/out/<version>/compat/); their
-#                        failures are listed but do not fail the run
+#                        failures are listed but do not fail the run. The run also
+#                        screenshots the windows those mods add (ModWindowTests.cs)
+#   COMPAT_LIST=<file>   another mod list for COMPAT runs, such as Tests/compat-ui-mods.txt;
+#                        its output goes to Tests/out/<version>/compat-<file's name>/
 #   TEST_OUT             run output (default: Tests/out)
 #   GAME_TIMEOUT         seconds before a game run is killed (default: 600)
 #   SKIP_GAME=1          skip stage 4
@@ -111,15 +114,16 @@ check_report() {
 # ASCIIWorld; failed checks are listed for the compatibility notes, not treated as failures,
 # but a run that writes no report fails.
 run_compat() {
-	local v=$1 copy run mods=("brrainz.harmony=$HARMONY") id pkg
+	local v=$1 copy run mods=("brrainz.harmony=$HARMONY") id pkg list=${COMPAT_LIST:-$ROOT/Tests/compat-mods.txt} name=compat
+	[ -z "${COMPAT_LIST:-}" ] || name=compat-$(basename "$COMPAT_LIST" .txt | sed 's/^compat-//')
 	while read -r id pkg; do
 		[[ -z $id || $id == \#* ]] && continue
 		[ -d "$RIMWORLD_WORKSHOP/$id" ] || { echo "compat: $id ($pkg) is not in $RIMWORLD_WORKSHOP; skipped"; continue; }
 		mods+=("$pkg=$RIMWORLD_WORKSHOP/$id")
-	done < "$ROOT/Tests/compat-mods.txt"
+	done < "$list"
 	mods+=("sparr.asciiworld=$ROOT" "sparr.asciiworld.gametests=$ROOT/Tests/ASCIIWorld.GameTests")
 	copy=$(rw_copy "$v")
-	run=$OUT/$(basename "$copy")/compat
+	run=$OUT/$(basename "$copy")/$name
 	echo "== stage 4, with other mods: $(basename "$copy") (${#mods[@]} mods)"
 	rm -rf "$run"
 	run_once "$copy" "$run" offscreen "${mods[@]}" -- -quicktest || return 1

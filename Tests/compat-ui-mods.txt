@@ -1,0 +1,16 @@
+# Mods for COMPAT_LIST=Tests/compat-ui-mods.txt COMPAT=1 runs of test.sh: popular 1.7 mods that add or change
+# interface (by Steam Workshop subscribers, 2026-12-05, leaving out those in compat-mods.txt), for checking
+# ASCIIWorld's general layout rules against windows it was not written for. One Steam Workshop item ID per
+# line, then its packageId, in load order; they load after Harmony and before ASCIIWorld.
+3535481557 ilyvion.LoadingProgress
+2800857642 m00nl1ght.MapPreview
+2599942235 telardo.DragSelect
+1701592470 Krafs.LevelUp
+2864015430 kathanon.FloatSubMenu
+3328729902 Andromeda.NiceHealthTab
+3609897594 Andromeda.NiceInventoryTab
+3506573327 Andromeda.UsefulMarks
+2038874626 Dubwise.DubsPerformanceAnalyzer.steam
+1195427067 com.bymarcin.ArchitectIcons
+3509486825 Orion.Hospitality
+2683622537 hobtook.tradeui

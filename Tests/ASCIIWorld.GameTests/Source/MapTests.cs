@@ -305,6 +305,7 @@ namespace ASCIIWorld.GameTests
 			steps.Add((null, () => Spikes.Note("textures drawn without a glyph: " + string.Join(" ", Interface.Icons.Unmapped.OrderBy(n => n))), 0));
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			ScreenTests.Add(steps, spawned, () => Find.CurrentMap);
+			ModWindowTests.Add(steps, spawned);
 			ClickTests.Add(steps, spawned);
 			PerfTests.Add(steps, spawned);
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
