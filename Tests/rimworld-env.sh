@@ -11,6 +11,8 @@
 #   RIMWORLD_COPIES    runnable game copies, one dir per version (1.7.5021/, 1.6.4871/),
 #                      with steam_appid.txt removed
 #   STEAM_PROCESS_LOG  Steam's gameprocess_log.txt, if not in the default Steam data dir
+#   RW_MEMORY_MAX      the game's memory cap (default 8G), applied where systemd-run can
+#                      start a user scope; elsewhere the game runs without one
 if [ -f "$ROOT/local.env" ]; then
 	# shellcheck source=/dev/null
 	source "$ROOT/local.env"
@@ -168,16 +170,22 @@ rw_launch() {
 	local before after status=0 pid unit
 	rw_steam_ok=0
 	before=$(rw_steam_lines)
-	# A named scope: when the game restarts itself (after the mod list changes), it starts
-	# its replacement and exits, and the replacement stays in this scope.
-	unit="rimworld-$$-$RANDOM"
-	(cd "$copy" && exec systemd-run --user --scope -q --unit="$unit" -p MemoryMax="$RW_MEMORY_MAX" -- \
+	# With a systemd user manager, the game runs in a named scope capped at RW_MEMORY_MAX:
+	# when the game restarts itself (after the mod list changes), it starts its replacement
+	# and exits, and the replacement stays in this scope. Without one, it runs uncapped.
+	local scope=()
+	unit=
+	if command -v systemd-run > /dev/null && systemctl --user show-environment > /dev/null 2>&1; then
+		unit="rimworld-$$-$RANDOM"
+		scope=(systemd-run --user --scope -q --unit="$unit" -p MemoryMax="$RW_MEMORY_MAX" --)
+	fi
+	(cd "$copy" && exec "${scope[@]}" \
 		nice -n 19 "${launcher[@]}" "${gameenv[@]}" "${wrap[@]}" "$exe" "${args[@]}") \
 		> "$run/stdout.txt" 2>&1 &
 	pid=$!
 	echo "game pid $pid, output in $run"
 	wait "$pid" || status=$?
-	if systemctl --user is-active --quiet "$unit.scope"; then
+	if [ -n "$unit" ] && systemctl --user is-active --quiet "$unit.scope"; then
 		echo "the game restarted itself; waiting for the replacement to exit"
 		while systemctl --user is-active --quiet "$unit.scope"; do sleep 2; done
 		status=0
