@@ -29,7 +29,7 @@ public class VanillaCoverageTests
 	[MemberData(nameof(Versions))]
 	public void EveryVanillaDefHasAGlyph(string version)
 	{
-		VanillaData data = VanillaData.Load(Path.Combine(Paths.Decompiled, version));
+		VanillaData data = VanillaData.Load(Paths.Copy(version));
 		Classifier c = Classifier();
 		var missing = new StringBuilder();
 		int n = 0;
@@ -49,7 +49,7 @@ public class VanillaCoverageTests
 	[MemberData(nameof(Versions))]
 	public void EveryVanillaColorIsAuthored(string version)
 	{
-		VanillaData data = VanillaData.Load(Path.Combine(Paths.Decompiled, version));
+		VanillaData data = VanillaData.Load(Paths.Copy(version));
 		Classifier c = Classifier();
 		ColorResolver colors = Colors();
 		var stuffs = data.AllFacts().Where(f => f.IsStuff).ToList();

@@ -12,7 +12,7 @@ public class ReportTests
 	[MemberData(nameof(VanillaCoverageTests.Versions), MemberType = typeof(VanillaCoverageTests))]
 	public void WriteClassificationReport(string version)
 	{
-		VanillaData data = VanillaData.Load(Path.Combine(Paths.Decompiled, version));
+		VanillaData data = VanillaData.Load(Paths.Copy(version));
 		var c = new Classifier(ModRules.GlyphRules(Paths.ModRoot));
 		var colors = new ColorResolver(ModRules.ColorRules(Paths.ModRoot));
 		var sixteen = new ColorOptions { Mode = PaletteMode.Sixteen };

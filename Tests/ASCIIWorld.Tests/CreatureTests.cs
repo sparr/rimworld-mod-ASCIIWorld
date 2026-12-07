@@ -34,7 +34,7 @@ public class CreatureTests
 	[MemberData(nameof(Cases))]
 	public void CreatureGlyph(string version, string defName, string expected)
 	{
-		VanillaData data = VanillaData.Load(Path.Combine(Paths.Decompiled, version));
+		VanillaData data = VanillaData.Load(Paths.Copy(version));
 		var c = new Classifier(ModRules.GlyphRules(Paths.ModRoot));
 		var def = data.Find("ThingDef", defName);
 		Assert.NotNull(def);

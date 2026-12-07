@@ -1,12 +1,11 @@
 using System.Globalization;
 using System.Reflection;
-using System.Text.Json;
 using System.Xml.Linq;
 using ASCIIWorld.Core;
 
 namespace ASCIIWorld.Tests;
 
-// Paths to the mod and to generated game data.
+// Paths to the mod and to the game copies.
 public static class Paths
 {
 	public static string ModRoot
@@ -20,27 +19,47 @@ public static class Paths
 		}
 	}
 
-	public static string Decompiled =>
-		Environment.GetEnvironmentVariable("RIMWORLD_DECOMPILED")
-		?? throw new InvalidOperationException("Set RIMWORLD_DECOMPILED to the extracted game data, one dir per version (test.sh reads it from local.env)");
+	// Runnable game copies, one directory per version (1.7.5028/, 1.6.4871/), as test.sh
+	// and play.sh use them.
+	public static string Copies =>
+		Environment.GetEnvironmentVariable("RIMWORLD_COPIES")
+		?? throw new InvalidOperationException("Set RIMWORLD_COPIES to a directory of game copies, one per version (test.sh reads it from local.env)");
 
-	// The newest extracted build of each target version, e.g. 1.7.5021.
+	public static string Copy(string version) => Path.Combine(Copies, version);
+
+	// The newest copy of each target version, e.g. 1.7.5028.
 	public static IEnumerable<string> VersionDirs()
 	{
-		if (!Directory.Exists(Decompiled))
+		if (!Directory.Exists(Copies))
 			yield break;
 		foreach (string v in new[] { "1.7", "1.6" })
 		{
-			string best = Directory.GetDirectories(Decompiled, v + ".*")
+			string best = Directory.GetDirectories(Copies, v + ".*")
+				.Where(d => Version.TryParse(Path.GetFileName(d), out _))
 				.OrderBy(d => Version.Parse(Path.GetFileName(d)))
 				.LastOrDefault();
 			if (best != null)
 				yield return best;
 		}
 	}
+
+	// The game's Data/ folder: Core, and any expansions, each with its Defs/.
+	public static string GameData(string copy) => Path.Combine(copy, "Data");
+
+	// Assembly-CSharp.dll: in the game root on 1.7, under <player>_Data/Managed/ on 1.6.
+	public static string GameAssembly(string copy)
+	{
+		string root = Path.Combine(copy, "Assembly-CSharp.dll");
+		if (File.Exists(root))
+			return root;
+		return Directory.GetDirectories(copy, "*_Data")
+			.Select(d => Path.Combine(d, "Managed", "Assembly-CSharp.dll"))
+			.FirstOrDefault(File.Exists)
+			?? throw new FileNotFoundException("Assembly-CSharp.dll not found in " + copy);
+	}
 }
 
-// Vanilla Defs from decompiled/<version>/data, with ParentName inheritance resolved the way
+// Vanilla Defs from a game copy's Data/ folder, with ParentName inheritance resolved the way
 // the game resolves it, turned into DefFacts the way the mod's DefFactsBuilder does in game.
 public sealed class VanillaData
 {
@@ -66,7 +85,7 @@ public sealed class VanillaData
 	{
 		VersionDir = versionDir;
 		var raw = new List<XElement>();
-		foreach (string pkg in Directory.GetDirectories(Path.Combine(versionDir, "data")))
+		foreach (string pkg in Directory.GetDirectories(Paths.GameData(versionDir)))
 		{
 			string defs = Path.Combine(pkg, "Defs");
 			if (!Directory.Exists(defs))
@@ -93,18 +112,8 @@ public sealed class VanillaData
 				categoryParents[(string)resolved.Element("defName")] = (string)resolved.Element("parent");
 		}
 
-		using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(versionDir, "api", "Assembly-CSharp.types.json")));
-		foreach (JsonElement t in doc.RootElement.GetProperty("types").EnumerateArray())
-		{
-			string ns = t.GetProperty("namespace").GetString();
-			string name = t.GetProperty("name").GetString().Split('.').Last();
-			if (ns != "Verse" && ns != "RimWorld" && ns != "Verse.AI" && ns != "RimWorld.Planet")
-				continue;
-			var list = new List<string> { name };
-			foreach (JsonElement a in t.GetProperty("ancestors").EnumerateArray())
-				list.Add(a.GetString().Split('.').Last());
+		foreach ((string name, List<string> list) in GameTypes.Ancestry(Paths.GameAssembly(versionDir)))
 			ancestors.TryAdd(name, list);
-		}
 	}
 
 	private XElement Resolve(XElement e)

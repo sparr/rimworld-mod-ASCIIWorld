@@ -34,7 +34,7 @@ public class WorldGlyphTests
 	[MemberData(nameof(Versions))]
 	public void EveryVanillaBiomeHasAGlyph(string version)
 	{
-		string dir = Path.Combine(Paths.Decompiled, version, "data", "Core", "Defs");
+		string dir = Path.Combine(Paths.GameData(Paths.Copy(version)), "Core", "Defs");
 		var biomes = Directory.EnumerateFiles(dir, "*.xml", SearchOption.AllDirectories)
 			.SelectMany(f => XDocument.Load(f).Descendants("BiomeDef"))
 			.Where(b => (string)b.Attribute("Abstract") != "True")

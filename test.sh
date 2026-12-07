@@ -3,13 +3,13 @@
 # against vanilla Defs), and stage 4 (in a running game) for each target version, in that
 # order, stopping at the first failure.
 #
-# Usage: ./test.sh [1.7] [1.6]        (default: 1.7; 1.6 at milestones and releases)
+# Usage: ./test.sh [1.7] [1.6]        (default: 1.7)
 #
 # Environment (or local.env in this directory, gitignored, for paths on this machine;
 # start from local.env.example):
-#   RIMWORLD_DECOMPILED  extracted game data, one dir per version; needed for stage 2
 #   RIMWORLD_COPIES      runnable game copies, one dir per version, with steam_appid.txt
-#                        removed; needed for stage 4 (see Tests/rimworld-env.sh)
+#                        removed; stage 2 reads their Defs and Assembly-CSharp.dll, and
+#                        stage 4 runs them (see Tests/rimworld-env.sh)
 #   RIMWORLD_WORKSHOP    Steam's Workshop content for RimWorld (steamapps/workshop/content/
 #                        294100), for the Harmony mod (2009463077) and the COMPAT mods
 #   COMPAT=1             also run the map tests with the mods in Tests/compat-mods.txt
@@ -35,7 +35,7 @@ VERSIONS=("$@")
 [ ${#VERSIONS[@]} -gt 0 ] || VERSIONS=(1.7)
 
 source "$ROOT/Tests/rimworld-env.sh"
-export RIMWORLD_DECOMPILED=${RIMWORLD_DECOMPILED:?Set RIMWORLD_DECOMPILED (in the environment or local.env) to the extracted game data, one dir per version}
+export RIMWORLD_COPIES=${RIMWORLD_COPIES:?Set RIMWORLD_COPIES (in the environment or local.env) to a directory of runnable game copies, one per version, with steam_appid.txt removed}
 export RIMWORLD_WORKSHOP=${RIMWORLD_WORKSHOP:?Set RIMWORLD_WORKSHOP (in the environment or local.env) to Steam\'s steamapps/workshop/content/294100}
 HARMONY=$RIMWORLD_WORKSHOP/2009463077
 

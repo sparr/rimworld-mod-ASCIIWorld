@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Xml.Linq;
 using ASCIIWorld.Core;
 using Xunit;
@@ -6,28 +7,22 @@ namespace ASCIIWorld.Tests;
 
 public class UiIconTests
 {
-	public static IEnumerable<object[]> Versions() =>
-		Paths.VersionDirs().Select(d => new object[] { Path.GetFileName(d) });
-
 	private static List<(string tex, string glyph, string ascii)> Icons() =>
 		XDocument.Load(Path.Combine(Paths.ModRoot, "Common", "Defs", "UiIcons.xml"))
 			.Descendants("icons").Elements("li")
 			.Select(li => ((string)li.Element("tex") ?? "", (string)li.Element("glyph") ?? "", (string)li.Element("ascii") ?? ""))
 			.ToList();
 
-	// Texture paths under Textures/, lowercased and without extensions, from the version's
-	// asset table (textures.info on 1.7, ResourceManager.tsv on 1.6).
+	// Texture paths under Textures/, lowercased and without extensions, from the entries of
+	// 1.7's Assets.zip. 1.6 keeps its textures in Unity's resources.assets, which these tests
+	// do not read, so a texture only 1.6 has fails the check below.
 	private static HashSet<string> TexturePaths(string versionDir)
 	{
 		var set = new HashSet<string>();
-		string info = Path.Combine(versionDir, "assets", "textures.info");
-		string tsv = Path.Combine(versionDir, "assets", "ResourceManager.tsv");
-		IEnumerable<string> paths = File.Exists(info)
-			? File.ReadLines(info).Select(l => l.Split(' ')[0])
-			: File.ReadLines(tsv).Select(l => l.Split('\t')[0]);
-		foreach (string raw in paths)
+		using ZipArchive zip = ZipFile.OpenRead(Path.Combine(versionDir, "Assets.zip"));
+		foreach (ZipArchiveEntry entry in zip.Entries)
 		{
-			string p = raw.ToLowerInvariant();
+			string p = entry.FullName.ToLowerInvariant();
 			if (p.StartsWith("resources/"))
 				p = p.Substring("resources/".Length);
 			if (!p.StartsWith("textures/"))
@@ -38,6 +33,12 @@ public class UiIconTests
 		}
 		return set;
 	}
+
+	private static IEnumerable<string> TextureVersionDirs() =>
+		Paths.VersionDirs().Where(d => File.Exists(Path.Combine(d, "Assets.zip")));
+
+	public static IEnumerable<object[]> TextureVersions() =>
+		TextureVersionDirs().Select(d => new object[] { Path.GetFileName(d) });
 
 	[Fact]
 	public void GlyphsAreCp437AndFallbacksAscii()
@@ -56,15 +57,15 @@ public class UiIconTests
 	}
 
 	[Theory]
-	[MemberData(nameof(Versions))]
+	[MemberData(nameof(TextureVersions))]
 	public void TexturesExist(string version)
 	{
-		HashSet<string> known = TexturePaths(Path.Combine(Paths.Decompiled, version));
+		HashSet<string> known = TexturePaths(Paths.Copy(version));
 		Assert.NotEmpty(known);
 		// Icons for textures a version lacks are allowed (they are skipped in game), but not
 		// textures neither version has.
 		var missing = Icons().Select(i => i.tex).Where(t => !known.Contains(t.ToLowerInvariant())).ToList();
-		var all = Paths.VersionDirs().Select(TexturePaths).ToList();
+		var all = TextureVersionDirs().Select(TexturePaths).ToList();
 		var nowhere = missing.Where(t => all.All(k => !k.Contains(t.ToLowerInvariant()))).ToList();
 		Assert.True(nowhere.Count == 0, "textures in no version:\n" + string.Join("\n", nowhere));
 	}

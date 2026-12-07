@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Stage 2: ASCIIWorld.Core, and the mod's rule Defs run against vanilla Defs from $RIMWORLD_DECOMPILED. -->
+  <!-- Stage 2: ASCIIWorld.Core, and the mod's rule Defs run against vanilla Defs and Assembly-CSharp.dll from the game copies in $RIMWORLD_COPIES. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>disable</Nullable>
