@@ -394,7 +394,11 @@ namespace ASCIIWorld.GameTests
 				Glyphs.Apply();
 				MethodInfo apply = AccessTools.Method(typeof(CameraDriver), "ApplyPositionToGameObject");
 				var failures = new List<string>();
-				for (float size = 6f; size < 60f; size += 0.73f)
+				// Within the size range CameraDriverOnGUI clamps to (vanilla's when another mod,
+				// such as Camera+, sets the camera's size).
+				Find.CameraDriver.CameraDriverOnGUI();
+				FloatRange range = Find.CameraDriver.config.sizeRange;
+				for (float size = Mathf.Max(6f, range.min); size < 60f; size += 0.73f)
 				{
 					Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 8.3f, 0f, origin.z + 4.6f), size);
 					apply.Invoke(Find.CameraDriver, null);
@@ -414,7 +418,8 @@ namespace ASCIIWorld.GameTests
 				ASCIIWorldMod.Settings.display = new DisplayOptions();
 				Glyphs.Apply();
 				var c = (Pawn)spawned["colonist"];
-				Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), 7f);
+				Find.CameraDriver.CameraDriverOnGUI();
+				Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), Mathf.Max(7f, Find.CameraDriver.config.sizeRange.min));
 				AccessTools.Method(typeof(CameraDriver), "ApplyPositionToGameObject").Invoke(Find.CameraDriver, null);
 				float lowest = DefDatabase<FontSetDef>.AllDefsListForReading.SelectMany(f => f.squares).Max(q => q.atBottom);
 				Check.True(lowest > 0.2f && lowest < 0.5f, $"lowest @ reaches {lowest} cells below center");
@@ -467,6 +472,9 @@ namespace ASCIIWorld.GameTests
 				Check.Equal(Mathf.CeilToInt(PixelPerfectCamera.NotchDelta / 0.25f - 1e-3f), events, "0.25 events per level");
 				Check.Equal(-1, levels, "smooth scroll down");
 
+				// Zoom levels are another mod's when it sets the camera's size (Camera+).
+				if (PixelPerfectCamera.ForeignSize)
+					return;
 				CameraDriver d = Find.CameraDriver;
 				d.SetRootPosAndSize(new Vector3(origin.x + 8.5f, 0f, origin.z + 4f), PixelPerfectCamera.SizeForScale(2f));
 				d.CameraDriverOnGUI(); // applies the extended size range

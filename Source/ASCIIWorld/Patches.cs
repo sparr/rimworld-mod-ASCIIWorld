@@ -315,6 +315,14 @@ namespace ASCIIWorld
 		// True while the camera's size differs from vanilla's RootSize because of the snapping.
 		private static bool applied;
 
+		// Set once another mod is seen giving the camera a size other than RootSize (Camera+ maps
+		// vanilla's range onto its own curve). Zoom levels are then that mod's: vanilla's size
+		// range stays, zoom input and CurrentZoom are left to it, and only the size it sets is
+		// snapped. Below vanilla's range, Camera+'s curve gives negative sizes.
+		private static bool foreignSize;
+
+		public static bool ForeignSize => foreignSize;
+
 		public static void Apply(Harmony harmony)
 		{
 			var p = new Patcher(harmony, typeof(PixelPerfectCamera));
@@ -324,11 +332,15 @@ namespace ASCIIWorld
 			p.Getter(typeof(CameraDriver), nameof(CameraDriver.CurrentViewRect), postfix: nameof(ViewRectPostfix));
 		}
 
-		public static void Postfix()
+		public static void Postfix(CameraDriver __instance)
 		{
 			applied = false;
 			Camera cam = Find.Camera;
 			if (!Active || cam == null)
+				return;
+			if (Mathf.Abs(cam.orthographicSize - __instance.RootSize) > 0.01f)
+				foreignSize = true;
+			if (!(cam.orthographicSize > 0f))
 				return;
 			applied = true;
 			float pixelsPerCell = SnappedScale(cam.orthographicSize) * Glyphs.Atlas.CellPixels;
@@ -449,7 +461,7 @@ namespace ASCIIWorld
 			CameraMapConfig c = config(driver);
 			if (vanillaRange.min < 0f)
 				vanillaRange = c.sizeRange;
-			if (!Active)
+			if (!Active || foreignSize)
 			{
 				c.sizeRange = vanillaRange;
 				return;
@@ -464,7 +476,7 @@ namespace ASCIIWorld
 		// The thresholds are CurrentZoom's, the same in 1.7.5021 and 1.6.4871.
 		public static void CurrentZoomPostfix(CameraDriver __instance, ref CameraZoomRange __result)
 		{
-			if (vanillaRange.min < 0f || !Active)
+			if (vanillaRange.min < 0f || !Active || foreignSize)
 				return;
 			float size = __instance.RootSize;
 			FloatRange r = vanillaRange;
@@ -483,7 +495,7 @@ namespace ASCIIWorld
 		{
 			UpdateSizeRange(__instance);
 			Event e = Event.current;
-			if (e == null || !Active || Find.CurrentMap == null || preventsMotion(__instance))
+			if (e == null || !Active || foreignSize || Find.CurrentMap == null || preventsMotion(__instance))
 				return;
 			int levels = 0;
 			if (e.type == EventType.ScrollWheel)
