@@ -98,7 +98,7 @@ namespace ASCIIWorld.Interface
 				Designator d = items[i];
 				Rect r = TextList.RowRect(panel.x + w, panel.y + cell, i, rows, colWidth);
 				if (Event.current.type == EventType.Repaint)
-					Rows.Add((d, r));
+					Rows.Add((d, UiGlyphs.OnScreen(r)));
 				bool over = Mouse.IsOver(r);
 				if (over)
 					mouseover = d;

@@ -111,7 +111,7 @@ namespace ASCIIWorld.Interface
 			}
 			var row = new Rect(right - LetterColumns * cell, y, LetterColumns * cell, cell);
 			if (Event.current.type == EventType.Repaint)
-				LetterRows.Add((letter, home));
+				LetterRows.Add((letter, UiGlyphs.OnScreen(home)));
 			EdgeDeadZones.Add(home);
 			Color ground = over ? Theme.ButtonOver : (Color)Glyphs.BackgroundColor;
 			// Vanilla's flash for letters with a flash interval (threats): one second in each

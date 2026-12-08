@@ -216,7 +216,7 @@ namespace ASCIIWorld.Interface
 		private static void Button(Rect r, bool on, Texture2D tex)
 		{
 			if (Event.current.type == EventType.Repaint)
-				Toggles.Add((tex, r));
+				Toggles.Add((tex, UiGlyphs.OnScreen(r)));
 			Color bg = on ? On : Off;
 			UiGlyphs.Fill(r, Theme.ButtonFill(Mouse.IsOver(r), bg, Color.Lerp(bg, Color.white, 0.18f)));
 			if (!Icons.TryDraw(r, tex, dim: !on))
@@ -272,7 +272,7 @@ namespace ASCIIWorld.Interface
 			{
 				TimeSpeed s = speeds[i];
 				Rect r = new Rect(rect.x + i * 2f * cell, rect.y, 2f * cell, cell);
-				Speeds[s] = r;
+				Speeds[s] = UiGlyphs.OnScreen(r);
 				bool lit = current == s;
 				bool blocked = tm.ForcePaused && s != TimeSpeed.Paused || tm.slower.ForcedNormalSpeed && (s == TimeSpeed.Fast || s == TimeSpeed.Superfast);
 				Color bg = lit ? Theme.ButtonDown : Off;

@@ -22,6 +22,12 @@ namespace ASCIIWorld.Interface
 		// The width of a text glyph: half a cell.
 		public static float TextWidth => CellSize / 2f;
 
+		// A rect drawn in the current GUI group and matrix, in UI coordinates from the screen's
+		// top left, where a mouse at that point would be. Other mods can move parts of the
+		// interface with GUI.matrix (Camera+ insets the bottom right corner, animated), so rects
+		// recorded for tests to click go through this.
+		public static Rect OnScreen(Rect r) => new Rect(GUIUtility.GUIToScreenPoint(r.position) / Prefs.UIScale, r.size);
+
 		// s cut to at most n characters.
 		public static string Fit(string s, int n) => s == null || s.Length <= n ? s : s.Substring(0, Mathf.Max(0, n));
 

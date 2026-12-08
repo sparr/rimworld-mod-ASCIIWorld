@@ -166,7 +166,7 @@ namespace ASCIIWorld.Interface
 				return new GizmoResult(GizmoState.Clear, null);
 			}
 			if (Event.current.type == EventType.Repaint)
-				Rows.Add((c, r));
+				Rows.Add((c, UiGlyphs.OnScreen(r)));
 			bool over = Mouse.IsOver(r);
 			bool disabled = c.Disabled;
 			TextList.Background(r, false, parms.highLight || over && !disabled);

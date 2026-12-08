@@ -112,7 +112,7 @@ namespace ASCIIWorld.Interface
 				var r = new Rect(x0, y0 + k * cell, chars * w, cell);
 				bool current = e.Message != null ? live.Contains(e.Message) : e.Letter != null && Find.LetterStack.LettersListForReading.Contains(e.Letter);
 				if (Event.current.type == EventType.Repaint)
-					Lines.Add(((object)e.Message ?? e.Letter, r));
+					Lines.Add(((object)e.Message ?? e.Letter, UiGlyphs.OnScreen(r)));
 				bool over = Mouse.IsOver(r);
 				UiGlyphs.FillToEdges(r, over ? Theme.ButtonOver : (Color)Glyphs.BackgroundColor);
 				float age = Time.realtimeSinceStartup - e.RealTime;

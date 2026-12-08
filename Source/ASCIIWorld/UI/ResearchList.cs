@@ -87,7 +87,7 @@ namespace ASCIIWorld.Interface
 					continue;
 				}
 				if (Event.current.type == EventType.Repaint)
-					Rows.Add((p, new Rect(GUIUtility.GUIToScreenPoint(r.position) / Prefs.UIScale, r.size)));
+					Rows.Add((p, UiGlyphs.OnScreen(r)));
 				bool over = Mouse.IsOver(r);
 				bool current = Find.ResearchManager.IsCurrentProject(p);
 				bool match = !searching || search.filter.Matches(p.LabelCap);
