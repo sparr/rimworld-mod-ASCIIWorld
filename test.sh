@@ -4,6 +4,7 @@
 # order, stopping at the first failure.
 #
 # Usage: ./test.sh [1.7] [1.6]        (default: 1.7)
+#        ./test.sh 1.7.5028           (a full version: that copy, not the newest)
 #
 # Environment (or local.env in this directory, gitignored, for paths on this machine;
 # start from local.env.example):
@@ -16,6 +17,7 @@
 #                        loaded, reported apart (Tests/out/<version>/compat/); their
 #                        failures are listed but do not fail the run. The run also
 #                        screenshots the windows those mods add (ModWindowTests.cs)
+#   COMPAT_ONLY=1        with COMPAT=1, skip the runs without other mods
 #   COMPAT_LIST=<file>   another mod list for COMPAT runs, such as Tests/compat-ui-mods.txt;
 #                        its output goes to Tests/out/<version>/compat-<file's name>/
 #   TEST_OUT             run output (default: Tests/out)
@@ -132,7 +134,7 @@ run_compat() {
 }
 
 for v in "${VERSIONS[@]}"; do
-	run_game "$v"
+	[ "${COMPAT:-0}" = 1 ] && [ "${COMPAT_ONLY:-0}" = 1 ] || run_game "$v"
 	[ "${COMPAT:-0}" = 1 ] && run_compat "$v"
 done
 echo "== all tests passed"

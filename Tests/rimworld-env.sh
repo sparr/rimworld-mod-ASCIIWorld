@@ -32,13 +32,18 @@ rw_newest() {
 	find "$1" -maxdepth 1 -mindepth 1 -type d -name "$2.*" -printf '%f\n' | sort -V | tail -n 1
 }
 
-# The newest game copy for a version (rw_copy 1.7 -> $RIMWORLD_COPIES/1.7.5021).
+# The newest game copy for a version (rw_copy 1.7 -> $RIMWORLD_COPIES/1.7.5021), or the copy
+# a full version names (rw_copy 1.7.5021).
 rw_copy() {
 	if [ -z "$RW_COPIES" ]; then
 		echo "Set RIMWORLD_COPIES (in the environment or local.env) to a directory of runnable game copies, one per version, with steam_appid.txt removed." >&2
 		return 1
 	fi
 	local name
+	if [ -d "$RW_COPIES/$1" ]; then
+		echo "$RW_COPIES/$1"
+		return 0
+	fi
 	name=$(rw_newest "$RW_COPIES" "$1")
 	[ -n "$name" ] || { echo "no $1 copy in $RW_COPIES" >&2; return 1; }
 	echo "$RW_COPIES/$name"
@@ -69,7 +74,10 @@ rw_prepare() {
 		id=${spec%%=*}
 		path=${spec#*=}
 		[ -f "$path/About/About.xml" ] || { echo "$path is not a mod (no About/About.xml)" >&2; return 1; }
-		active+=$'\n'"    <li>$id</li>"
+		# Lowercase, as the game writes them: ModsConfig.IsActive looks up the lowercased ID in
+		# a set of the entries as written, so a mixed-case entry loads but never counts as active
+		# (IfModActive, and mods that check for themselves).
+		active+=$'\n'"    <li>${id,,}</li>"
 		link=$copy/Mods/$id
 		if [ -e "$link" ] && [ ! -L "$link" ]; then
 			echo "$link exists and is not a link" >&2
