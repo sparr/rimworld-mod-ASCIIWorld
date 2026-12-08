@@ -58,7 +58,7 @@ namespace ASCIIWorld
 		{
 			var p = new Patcher(harmony, typeof(Patches));
 			List<Type> types = AllTypes().ToList();
-			foreach (Type t in types.Where(t => typeof(Thing).IsAssignableFrom(t) && !t.ContainsGenericParameters))
+			foreach (Type t in Subtypes(types, typeof(Thing)))
 			{
 				MethodInfo print = Declared(t, "Print", typeof(SectionLayer));
 				if (print != null && p.Patch(print, prefix: nameof(PrintPrefix)))
@@ -74,7 +74,7 @@ namespace ASCIIWorld
 				if (t != null)
 					suppressed.Add(t);
 			}
-			foreach (Type t in types.Where(t => typeof(MapDrawLayer).IsAssignableFrom(t) && !t.ContainsGenericParameters))
+			foreach (Type t in Subtypes(types, typeof(MapDrawLayer)))
 			{
 				MethodInfo m = Declared(t, "DrawLayer");
 				if (m != null && (t == typeof(MapDrawLayer) || suppressed.Any(s => s.IsAssignableFrom(t))) && p.Patch(m, prefix: nameof(DrawLayerPrefix)))
@@ -110,10 +110,38 @@ namespace ASCIIWorld
 			}
 		}
 
+		// The non-generic types assignable to baseType. A type that cannot be loaded (an assembly
+		// built for another runtime, a missing dependency) is skipped.
+		private static IEnumerable<Type> Subtypes(List<Type> types, Type baseType)
+		{
+			foreach (Type t in types)
+			{
+				bool match;
+				try
+				{
+					match = baseType.IsAssignableFrom(t) && !t.ContainsGenericParameters;
+				}
+				catch
+				{
+					continue;
+				}
+				if (match)
+					yield return t;
+			}
+		}
+
+		// The method t itself declares with a body, or null, also when t cannot be loaded.
 		private static MethodInfo Declared(Type t, string name, params Type[] args)
 		{
-			MethodInfo m = t.GetMethod(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly, null, args, null);
-			return m != null && !m.IsAbstract && m.GetMethodBody() != null ? m : null;
+			try
+			{
+				MethodInfo m = t.GetMethod(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly, null, args, null);
+				return m != null && !m.IsAbstract && m.GetMethodBody() != null ? m : null;
+			}
+			catch
+			{
+				return null;
+			}
 		}
 
 		private static void LogOnce(string key, Exception e)
