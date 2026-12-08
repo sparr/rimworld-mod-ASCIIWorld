@@ -18,12 +18,33 @@ namespace ASCIIWorld.GameTests
 			LongEventHandler.ExecuteWhenFinished(RunAll);
 		}
 
+		public static bool OnlyOutsideErrors;
+
+		private const string DuplicatePrefix = "Tried loading mod with the same packageId multiple times: ";
+
+		// A duplicate the test launch did not make: another installed copy of the mod is a real
+		// folder in the game's Mods/, where the launch only adds links (the game ignores the
+		// second copy). Copies of a game install can carry mods installed there for play.
+		private static bool DuplicateFromOutside(string error)
+		{
+			if (!error.StartsWith(DuplicatePrefix))
+				return false;
+			string id = error.Substring(DuplicatePrefix.Length).Split(' ')[0].TrimEnd('.').ToLowerInvariant();
+			return ModLister.AllInstalledMods.Any(m => m.PackageIdNonUnique == id && m.RootDir != null
+				&& (m.RootDir.Attributes & FileAttributes.ReparsePoint) == 0
+				&& m.RootDir.Parent != null && m.RootDir.Parent.Name == "Mods");
+		}
+
 		private static void RunAll()
 		{
 			// Nothing logged an error while the game loaded (with ASCIIWorld and Harmony active).
 			Runner.Run("4a", "NoErrorsAtStartup", () =>
 			{
-				List<string> errors = Log.Messages.Where(m => m.type == LogMessageType.Error).Select(m => m.text.Split('\n')[0]).Distinct().Take(5).ToList();
+				List<string> all = Log.Messages.Where(m => m.type == LogMessageType.Error).Select(m => m.text.Split('\n')[0]).Distinct().ToList();
+				List<string> errors = all.Where(e => !DuplicateFromOutside(e)).Take(5).ToList();
+				// The debug log opens on the errors this leaves out; the map tests close it so it does
+				// not cover their screenshots (there is no window stack yet here).
+				OnlyOutsideErrors = errors.Count == 0 && all.Count > 0;
 				Check.True(errors.Count == 0, "errors: " + string.Join(" | ", errors));
 			});
 			Runner.Run("4a", "GlyphsReady", () =>

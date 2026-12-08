@@ -295,6 +295,8 @@ namespace ASCIIWorld.GameTests
 		public static List<(string, Action, int)> Steps(Map map)
 		{
 			var steps = new List<(string, Action, int)>();
+			if (StartupTests.OnlyOutsideErrors)
+				steps.Add((null, () => Find.WindowStack.TryRemove(typeof(LudeonTK.EditWindow_Log), doCloseSound: false), 1));
 			AddMapGlyphs(steps, map);
 			AddM2(steps, map);
 			AddM3(steps, map);
