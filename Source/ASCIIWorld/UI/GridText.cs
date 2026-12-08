@@ -456,54 +456,7 @@ namespace ASCIIWorld.Interface
 			if (pos < label.Length)
 				runs.Add((label.Substring(pos), colors.Peek()));
 
-			var lines = new List<List<(string, Color)>> { new List<(string, Color)>() };
-			int col = 0;
-			foreach ((string text, Color color) in runs)
-			{
-				foreach (char ch in text)
-					if (ch != '\n' && ch != '\r' && !Core.Cp437.Contains(ch))
-						return null;
-				string[] paragraphs = text.Replace("\r", "").Split('\n');
-				for (int p = 0; p < paragraphs.Length; p++)
-				{
-					if (p > 0)
-					{
-						if (!multiline)
-							return null;
-						lines.Add(new List<(string, Color)>());
-						col = 0;
-					}
-					// Words with the spaces after them, so runs join without losing spaces.
-					foreach (Match word in Regex.Matches(paragraphs[p], @"\S+\s*|\s+"))
-					{
-						string wd = word.Value;
-						string bare = wd.TrimEnd();
-						if (col + bare.Length > width && col > 0)
-						{
-							if (!multiline)
-								return null;
-							lines.Add(new List<(string, Color)>());
-							col = 0;
-							wd = wd.TrimStart();
-							bare = wd.TrimEnd();
-						}
-						while (bare.Length > width)
-						{
-							if (!multiline)
-								return null;
-							lines[lines.Count - 1].Add((bare.Substring(0, width), color));
-							lines.Add(new List<(string, Color)>());
-							bare = bare.Substring(width);
-							wd = bare;
-						}
-						if (col + wd.Length > width)
-							wd = wd.Substring(0, Mathf.Max(0, width - col));
-						lines[lines.Count - 1].Add((wd, color));
-						col += wd.Length;
-					}
-				}
-			}
-			return lines;
+			return Core.TextWrap.Wrap(runs, width, multiline);
 		}
 	}
 }
