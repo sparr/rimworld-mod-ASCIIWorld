@@ -306,6 +306,9 @@ namespace ASCIIWorld.GameTests
 			steps.Add((null, () => Find.MainTabsRoot.EscapeCurrentTab(playSound: false), 3));
 			ScreenTests.Add(steps, spawned, () => Find.CurrentMap);
 			ModWindowTests.Add(steps, spawned);
+			CompatScenes.Add(steps, spawned);
+			if (ModWindowTests.Active)
+				steps.Add(("CompatReport", CompatReport.Write, 0));
 			ClickTests.Add(steps, spawned);
 			PerfTests.Add(steps, spawned);
 			steps.Add(("SpikeGridText", () => Spikes.GridFrames = 120, 130));
