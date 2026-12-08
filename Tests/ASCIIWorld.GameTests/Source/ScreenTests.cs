@@ -38,6 +38,10 @@ namespace ASCIIWorld.GameTests
 		public static void Add(List<(string, Action, int)> steps, Dictionary<string, Thing> spawned, Func<Map> map)
 		{
 			Pawn Colonist() => (Pawn)spawned["colonist"];
+			// The icon table built through to the authored icons: a vanilla play setting's icon is a
+			// glyph (another mod's def that throws must not stop the build).
+			steps.Add(("VanillaIconsAreGlyphs", () =>
+				Check.True(Interface.Icons.TryLook(TexButton.ShowZones, Color.white, out _), "the zones toggle's icon has no glyph: " + Interface.Icons.Describe(TexButton.ShowZones, "UI/Buttons/ShowZones")), 0));
 			Tab(steps, "m6-tab-quests", "Quests");
 			Tab(steps, "m6-tab-factions", "Factions");
 			Tab(steps, "m6-tab-menu", "Menu");

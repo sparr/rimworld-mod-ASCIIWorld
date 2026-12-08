@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Collections.Generic;
 using ASCIIWorld.Core;
 using HarmonyLib;
@@ -48,6 +50,18 @@ namespace ASCIIWorld.Interface
 		private static bool builtLineDrawing;
 
 
+		// The table's state for one texture, for a failing test's message.
+		public static string Describe(Texture tex, string path)
+		{
+			EnsureBuilt();
+			Texture2D found = ContentFinder<Texture2D>.Get(path, reportFailure: false);
+			int defs = DefDatabase<UiIconDef>.AllDefsListForReading.Count;
+			bool listed = DefDatabase<UiIconDef>.AllDefsListForReading.Any(d => d.icons.Any(i => i.tex == path));
+			return $"theme {Theme.On}, {byTexture.Count} textures mapped, {defs} UiIconDefs, {path} listed {listed}, "
+				+ $"ContentFinder gives {(found == null ? "null" : found == tex ? "the same texture" : "another texture " + found.name)}, "
+				+ $"mapped {byTexture.ContainsKey(tex)}, portrait {portraits.ContainsKey(tex)}";
+		}
+
 		// Named textures that reached the hook with no glyph, for the test report.
 		public static readonly HashSet<string> Unmapped = new HashSet<string>();
 
@@ -67,11 +81,22 @@ namespace ASCIIWorld.Interface
 			builtFor = Glyphs.Generation;
 			builtLineDrawing = UiGlyphs.LineDrawing;
 			byTexture.Clear();
+			// A def that throws here (another mod's, such as a stuff-made def with no stuff to make
+			// it from) is skipped with a warning, so the rest of the table still builds.
 			foreach (ThingDef d in DefDatabase<ThingDef>.AllDefsListForReading)
 			{
 				if (d.uiIcon == null || d.uiIcon == BaseContent.BadTex || byTexture.ContainsKey(d.uiIcon))
 					continue;
-				Look l = Glyphs.ForDef(d, d.MadeFromStuff ? GenStuff.DefaultStuffFor(d) : null);
+				Look l;
+				try
+				{
+					l = Glyphs.ForDef(d, d.MadeFromStuff ? GenStuff.DefaultStuffFor(d) : null);
+				}
+				catch (Exception e)
+				{
+					Log.Warning($"[ASCIIWorld] no icon glyph for {d.defName} ({d.modContentPack?.Name}): {e.GetType().Name}: {e.Message}");
+					continue;
+				}
 				if (!l.Hidden)
 					byTexture[d.uiIcon] = new Entry { Look = l };
 			}
@@ -79,7 +104,16 @@ namespace ASCIIWorld.Interface
 			{
 				if (d.uiIcon == null || byTexture.ContainsKey(d.uiIcon))
 					continue;
-				Look l = Glyphs.ForTerrain(d);
+				Look l;
+				try
+				{
+					l = Glyphs.ForTerrain(d);
+				}
+				catch (Exception e)
+				{
+					Log.Warning($"[ASCIIWorld] no icon glyph for {d.defName} ({d.modContentPack?.Name}): {e.GetType().Name}: {e.Message}");
+					continue;
+				}
 				if (!l.Hidden)
 					byTexture[d.uiIcon] = new Entry { Look = l };
 			}
@@ -117,20 +151,27 @@ namespace ASCIIWorld.Interface
 			{
 				foreach (UiIcon icon in def.icons)
 				{
-					Texture2D tex = ContentFinder<Texture2D>.Get(icon.tex, reportFailure: false);
-					if (tex == null)
-						continue;
-					string s = !UiGlyphs.LineDrawing && !icon.ascii.NullOrEmpty() ? icon.ascii : icon.glyph;
-					if (s.NullOrEmpty())
-						continue;
-					byTexture[tex] = new Entry
+					try
 					{
-						Text = s.Length > 1 || icon.text ? s : null,
-						Tint = icon.tint,
-						Block = icon.block,
-						Glyph = s[0],
-						Look = new Look { Code = Glyphs.Code(s[0]), Fg = Glyphs.Resolve(icon.fg, null, null, false), Bg = Glyphs.BackgroundColor },
-					};
+						Texture2D tex = ContentFinder<Texture2D>.Get(icon.tex, reportFailure: false);
+						if (tex == null)
+							continue;
+						string s = !UiGlyphs.LineDrawing && !icon.ascii.NullOrEmpty() ? icon.ascii : icon.glyph;
+						if (s.NullOrEmpty())
+							continue;
+						byTexture[tex] = new Entry
+						{
+							Text = s.Length > 1 || icon.text ? s : null,
+							Tint = icon.tint,
+							Block = icon.block,
+							Glyph = s[0],
+							Look = new Look { Code = Glyphs.Code(s[0]), Fg = Glyphs.Resolve(icon.fg, null, null, false), Bg = Glyphs.BackgroundColor },
+						};
+					}
+					catch (Exception e)
+					{
+						Log.Warning($"[ASCIIWorld] icon {icon.tex} in {def.defName} skipped: {e.GetType().Name}: {e.Message}");
+					}
 				}
 			}
 		}
