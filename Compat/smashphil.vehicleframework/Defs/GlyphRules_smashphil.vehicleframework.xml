@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Vehicle Framework (smashphil.vehicleframework): vehicles are pawns, which would take the
+creature glyphs. They draw instead as multi-cell objects, as Cataclysm: DDA draws a vehicle
+part by part: a single-line box around the footprint (frame), with # inside (seats and
+roof). Loaded only with the mod (LoadFolders.xml). Priority 45: above the creature rules for
+specific defs (40).
+-->
+<Defs>
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Compat_VehicleFramework_Vehicle</defName>
+		<priority>45</priority>
+		<match><thingClasses><li>VehiclePawn</li></thingClasses></match>
+		<glyph>#</glyph>
+		<glyphLarge>#</glyphLarge>
+		<pattern>Border</pattern>
+	</ASCIIWorld.GlyphRuleDef>
+</Defs>

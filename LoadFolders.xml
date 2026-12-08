@@ -22,6 +22,7 @@
 		<li IfModActive="void.charactereditor">Compat/void.charactereditor</li>
 		<li IfModActive="Jaxe.RimHUD">Compat/Jaxe.RimHUD</li>
 		<li IfModActive="Jaxe.Bubbles">Compat/Jaxe.Bubbles</li>
+		<li IfModActive="smashphil.vehicleframework">Compat/smashphil.vehicleframework</li>
 	</v1.6>
 	<v1.7>
 		<li>/</li>
@@ -45,5 +46,6 @@
 		<li IfModActive="void.charactereditor">Compat/void.charactereditor</li>
 		<li IfModActive="Jaxe.RimHUD">Compat/Jaxe.RimHUD</li>
 		<li IfModActive="Jaxe.Bubbles">Compat/Jaxe.Bubbles</li>
+		<li IfModActive="smashphil.vehicleframework">Compat/smashphil.vehicleframework</li>
 	</v1.7>
 </loadFolders>

@@ -43,7 +43,14 @@ namespace ASCIIWorld
 		{
 			if (ShownDef(t) is ThingDef shown && shown != t.def)
 				return Glyphs.SpecFor(shown);
-			return t is Pawn || t is Corpse || t is MinifiedThing ? null : Glyphs.SpecFor(t.def);
+			// A pawn takes its rule's pattern only when the rule names one (vehicles, which draw as
+			// multi-cell objects); creatures keep their glyph in every cell.
+			if (t is Pawn)
+			{
+				GlyphSpec s = Glyphs.SpecFor(t.def);
+				return s.Pattern != PatternKind.Auto ? s : null;
+			}
+			return t is Corpse || t is MinifiedThing ? null : Glyphs.SpecFor(t.def);
 		}
 
 		private static LinkFlags LinkFlagsOf(Thing t) => (ShownDef(t) as ThingDef)?.graphicData?.linkFlags ?? LinkFlags.None;
