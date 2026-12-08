@@ -50,6 +50,15 @@ namespace ASCIIWorld.Interface
 		private static bool builtLineDrawing;
 
 
+		// Whether tex draws as a glyph (or text) while the theme is on.
+		public static bool Has(Texture tex)
+		{
+			if (tex == null)
+				return false;
+			EnsureBuilt();
+			return byTexture.ContainsKey(tex);
+		}
+
 		// The table's state for one texture, for a failing test's message.
 		public static string Describe(Texture tex, string path)
 		{

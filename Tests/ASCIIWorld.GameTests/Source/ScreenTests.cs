@@ -40,6 +40,14 @@ namespace ASCIIWorld.GameTests
 			Pawn Colonist() => (Pawn)spawned["colonist"];
 			// The icon table built through to the authored icons: a vanilla play setting's icon is a
 			// glyph (another mod's def that throws must not stop the build).
+			// A main button's icon is a glyph or gives way to the button's label (Vanilla Textures
+			// Expanded gives vanilla's buttons icons); none reached the screen as a picture.
+			steps.Add(("MainButtonIconsAreNotPictures", () =>
+			{
+				List<string> pictures = DefDatabase<MainButtonDef>.AllDefsListForReading
+					.Where(d => d.Icon != null && Interface.Icons.Unmapped.Contains(d.Icon.name)).Select(d => $"{d.defName} ({d.Icon.name})").ToList();
+				Check.True(pictures.Count == 0, "main buttons drawn with a picture: " + string.Join(", ", pictures));
+			}, 0));
 			steps.Add(("VanillaIconsAreGlyphs", () =>
 				Check.True(Interface.Icons.TryLook(TexButton.ShowZones, Color.white, out _), "the zones toggle's icon has no glyph: " + Interface.Icons.Describe(TexButton.ShowZones, "UI/Buttons/ShowZones")), 0));
 			Tab(steps, "m6-tab-quests", "Quests");

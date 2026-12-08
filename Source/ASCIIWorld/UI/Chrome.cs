@@ -26,6 +26,7 @@ namespace ASCIIWorld.Interface
 			gizmoBackgrounds.Add(Command_Ability.BGTex);
 
 			p.Patch(typeof(Command), "GizmoOnGUIInt", prefix: nameof(GizmoPrefix));
+			p.Patch(typeof(MainButtonWorker), nameof(MainButtonWorker.DoButton), transpiler: nameof(MainButtonTranspiler));
 			p.Patch(typeof(GenUI), nameof(GenUI.DrawTextureWithMaterial), prefix: nameof(DrawTextureWithMaterialPrefix));
 			p.Patch(typeof(WidgetsWork), "DrawWorkBoxBackground", prefix: nameof(WorkBoxPrefix));
 			p.Patch(typeof(MainTabWindow_Work), nameof(MainTabWindow_Work.DoWindowContents), transpiler: nameof(WorkHeaderTranspiler));
@@ -83,6 +84,18 @@ namespace ASCIIWorld.Interface
 			if (rect.width >= 2f * w && rect.height >= h * 0.75f)
 				UiGlyphs.TextGlyph(new Rect(UiGlyphs.Pixel(rect.xMax - w), UiGlyphs.Pixel(rect.center.y - h / 2f), w, h),
 					UiGlyphs.LineDrawing ? '│' : '|', Theme.SectionFrame);
+		}
+
+		// A main button whose def has an icon with no glyph (another mod's, such as Vanilla
+		// Textures Expanded's for vanilla's buttons) shows its label instead: DoButton reads
+		// def.Icon both to leave the label out and to draw the icon.
+		public static IEnumerable<CodeInstruction> MainButtonTranspiler(IEnumerable<CodeInstruction> instructions) =>
+			Patcher.Reroute(instructions, (AccessTools.PropertyGetter(typeof(MainButtonDef), nameof(MainButtonDef.Icon)), AccessTools.Method(typeof(Chrome), nameof(MainButtonIcon))));
+
+		public static Texture2D MainButtonIcon(MainButtonDef def)
+		{
+			Texture2D icon = def.Icon;
+			return icon != null && Theme.On && !Icons.Has(icon) ? null : icon;
 		}
 
 		// The command whose background is about to be drawn, so the frame can leave room for the
