@@ -86,6 +86,34 @@ namespace ASCIIWorld.GameTests
 			}, 8));
 			steps.Add(("Screenshot_m6-tab-storage", () => MapTests.Screenshot("m6-tab-storage"), 3));
 			steps.Add((null, () => Find.Selector.ClearSelection(), 3));
+
+			// Many colonists: the colonist list stays within vanilla's widest bar.
+			var crowd = new List<Pawn>();
+			steps.Add(("Open_m6-colonists-many", () =>
+			{
+				for (int i = 0; i < 40; i++)
+				{
+					Pawn p = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+					GenSpawn.Spawn(p, CellFinder.RandomClosewalkCellNear(Colonist().Position, map(), 8), map());
+					crowd.Add(p);
+				}
+				Find.ColonistBar.MarkColonistsDirty();
+			}, 8));
+			steps.Add(("ColonistListFitsManyColonists", () =>
+			{
+				List<Vector2> locs = Find.ColonistBar.DrawLocs;
+				Vector2 size = Find.ColonistBar.Size;
+				Check.True(locs.Count >= 41, $"{locs.Count} colonist lines");
+				float min = locs.Min(l => l.x), max = locs.Max(l => l.x) + size.x;
+				Check.True(min >= 260f - size.y && max <= UI.screenWidth - 260f + size.y, $"the colonist list spans {min} to {max} of {UI.screenWidth}");
+			}, 1));
+			steps.Add(("Screenshot_m6-colonists-many", () => MapTests.Screenshot("m6-colonists-many"), 3));
+			steps.Add((null, () =>
+			{
+				foreach (Pawn p in crowd)
+					p.Destroy();
+				Find.ColonistBar.MarkColonistsDirty();
+			}, 3));
 		}
 	}
 }

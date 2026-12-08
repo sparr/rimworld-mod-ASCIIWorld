@@ -9,15 +9,22 @@ using Verse;
 
 namespace ASCIIWorld.Interface
 {
-	// The colonist list: the colonist bar as lines of text at the
-	// top of the screen, "@ Name  [####----]  job", in columns of up to RowsPerColumn, with a
-	// header line per map or caravan when there is more than one. Vanilla keeps the bar's
+	// The colonist list: the colonist bar as lines of text at the top of the screen,
+	// "@ Name  [####----]  job", in columns of up to RowsPerColumn (more when the columns would
+	// not fit in vanilla's widest bar), with a header line per map or caravan when there is
+	// more than one. Vanilla keeps the bar's
 	// entries, clicks, double clicks, box selection, and drag reordering: they all hit-test
 	// against the bar's draw locations and entry size, which are set to the lines here.
 	public static class ColonistList
 	{
 		private const int RowsPerColumn = 8;
 		private const int RowChars = 46;
+		// The glyph, name, and mood bar take 26 characters; the job text gets the rest.
+		private const int MinRowChars = 34;
+
+		// The layout's row length and column height: shorter rows, then taller columns, when
+		// RowsPerColumn rows of RowChars do not fit in vanilla's widest bar.
+		private static int rowChars = RowChars, rowsPerColumn = RowsPerColumn;
 
 		private static readonly AccessTools.FieldRef<ColonistBar, List<ColonistBar.Entry>> cachedEntries = AccessTools.FieldRefAccess<ColonistBar, List<ColonistBar.Entry>>("cachedEntries");
 		private static readonly MethodInfo thingIcon = AccessTools.Method(typeof(Widgets), nameof(Widgets.ThingIcon), new[] { typeof(Rect), typeof(Thing), typeof(float), typeof(Rot4?), typeof(bool), typeof(float), typeof(bool) });
@@ -39,7 +46,7 @@ namespace ASCIIWorld.Interface
 			p.Patch(typeof(ColonistBar), nameof(ColonistBar.ColonistBarOnGUI), prefix: nameof(ColonistBarOnGUIPrefix), transpiler: nameof(Transpiler));
 		}
 
-		private static Vector2 RowSize => new Vector2(RowChars * UiGlyphs.TextWidth, UiGlyphs.CellSize);
+		private static Vector2 RowSize => new Vector2(rowChars * UiGlyphs.TextWidth, UiGlyphs.CellSize);
 
 		// Re-lay the bar when the list is switched on or off.
 		public static void ColonistBarOnGUIPrefix(ColonistBar __instance)
@@ -97,15 +104,27 @@ namespace ASCIIWorld.Interface
 				lastGroup = entries[i].group;
 				slots.Add((i, entries[i].group));
 			}
-			Vector2 size = RowSize;
 			float cell = UiGlyphs.CellSize, w = UiGlyphs.TextWidth;
+			float widest = UI.screenWidth - 520f; // vanilla's MaxColonistBarWidth
+			float Width(int cols, int chars) => cols * chars * w + (cols - 1) * cell;
 			int columns = Mathf.Max(1, Mathf.CeilToInt(slots.Count / (float)RowsPerColumn));
-			float width = columns * size.x + (columns - 1) * cell;
-			float x0 = Mathf.Round((UI.screenWidth - width) / 2f / w) * w;
+			rowsPerColumn = RowsPerColumn;
+			rowChars = RowChars;
+			while (rowChars > MinRowChars && Width(columns, rowChars) > widest)
+				rowChars--;
+			if (Width(columns, rowChars) > widest)
+			{
+				while (columns > 1 && Width(columns, rowChars) > widest)
+					columns--;
+				rowsPerColumn = Mathf.CeilToInt(slots.Count / (float)columns);
+			}
+			Vector2 size = RowSize;
+			float width = Width(columns, rowChars);
+			float x0 = Mathf.Max(0f, Mathf.Round((UI.screenWidth - width) / 2f / w) * w);
 			float y0 = UiGlyphs.OriginY;
 			for (int k = 0; k < slots.Count; k++)
 			{
-				var pos = new Vector2(x0 + k / RowsPerColumn * (size.x + cell), y0 + k % RowsPerColumn * cell);
+				var pos = new Vector2(x0 + k / rowsPerColumn * (size.x + cell), y0 + k % rowsPerColumn * cell);
 				if (slots[k].entry < 0)
 					headers[slots[k].group] = new Rect(pos, size);
 				else
@@ -133,9 +152,9 @@ namespace ASCIIWorld.Interface
 			}
 			UiGlyphs.FillToEdges(r, Glyphs.BackgroundColor);
 			char line = UiGlyphs.LineDrawing ? '─' : '-';
-			string text = UiGlyphs.Fit(label, RowChars - 6);
+			string text = UiGlyphs.Fit(label, rowChars - 6);
 			string head = new string(line, 2) + " " + text + " ";
-			head += new string(line, Mathf.Max(0, RowChars - head.Length));
+			head += new string(line, Mathf.Max(0, rowChars - head.Length));
 			UiGlyphs.Text(r.x, r.y, head, Theme.SectionFrame);
 			return false;
 		}
