@@ -32,7 +32,11 @@ namespace ASCIIWorld.Interface
 
 		private static readonly Dictionary<int, Rect> headers = new Dictionary<int, Rect>();
 		private static readonly Dictionary<Pawn, (int frame, string text)> jobs = Caches.Track(new Dictionary<Pawn, (int, string)>());
-		private static bool laidOutOn;
+		private static bool laidOutOn, laidOutDev;
+
+		// The bottom of dev mode's toolbar (Verse.DebugWindowsOpener), centered at the top of the
+		// screen from y 3, 25 tall; the list starts below it while dev mode is on.
+		private const float DevToolbarBottom = 28f;
 
 		public static bool On => Theme.On && ASCIIWorldMod.Settings.colonistList;
 
@@ -48,12 +52,13 @@ namespace ASCIIWorld.Interface
 
 		private static Vector2 RowSize => new Vector2(rowChars * UiGlyphs.TextWidth, UiGlyphs.CellSize);
 
-		// Re-lay the bar when the list is switched on or off.
+		// Re-lay the bar when the list is switched on or off, or dev mode is.
 		public static void ColonistBarOnGUIPrefix(ColonistBar __instance)
 		{
-			if (On != laidOutOn)
+			if (On != laidOutOn || On && Prefs.DevMode != laidOutDev)
 			{
 				laidOutOn = On;
+				laidOutDev = Prefs.DevMode;
 				__instance.MarkColonistsDirty();
 			}
 		}
@@ -84,6 +89,7 @@ namespace ASCIIWorld.Interface
 		public static void CalculateDrawLocsPostfix(List<Vector2> outDrawLocs, ref float scale)
 		{
 			laidOutOn = On;
+			laidOutDev = Prefs.DevMode;
 			if (!On)
 				return;
 			var entries = cachedEntries(Find.ColonistBar);
@@ -122,6 +128,8 @@ namespace ASCIIWorld.Interface
 			float width = Width(columns, rowChars);
 			float x0 = Mathf.Max(0f, Mathf.Round((UI.screenWidth - width) / 2f / w) * w);
 			float y0 = UiGlyphs.OriginY;
+			if (Prefs.DevMode)
+				y0 += Mathf.Ceil((DevToolbarBottom - y0) / cell) * cell;
 			for (int k = 0; k < slots.Count; k++)
 			{
 				var pos = new Vector2(x0 + k / rowsPerColumn * (size.x + cell), y0 + k % rowsPerColumn * cell);

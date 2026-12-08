@@ -286,4 +286,20 @@ Things and terrain need no entry here: their icons show their map glyphs.
 			<li><tex>UI/Icons/FixedCheck</tex><glyph>√</glyph><ascii>v</ascii><text>true</text><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
 		</icons>
 	</ASCIIWorld.Interface.UiIconDef>
+
+	<!-- Dev mode's toolbar at the top of the screen (Verse.DebugWindowsOpener). The debug actions
+	and debug logging menus share one texture. -->
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_DevRoot</defName>
+		<icons>
+			<li><tex>UI/Buttons/DevRoot/ToggleLog</tex><glyph>≡</glyph><ascii>=</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/Buttons/DevRoot/ToggleTweak</tex><glyph>±</glyph><ascii>+</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/Buttons/DevRoot/OpenDebugActionsMenu</tex><glyph>☼</glyph><ascii>*</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/Buttons/DevRoot/OpenInspectSettings</tex><glyph>◘</glyph><ascii>o</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/Buttons/DevRoot/OpenInspector</tex><glyph>Θ</glyph><ascii>O</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/Buttons/DevRoot/ToggleDevPalette</tex><glyph>■</glyph><ascii>#</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/Buttons/DevRoot/GodModeDisabled</tex><glyph>☺</glyph><ascii>G</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/Buttons/DevRoot/GodModeEnabled</tex><glyph>☻</glyph><ascii>G</ascii><fg><ansi>Yellow</ansi><rgb>F0DC50</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
 </Defs>

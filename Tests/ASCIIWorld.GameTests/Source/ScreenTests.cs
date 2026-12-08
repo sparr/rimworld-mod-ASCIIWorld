@@ -115,6 +115,23 @@ namespace ASCIIWorld.GameTests
 				Find.ColonistBar.MarkColonistsDirty();
 			}, 3));
 
+			// Dev mode: its toolbar at the top center, with the colonist list below it.
+			bool devWas = false;
+			steps.Add(("Open_m4-devmode", () =>
+			{
+				devWas = Prefs.DevMode;
+				Prefs.DevMode = true;
+			}, 8));
+			steps.Add(("ColonistListBelowDevToolbar", () =>
+			{
+				List<Vector2> locs = Find.ColonistBar.DrawLocs;
+				Check.True(locs.Count > 0, "no colonist lines");
+				float top = locs.Min(l => l.y);
+				Check.True(top >= 28f, $"the colonist list starts at {top}, over dev mode's toolbar (3 to 28)");
+			}, 1));
+			steps.Add(("Screenshot_m4-devmode", () => MapTests.Screenshot("m4-devmode"), 3));
+			steps.Add((null, () => Prefs.DevMode = devWas, 4));
+
 			// A UI scale other than 1 (the main-button bar's buttons stay a row).
 			float scaleWas = 1f;
 			steps.Add(("Open_m4-uiscale-175", () =>
