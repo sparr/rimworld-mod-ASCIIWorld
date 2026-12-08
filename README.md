@@ -11,7 +11,7 @@ This mod is in early beta state. Bug reports are encouraged. Pull requests are w
 ## Features
 
 - **The map in glyphs.** Terrain, rock, walls and doors, buildings, items, plants, creatures, fire, projectiles, explosions, weather, and fog, each from glyph rules that cover every vanilla def. Walls and fences join their neighbors with box drawing; large buildings get outlines or repeated glyphs.
-- **Marks as backgrounds.** Designations, plans, zones, dragged areas, and forbidden items (while allowing or forbidding) color the cell background. Informative motes and flecks (hearts, music, progress bars, order marks) show as glyphs.
+- **Marks as backgrounds.** Designations, plans, zones, dragged areas, and forbidden items (while allowing or forbidding) color the cell background. Informative motes and flecks (hearts, music, progress bars, order marks) show as glyphs. Drop pods and other things falling from the sky glide along their path, off the grid; a setting hides them along with the motes.
 - **Color and status.** Truecolor from the game's own colors, or a 16-color palette (VGA and others). Statuses vanilla shows on the map (selected, drafted, downed, sleeping, broken down, out of power or fuel, mental breaks) show as blinking or alternating glyphs and colors.
 - **Fonts.** Two font sets: Wyse 700 and IBM VGA bitmap fonts, drawn pixel perfect, and DejaVu Sans Mono. Zoom and panning move in whole steps so bitmap glyphs stay sharp. Interface text can be one size throughout, like a terminal.
 - **The interface in text.** Windows with box-drawn frames, text buttons and checkboxes, glyph icons, and these reworked parts, each with its own setting:

@@ -142,6 +142,7 @@ namespace ASCIIWorld
 			Toggle(l, "ASCIIWorld_SnapPawns", () => Settings.snapPawns, v => Settings.snapPawns = v);
 			Toggle(l, "ASCIIWorld_ShowMapLabels", () => Settings.showMapLabels, v => Settings.showMapLabels = v);
 			Toggle(l, "ASCIIWorld_CellCycling", () => Settings.cellCycling, v => Settings.cellCycling = v);
+			Toggle(l, "ASCIIWorld_ShowMotes", () => Settings.showMotes, v => Settings.showMotes = v);
 			l.Label("ASCIIWorld_SizeThreshold".Translate(Settings.creatureSizeThreshold.ToString("0.00")));
 			float threshold = Mathf.Round(l.Slider(Settings.creatureSizeThreshold, 0.1f, 4f) * 20f) / 20f;
 			l.Label("ASCIIWorld_BlinkPeriod".Translate(Settings.blinkPeriod.ToString("0.00")));

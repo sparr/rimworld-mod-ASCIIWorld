@@ -71,6 +71,9 @@ namespace ASCIIWorld
 		{
 			if (Glyphs.For(t).Hidden)
 				return;
+			bool falling = t is Skyfaller;
+			if (!ASCIIWorldMod.Settings.showMotes && (falling || t is Mote && !(t is MoteProgressBar)))
+				return;
 			GlyphAtlas atlas = Glyphs.Atlas;
 			// Projectiles draw as overlay glyphs: no background, over whatever the cell shows.
 			bool background = !(t is Projectile);
@@ -79,15 +82,24 @@ namespace ASCIIWorld
 			Vector3 at = drawLoc;
 			if (t is Mote)
 				at = new Vector3(Mathf.Floor(at.x) + 0.5f, at.y, Mathf.Floor(at.z) + 0.5f);
+			// Things in the sky draw above the lighting overlay (truecolor), and below fog of war.
+			if (falling)
+				at.y = AltitudeLayer.VisEffects.AltitudeFor();
 			if (t.def.size.x > 1 || t.def.size.z > 1)
 			{
 				foreach (IntVec3 c in t.OccupiedRect())
-					DrawCell(atlas, new Vector3(c.x + 0.5f, at.y, c.z + 0.5f), Lighting.Band(CellLooks.For(t, c, withStatuses: true), t.Map, c), background);
+				{
+					Look look = CellLooks.For(t, c, withStatuses: true);
+					DrawCell(atlas, new Vector3(c.x + 0.5f, at.y, c.z + 0.5f), falling ? look : Lighting.Band(look, t.Map, c), background);
+				}
 			}
 			else
 			{
 				IntVec3 c = t.Spawned ? t.Position : at.ToIntVec3();
-				DrawCell(atlas, at, Lighting.Band(CellLooks.For(t, c, withStatuses: true), t.Map, c), background);
+				// Things in the sky keep their colors over dark cells; projectiles, near the ground,
+				// are lit by the cell they are over.
+				Look look = CellLooks.For(t, c, withStatuses: true);
+				DrawCell(atlas, at, falling ? look : Lighting.Band(look, t.Map, c), background);
 			}
 		}
 

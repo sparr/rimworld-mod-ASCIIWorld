@@ -126,6 +126,23 @@ threshold (human size by default) and glyphLarge at or above it.
 		<fg><ansi>LightRed</ansi><rgb>F0783C</rgb></fg>
 	</ASCIIWorld.GlyphRuleDef>
 
+	<!-- Drop pods in flight show the landed pod's glyph (Item_DropPod) in the skyfaller's color. -->
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_DropPodIncoming</defName>
+		<priority>25</priority>
+		<match><thingClasses><li>DropPodIncoming</li></thingClasses></match>
+		<glyph>Θ</glyph><ascii>O</ascii>
+		<fg><ansi>LightRed</ansi><rgb>F0783C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
+	<ASCIIWorld.GlyphRuleDef>
+		<defName>Misc_DropPodLeaving</defName>
+		<priority>25</priority>
+		<match><defNames><li>DropPodLeaving</li></defNames></match>
+		<glyph>Θ</glyph><ascii>O</ascii>
+		<fg><ansi>LightRed</ansi><rgb>F0783C</rgb></fg>
+	</ASCIIWorld.GlyphRuleDef>
+
 	<ASCIIWorld.GlyphRuleDef>
 		<defName>Misc_Tornado</defName>
 		<priority>20</priority>

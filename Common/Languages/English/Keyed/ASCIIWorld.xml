@@ -58,6 +58,8 @@
 	<ASCIIWorld_SectionInterface>Interface</ASCIIWorld_SectionInterface>
 	<ASCIIWorld_SectionWorld>World map</ASCIIWorld_SectionWorld>
 	<ASCIIWorld_SectionTools>Tools</ASCIIWorld_SectionTools>
+	<ASCIIWorld_ShowMotes>Show motes and falling objects</ASCIIWorld_ShowMotes>
+	<ASCIIWorld_ShowMotesTip>Speech, thought, and danger marks over pawns, and drop pods, meteorites, and other things falling from the sky or flying off. Falling objects move freely, not cell by cell. Progress bars stay.</ASCIIWorld_ShowMotesTip>
 	<ASCIIWorld_ShowMapLabels>Show labels under pawns and things</ASCIIWorld_ShowMapLabels>
 	<ASCIIWorld_ShowMapLabelsTip>Pawn names, and stack counts and quality under items. Off hides them on the map; the colonist bar and other windows keep theirs.</ASCIIWorld_ShowMapLabelsTip>
 	<ASCIIWorld_ThemeWindows>Draw windows and buttons in the text style</ASCIIWorld_ThemeWindows>

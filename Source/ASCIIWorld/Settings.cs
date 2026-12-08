@@ -99,6 +99,7 @@ namespace ASCIIWorld
 		public float creatureSizeThreshold = 1f;
 		public float blinkPeriod = 0.5f;
 		public bool cellCycling = true;
+		public bool showMotes = true; // the motes that have glyphs (speech, thoughts, danger) and skyfallers
 		public float cycleInterval = 1f;
 		public bool themeWindows = true; // vanilla windows, sections, and buttons in the text style
 		public bool statusLine = true; // the date, weather, and temperature at the bottom right in text glyphs on the grid
@@ -141,6 +142,7 @@ namespace ASCIIWorld
 			Scribe_Values.Look(ref creatureSizeThreshold, "creatureSizeThreshold", Defaults.creatureSizeThreshold);
 			Scribe_Values.Look(ref blinkPeriod, "blinkPeriod", Defaults.blinkPeriod);
 			Scribe_Values.Look(ref cellCycling, "cellCycling", Defaults.cellCycling);
+			Scribe_Values.Look(ref showMotes, "showMotes", Defaults.showMotes);
 			Scribe_Values.Look(ref cycleInterval, "cycleInterval", Defaults.cycleInterval);
 			Scribe_Values.Look(ref showMapLabels, "showMapLabels", Defaults.showMapLabels);
 			Scribe_Values.Look(ref themeWindows, "themeWindows", Defaults.themeWindows);

@@ -180,7 +180,7 @@ Vanilla draws no flecks while ASCIIWorld is on. Flecks listed in a `FleckGlyphDe
 </ASCIIWorld.FleckGlyphDef>
 ```
 
-Motes are things, and take glyph rules like any other (`Common/Defs/GlyphRules/Misc.xml` hides them unless a rule gives one a glyph).
+Motes are things, and take glyph rules like any other (`Common/Defs/GlyphRules/Misc.xml` hides them unless a rule gives one a glyph). So are skyfallers (`Skyfaller` and its subclasses), which draw where vanilla puts them in flight rather than on a cell, above the lighting. The "Show motes and falling objects" setting hides both, except progress bars.
 
 ## Font sets: FontSetDef
 

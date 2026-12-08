@@ -547,6 +547,15 @@ namespace ASCIIWorld.GameTests
 					WaitUntilRealtime = Time.realtimeSinceStartup + 0.5f;
 				}, 2));
 			}
+			steps.Add(("FallingPodOffTheGrid", () =>
+			{
+				Thing pod = spawned["fallingPod"];
+				Check.Equal(Glyphs.Code('Θ'), Glyphs.For(pod).Code, "the falling drop pod's glyph code");
+				Vector3 at = pod.DrawPos, cell = pod.Position.ToVector3Shifted();
+				Check.True(Mathf.Abs(at.x - cell.x) > 0.05f || Mathf.Abs(at.z - cell.z) > 0.05f, $"the falling pod is drawn at its cell's center ({at}), not along its fall");
+				// Destroyed before time runs: an empty pod has nothing to land.
+				pod.Destroy();
+			}, 0));
 			// Last, since fire spreads: fire is its own glyph, cycling with what it burns.
 			steps.Add(("FireCyclesWithWhatItBurns", () =>
 			{
@@ -1019,6 +1028,10 @@ namespace ASCIIWorld.GameTests
 			// A bullet in flight, held in place by the pause, heading south over open ground.
 			var bullet = (Projectile)GenSpawn.Spawn(DefDatabase<ThingDef>.GetNamed("Bullet_BoltActionRifle"), Cell(12, 3), map);
 			bullet.Launch(c, Cell(12, 3).ToVector3Shifted(), spawned["husky"], spawned["husky"], ProjectileHitFlags.IntendedTarget, false, null, null);
+			// An empty drop pod near the end of its fall, held in the air by the pause.
+			Skyfaller pod = SkyfallerMaker.SpawnSkyfaller(ThingDefOf.DropPodIncoming, Cell(14, 2), map);
+			pod.ticksToImpact = 12;
+			spawned["fallingPod"] = pod;
 			Find.Selector.ClearSelection();
 			Find.Selector.Select(c, playSound: false, forceDesignatorDeselect: false);
 			Find.CameraDriver.SetRootPosAndSize(new Vector3(origin.x + 5f, 0f, origin.z + 3.5f), 9f);
