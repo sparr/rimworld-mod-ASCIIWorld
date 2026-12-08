@@ -1,0 +1,28 @@
+# Mods for COMPAT=1 runs of test.sh (see compat-mods.txt for the format): most subscribed 1.7 mods
+# (2026-12-08) not in the other lists and needing no DLC, part 2: Vanilla Expanded food, plants,
+# animals, factions, and outposts, and XML Extensions, Geological Landforms, Alpha Animals, and
+# Perry Persistent.
+2574315206 imranfish.xmlextensions
+2023507013 OskarPotocki.VanillaFactionsExpanded.Core
+2134308522 VanillaExpanded.VPlantsE
+2748889667 VanillaExpanded.VPlantsEMore
+2198652536 VanillaExpanded.VPlantsESucculents
+2134308519 VanillaExpanded.VCookE
+2134312965 VanillaExpanded.VCookEStews
+1914064942 VanillaExpanded.VCEF
+2468543398 VanillaExpanded.VCEFAddon
+2158539170 VanillaExpanded.VCookESushi
+2186560858 VanillaExpanded.VBrewE
+2275449762 VanillaExpanded.VBrewECandT
+2773943594 m00nl1ght.GeologicalLandforms
+2052918119 OskarPotocki.VanillaFactionsExpanded.SettlersModule
+2723801948 OskarPotocki.VFE.Pirates
+2688941031 vanillaexpanded.outposts
+1541721856 sarg.alphaanimals
+2366589898 VanillaExpanded.VAEEndAndExt
+2871933948 VanillaExpanded.VanillaAnimalsExpanded
+2454918354 VanillaExpanded.VWENL
+2375692535 VanillaExpanded.VWEC
+2454918139 VanillaExpanded.VWEFT
+2419690698 VanillaExpanded.VWEMS
+2149702069 VSE.PerryPersistent

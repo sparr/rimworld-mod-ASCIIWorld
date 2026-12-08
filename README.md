@@ -2,7 +2,7 @@
 
 A RimWorld mod that draws the game world and interface using character glyphs, like a classic roguelike game.
 
-This mod can be added or removed without affecting saves. There are likely compatibility problems with other mods that change or add to the vanilla UI.
+This mod can be added or removed without affecting saves. Over a hundred popular mods have been tested with it; mods that replace or add to parts of vanilla's interface may still draw their own pictures or layouts there.
 
 This mod is in early beta state. Bug reports are encouraged. Pull requests are welcome.
 
@@ -32,7 +32,7 @@ This mod is in early beta state. Bug reports are encouraged. Pull requests are w
 
 ## Other mods
 
-Things from other mods get glyphs from the same rules as vanilla's. A mod, or a patch written for one, can set its own glyphs with a `GlyphExtension`, and add glyph rules, world map rules, icons, palettes, and font sets: see [docs/MODDING.md](docs/MODDING.md). Mods tested alongside ASCIIWorld are listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+Things from other mods get glyphs from the same rules as vanilla's. For some mods, ASCIIWorld also carries data that loads only with them: glyphs for their icons, and Vehicle Framework's vehicles drawn as multi-cell objects. A mod, or a patch written for one, can set its own glyphs with a `GlyphExtension`, and add glyph rules, world map rules, icons, palettes, and font sets: see [docs/MODDING.md](docs/MODDING.md). Mods tested alongside ASCIIWorld, and those it carries data for, are listed in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
 ## Building and testing
 

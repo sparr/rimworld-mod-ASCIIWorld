@@ -1,0 +1,16 @@
+# Mods for COMPAT=1 runs of test.sh (see compat-mods.txt for the format): interface mods common in
+# large mod lists (2026-12-08) that are on the Workshop and support 1.7. Camera+, often run with them,
+# has its 1.7 build on GitHub (pardeike/CameraPlus) and is not in this list.
+1414302321 Mehni.Numbers
+1195427067 com.bymarcin.architecticons
+3697920753 MRK.architectmenuoptimizer
+3563882422 ferny.BetterArchitect
+3685058533 Andromeda.NicePlantsMenu
+3520130671 Andromeda.NiceBillTab
+3721023311 HICON.NiceBillTabExpansion
+3789796309 mjcg.drdamageindicators
+3769804600 rabiosus.minesight
+3628576625 remi.perfectplacement
+3667931113 segaswolf.pawneditor.fork
+3526354009 Memegoddess.ReplaceStuff
+2202185773 dhultgren.smarterconstruction

@@ -1,0 +1,21 @@
+# Mods for COMPAT=1 runs of test.sh (see compat-mods.txt for the format): content mods common in
+# large mod lists (2026-12-08), with their dependencies first.
+2023507013 OskarPotocki.VanillaFactionsExpanded.Core
+3014915404 SmashPhil.VehicleFramework
+3014906877 OskarPotocki.VanillaVehiclesExpanded
+3047892432 OskarPotocki.VanillaVehiclesExpandedTier3
+3302208420 OskarPotocki.VanillaVehiclesExpandedUpgrades
+3210544395 syrchalis.processor.framework
+3219596926 DankPyon.Medieval.Overhaul
+1718190143 VanillaExpanded.VFECore
+1880253632 VanillaExpanded.VFEProduction
+2454918552 VanillaExpanded.VWETB
+2329126791 VanillaExpanded.VWEHW
+3033901359 adaptive.storage.framework
+3416243474 sbz.NeatStorage
+3486264784 sbz.NeatStorageFridge
+3789304104 sbz.Bookcase
+3674332861 MemeGoddess.GiddyUp
+3562365100 MemeGoddess.RunAndGun
+1579516669 Dubwise.DubsPaintShop
+927155256 PeteTimesSix.SimpleSidearms

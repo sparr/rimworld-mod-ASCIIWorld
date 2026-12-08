@@ -1,0 +1,7 @@
+# Mods for COMPAT=1 runs of test.sh (see compat-mods.txt for the format): most subscribed 1.7 mods
+# (2026-12-08) that draw interface or pawns their own way, part 3, and Mod Menu+.
+1508850027 Jaxe.RimHUD
+1516158345 Jaxe.Bubbles
+1874644848 void.charactereditor
+1635901197 Nals.FacialAnimation
+3822565585 font.modmenuplus

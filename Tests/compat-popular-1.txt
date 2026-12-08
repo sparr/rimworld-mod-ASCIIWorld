@@ -1,0 +1,21 @@
+# Mods for COMPAT=1 runs of test.sh (see compat-mods.txt for the format): most subscribed 1.7 mods
+# (2026-12-08) not in the other lists and needing no DLC, part 1: Vanilla Expanded furniture,
+# weapons, apparel, textures, events, and traits, and Dubs Bad Hygiene.
+2023507013 OskarPotocki.VanillaFactionsExpanded.Core
+1814383360 VanillaExpanded.VWE
+1906780517 VanillaExpanded.VWEQ
+1989352844 VanillaExpanded.VWEL
+1845154007 VanillaExpanded.VFESecurity
+1718191613 VanillaExpanded.VFEMedical
+1957158779 VanillaExpanded.VFEFarming
+2062943477 VanillaExpanded.VFEPower
+1968134023 VanillaExpanded.VFEArt
+2028381079 VanillaExpanded.VFESpacer
+2102143149 VanillaExpanded.VFEPropsandDecor
+2608762624 VanillaExpanded.VFEArchitect
+1814988282 VanillaExpanded.VARME
+1814987817 VanillaExpanded.VAPPE
+2016436324 VanillaExpanded.VTEXE
+1938420742 VanillaExpanded.VEE
+2296404655 VanillaExpanded.VanillaTraitsExpanded
+836308268 Dubwise.DubsBadHygiene
