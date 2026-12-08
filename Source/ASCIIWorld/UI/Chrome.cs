@@ -37,10 +37,15 @@ namespace ASCIIWorld.Interface
 		// with a │ at the right edge, so a row reads as one menu bar.
 		public static bool IsSubtleButton(Texture2D atlas) => atlas == Widgets.ButtonSubtleAtlas;
 
-		// Subtle buttons drawn this frame and the last, in screen coordinates, for telling a row
-		// from a button standing alone.
+		// Subtle buttons drawn this frame and the last, in UI coordinates from the screen's top
+		// left (GUI units scaled by Prefs.UIScale, as the rects are), for telling a row from a
+		// button standing alone.
 		private static List<Rect> subtleNow = new List<Rect>(), subtleLast = new List<Rect>();
 		private static int subtleFrame = -1;
+
+		// Subtle buttons drawn standing alone this frame and the last, for the tests.
+		private static List<Rect> loneNow = new List<Rect>(), loneLast = new List<Rect>();
+		public static IEnumerable<Rect> LoneSubtleButtons => loneLast.Concat(loneNow).Distinct();
 
 		// Whether another subtle button touches r at either end, at its height: a row, such as
 		// the main-button bar.
@@ -59,13 +64,17 @@ namespace ASCIIWorld.Interface
 			{
 				(subtleLast, subtleNow) = (subtleNow, subtleLast);
 				subtleNow.Clear();
+				(loneLast, loneNow) = (loneNow, loneLast);
+				loneNow.Clear();
 				subtleFrame = Time.frameCount;
 			}
-			var screen = new Rect(GUIUtility.GUIToScreenPoint(rect.position), rect.size);
+			var screen = new Rect(GUIUtility.GUIToScreenPoint(rect.position) / Prefs.UIScale, rect.size);
 			if (!subtleNow.Contains(screen))
 				subtleNow.Add(screen);
 			if (!InRow(screen))
 			{
+				if (!loneNow.Contains(screen))
+					loneNow.Add(screen);
 				Theme.Button(rect);
 				return;
 			}

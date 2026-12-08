@@ -114,6 +114,21 @@ namespace ASCIIWorld.GameTests
 					p.Destroy();
 				Find.ColonistBar.MarkColonistsDirty();
 			}, 3));
+
+			// A UI scale other than 1 (the main-button bar's buttons stay a row).
+			float scaleWas = 1f;
+			steps.Add(("Open_m4-uiscale-175", () =>
+			{
+				scaleWas = Prefs.UIScale;
+				Prefs.UIScale = 1.75f;
+			}, 8));
+			steps.Add(("MainButtonsStayARowAtUiScale", () =>
+			{
+				List<Rect> lone = Interface.Chrome.LoneSubtleButtons.Where(r => r.y > UI.screenHeight - 40f).ToList();
+				Check.True(lone.Count == 0, $"main-bar buttons drawn standing alone at UI scale {Prefs.UIScale}: {string.Join(", ", lone)}");
+			}, 1));
+			steps.Add(("Screenshot_m4-uiscale-175", () => MapTests.Screenshot("m4-uiscale-175"), 3));
+			steps.Add((null, () => Prefs.UIScale = scaleWas, 8));
 		}
 	}
 }
