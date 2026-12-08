@@ -36,14 +36,33 @@ namespace ASCIIWorld.GameTests
 			Glyphs.Apply();
 		}
 
-		// The window opened, its screenshot, then again with ASCIIWorld off.
+		// The window opened, its screenshot, then again with ASCIIWorld off. Every window the shot
+		// opened is closed after it, whatever its layer: a mod's tab can open a free-standing
+		// window (Facial Animation's editor) that would take later steps' clicks.
 		private static void Shot(List<(string, Action, int)> steps, string name, Action open)
 		{
-			steps.Add(("ModWindow_" + name, () => { Close(); open(); }, 8));
+			HashSet<Window> before = null;
+			steps.Add(("ModWindow_" + name, () =>
+			{
+				Close();
+				before = new HashSet<Window>(Find.WindowStack.Windows);
+				open();
+			}, 8));
 			steps.Add((null, () => MapTests.Screenshot(name), 3));
 			steps.Add((null, () => SetEnabled(false), 6));
 			steps.Add((null, () => MapTests.Screenshot(name + "-off"), 3));
-			steps.Add((null, () => { SetEnabled(true); Close(); }, 4));
+			steps.Add((null, () =>
+			{
+				SetEnabled(true);
+				Close();
+				foreach (Window w in Find.WindowStack.Windows.Where(w => !(w is ImmediateWindow) && !before.Contains(w)).ToList())
+					Find.WindowStack.TryRemove(w, doCloseSound: false);
+				// A tab can also leave a targeter, a designator, or a dev tool (Character Editor's
+				// "select pawn" teleport tool) taking clicks on the map.
+				Find.Targeter.StopTargeting();
+				Find.DesignatorManager.Deselect();
+				LudeonTK.DebugTools.curTool = null;
+			}, 4));
 		}
 
 		public static void Add(List<(string, Action, int)> steps, Dictionary<string, Thing> spawned)
