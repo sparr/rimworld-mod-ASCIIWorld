@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Facial Animation (Nals.FacialAnimation): its main button (whose label is a placeholder, so the icon has to stay) and its editor's arrow, plus, and minus buttons; the editor's other buttons keep their art. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_FacialAnimation</defName>
+		<icons>
+			<li><tex>UI/NL_FA_MainTab</tex><glyph>☺</glyph><ascii>f</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/NL_FA_BTN_ArrowL</tex><glyph>◄</glyph><ascii>&lt;</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/NL_FA_BTN_ArrowR</tex><glyph>►</glyph><ascii>&gt;</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/NL_FA_BTN_Plus</tex><glyph>+</glyph><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>UI/NL_FA_BTN_Minus</tex><glyph>-</glyph><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

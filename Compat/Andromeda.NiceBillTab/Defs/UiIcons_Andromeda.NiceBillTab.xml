@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nice Bill Tab (Andromeda.NiceBillTab): its pause and settings buttons; its progress bars keep their art. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_NiceBillTab</defName>
+		<icons>
+			<li><tex>NiceBillTab/Pause</tex><glyph>║</glyph><ascii>|</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>NiceBillTab/Settings</tex><glyph>☼</glyph><ascii>*</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

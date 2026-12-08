@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RimHUD (Jaxe.RimHUD): its play setting toggle and its self-tend off icon; its pane keeps its own layout. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_RimHUD</defName>
+		<icons>
+			<li><tex>RimHUD/ToggleIcon</tex><glyph>■</glyph><ascii>#</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>RimHUD/SelfTendOffIcon</tex><glyph>+</glyph><fg><ansi>LightRed</ansi><rgb>FF6450</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

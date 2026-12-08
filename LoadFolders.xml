@@ -4,10 +4,46 @@
 		<li>/</li>
 		<li>Common</li>
 		<li>1.6</li>
+		<!-- Compatibility data for other mods, each loaded only with its mod. -->
+		<li IfModActive="rabiosus.minesight">Compat/rabiosus.minesight</li>
+		<li IfModActive="Memegoddess.ReplaceStuff">Compat/Memegoddess.ReplaceStuff</li>
+		<li IfModActive="mjcg.drdamageindicators">Compat/mjcg.drdamageindicators</li>
+		<li IfModActive="Dubwise.DubsBadHygiene">Compat/Dubwise.DubsBadHygiene</li>
+		<li IfModActive="dubwise.dubsmintminimap">Compat/dubwise.dubsmintminimap</li>
+		<li IfModActive="Dubwise.Rimatomics">Compat/Dubwise.Rimatomics</li>
+		<li IfModActive="Dubwise.DubsPaintShop">Compat/Dubwise.DubsPaintShop</li>
+		<li IfModActive="avilmask.CommonSense">Compat/avilmask.CommonSense</li>
+		<li IfModActive="MemeGoddess.GiddyUp">Compat/MemeGoddess.GiddyUp</li>
+		<li IfModActive="Andromeda.NiceBillTab">Compat/Andromeda.NiceBillTab</li>
+		<li IfModActive="HICON.NiceBillTabExpansion">Compat/HICON.NiceBillTabExpansion</li>
+		<li IfModActive="Andromeda.NicePlantsMenu">Compat/Andromeda.NicePlantsMenu</li>
+		<li IfModActive="segaswolf.pawneditor.fork">Compat/segaswolf.pawneditor.fork</li>
+		<li IfModActive="Nals.FacialAnimation">Compat/Nals.FacialAnimation</li>
+		<li IfModActive="void.charactereditor">Compat/void.charactereditor</li>
+		<li IfModActive="Jaxe.RimHUD">Compat/Jaxe.RimHUD</li>
+		<li IfModActive="Jaxe.Bubbles">Compat/Jaxe.Bubbles</li>
 	</v1.6>
 	<v1.7>
 		<li>/</li>
 		<li>Common</li>
 		<li>1.7</li>
+		<!-- Compatibility data for other mods, each loaded only with its mod. -->
+		<li IfModActive="rabiosus.minesight">Compat/rabiosus.minesight</li>
+		<li IfModActive="Memegoddess.ReplaceStuff">Compat/Memegoddess.ReplaceStuff</li>
+		<li IfModActive="mjcg.drdamageindicators">Compat/mjcg.drdamageindicators</li>
+		<li IfModActive="Dubwise.DubsBadHygiene">Compat/Dubwise.DubsBadHygiene</li>
+		<li IfModActive="dubwise.dubsmintminimap">Compat/dubwise.dubsmintminimap</li>
+		<li IfModActive="Dubwise.Rimatomics">Compat/Dubwise.Rimatomics</li>
+		<li IfModActive="Dubwise.DubsPaintShop">Compat/Dubwise.DubsPaintShop</li>
+		<li IfModActive="avilmask.CommonSense">Compat/avilmask.CommonSense</li>
+		<li IfModActive="MemeGoddess.GiddyUp">Compat/MemeGoddess.GiddyUp</li>
+		<li IfModActive="Andromeda.NiceBillTab">Compat/Andromeda.NiceBillTab</li>
+		<li IfModActive="HICON.NiceBillTabExpansion">Compat/HICON.NiceBillTabExpansion</li>
+		<li IfModActive="Andromeda.NicePlantsMenu">Compat/Andromeda.NicePlantsMenu</li>
+		<li IfModActive="segaswolf.pawneditor.fork">Compat/segaswolf.pawneditor.fork</li>
+		<li IfModActive="Nals.FacialAnimation">Compat/Nals.FacialAnimation</li>
+		<li IfModActive="void.charactereditor">Compat/void.charactereditor</li>
+		<li IfModActive="Jaxe.RimHUD">Compat/Jaxe.RimHUD</li>
+		<li IfModActive="Jaxe.Bubbles">Compat/Jaxe.Bubbles</li>
 	</v1.7>
 </loadFolders>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dubs Rimatomics (Dubwise.Rimatomics): its main button and settings icons. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_DubsRimatomics</defName>
+		<icons>
+			<li><tex>Rimatomics/UI/MainIco</tex><glyph>*</glyph><fg><ansi>LightGreen</ansi><rgb>64DC64</rgb></fg></li>
+			<li><tex>Rimatomics/UI/MenuSett</tex><glyph>☼</glyph><ascii>*</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

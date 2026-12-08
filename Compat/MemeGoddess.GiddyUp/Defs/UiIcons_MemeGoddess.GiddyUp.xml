@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Giddy-Up 2 (MemeGoddess.GiddyUp): its button for all colonists' mounts, in the horse's map glyph. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_GiddyUp2</defName>
+		<icons>
+			<li><tex>UI/GU_All_Colonists</tex><glyph>q</glyph><fg><ansi>Brown</ansi><rgb>8C5A32</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

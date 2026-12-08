@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nice Bill Tab - Expansion (HICON.NiceBillTabExpansion): its hide recipe button. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_NiceBillTabExpansion</defName>
+		<icons>
+			<li><tex>NiceBillTabExpansion/HideRecipe</tex><glyph>░</glyph><ascii>.</ascii><fg><ansi>DarkGray</ansi><rgb>6E6E6E</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

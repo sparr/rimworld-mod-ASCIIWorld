@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Replace Stuff - Continued (Memegoddess.ReplaceStuff): its play setting for placing
+blueprints over rock. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_ReplaceStuff</defName>
+		<icons>
+			<li><tex>BlueprintOverRockToggle</tex><glyph>#</glyph><fg><ansi>LightBlue</ansi><rgb>6496FF</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dubs Mint Minimap (dubwise.dubsmintminimap): its toggle and toolbar icons; the minimap itself and its dots stay pictures. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_DubsMintMinimap</defName>
+		<icons>
+			<li><tex>MMinimap/UI/MinimapToggle</tex><glyph>▒</glyph><ascii>#</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>MMinimap/UI/MapAnchor</tex><glyph>↓</glyph><ascii>v</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>MMinimap/UI/SneakyFinder</tex><glyph>?</glyph><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+			<li><tex>MMinimap/UI/MenuSett</tex><glyph>☼</glyph><ascii>*</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

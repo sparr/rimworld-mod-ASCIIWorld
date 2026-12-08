@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [DR] Dream's Damage Indicators (mjcg.drdamageindicators): the digits of its damage numbers,
+as text glyphs in the color the mod tints them. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_DRDamageIndicators</defName>
+		<icons>
+			<li><tex>DRDamageIndicators/UI/Numbers/0</tex><glyph>0</glyph><text>true</text><tint>true</tint></li>
+			<li><tex>DRDamageIndicators/UI/Numbers/1</tex><glyph>1</glyph><text>true</text><tint>true</tint></li>
+			<li><tex>DRDamageIndicators/UI/Numbers/2</tex><glyph>2</glyph><text>true</text><tint>true</tint></li>
+			<li><tex>DRDamageIndicators/UI/Numbers/3</tex><glyph>3</glyph><text>true</text><tint>true</tint></li>
+			<li><tex>DRDamageIndicators/UI/Numbers/4</tex><glyph>4</glyph><text>true</text><tint>true</tint></li>
+			<li><tex>DRDamageIndicators/UI/Numbers/5</tex><glyph>5</glyph><text>true</text><tint>true</tint></li>
+			<li><tex>DRDamageIndicators/UI/Numbers/6</tex><glyph>6</glyph><text>true</text><tint>true</tint></li>
+			<li><tex>DRDamageIndicators/UI/Numbers/7</tex><glyph>7</glyph><text>true</text><tint>true</tint></li>
+			<li><tex>DRDamageIndicators/UI/Numbers/8</tex><glyph>8</glyph><text>true</text><tint>true</tint></li>
+			<li><tex>DRDamageIndicators/UI/Numbers/9</tex><glyph>9</glyph><text>true</text><tint>true</tint></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

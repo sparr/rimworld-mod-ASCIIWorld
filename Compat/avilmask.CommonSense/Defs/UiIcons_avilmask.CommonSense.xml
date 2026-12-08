@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Common Sense (avilmask.CommonSense): its unload command. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_CommonSense</defName>
+		<icons>
+			<li><tex>UI/Icons/Unload_Thing</tex><glyph>↑</glyph><ascii>^</ascii><fg><ansi>LightGray</ansi><rgb>B4B4B4</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

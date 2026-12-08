@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mine Sight (rabiosus.minesight): its play setting for the ore overlay. Loaded only with
+the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_MineSight</defName>
+		<icons>
+			<li><tex>UI/Buttons/MineSight/ShowOreOverlay</tex><glyph>*</glyph><fg><ansi>Yellow</ansi><rgb>F0DC50</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>

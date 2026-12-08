@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dubs Bad Hygiene (Dubwise.DubsBadHygiene): its need icons. Loaded only with the mod (LoadFolders.xml). -->
+<Defs>
+	<ASCIIWorld.Interface.UiIconDef>
+		<defName>UiIcons_Compat_DubsBadHygiene</defName>
+		<icons>
+			<li><tex>DBH/UI/bladderICO</tex><glyph>!</glyph><fg><ansi>Yellow</ansi><rgb>F0DC50</rgb></fg></li>
+			<li><tex>DBH/UI/hygieneICO</tex><glyph>≈</glyph><ascii>~</ascii><fg><ansi>LightCyan</ansi><rgb>64DCDC</rgb></fg></li>
+		</icons>
+	</ASCIIWorld.Interface.UiIconDef>
+</Defs>
