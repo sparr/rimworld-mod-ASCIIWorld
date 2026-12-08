@@ -6,7 +6,7 @@ ASCIIWorld replaces how things are drawn, not what they are, so most mods work w
 
 Each list below was loaded all at once, between Harmony and ASCIIWorld, with RimWorld 1.7.5028 and 1.6.4871 (2026-12-05). ASCIIWorld's in-game tests pass with each list on both versions, and the game log has no errors or exceptions. `COMPAT=1 ./test.sh 1.6 1.7` repeats the first run and `COMPAT=1 COMPAT_LIST=Tests/compat-ui-mods.txt ./test.sh 1.6 1.7` the second. With other mods loaded, the tests also open every main tab, inspector tab on a colonist and a shelf, and settings window those mods add, and screenshot each with ASCIIWorld on and off.
 
-Popular mods, and mods that draw where ASCIIWorld does (`Tests/compat-mods.txt`; 153 of 153 checks on each version). Dubs Mint Minimap, Clean Research Sort, and Keyz' Allow Utilities were not in that run; they pass with the rest of the list on 1.7.5031 (2026-12-08, 168 of 168 checks), not yet run on 1.6.
+Popular mods, and mods that draw where ASCIIWorld does (`Tests/compat-mods.txt`; 153 of 153 checks on each version). Dubs Mint Minimap, Clean Research Sort, and Keyz' Allow Utilities were not in that run; they pass with the rest of the list on 1.7.5031 and 1.6.4871 (2026-12-08, 168 of 168 checks on each).
 
 | Mod | Workshop | Result |
 |---|---|---|
@@ -38,9 +38,9 @@ The twelve most subscribed 1.7 mods that add or change interface, not counting t
 | Hospitality (Continued) | 3509486825 | Works, including its Guests tab. |
 | Trade UI Revised | 2683622537 | Works. |
 
-### On 1.7.5031 (2026-12-08)
+### On 1.7.5031 and 1.6.4871 (2026-12-08)
 
-Five more lists, loaded the same way, with RimWorld 1.7.5031 only (1.6 not yet run). `COMPAT=1 COMPAT_LIST=<list> ./test.sh` repeats each. ASCIIWorld's in-game tests pass with each list; with Better Architect Menu, the architect click test is skipped (below). With these lists the tests also report, by mod, any of the mod's things that fall back to a letter (none did), textures drawn without a glyph, and methods both mods patch; and with Vehicle Framework loaded, they spawn a vehicle and screenshot it.
+Five more lists, loaded the same way, with RimWorld 1.7.5031 and 1.6.4871. `COMPAT=1 COMPAT_LIST=<list> ./test.sh 1.6 1.7` repeats each, leaving out on 1.6 a mod made only for 1.7. ASCIIWorld's in-game tests pass with each list on both versions; with Better Architect Menu, the architect click test is skipped (below). With these lists the tests also report, by mod, any of the mod's things that fall back to a letter (none did), textures drawn without a glyph, and methods both mods patch; and with Vehicle Framework loaded, they spawn a vehicle and screenshot it.
 
 Interface mods common in large mod lists (`Tests/compat-common-ui.txt`):
 
@@ -88,7 +88,7 @@ Popular mods that draw interface or pawns their own way, and Mod Menu+ (`Tests/c
 | Interaction Bubbles | 1516158345 | Works. Its play setting toggle is a glyph. |
 | Character Editor | 1874644848 | Works. Its main button and its editor's arrow buttons are glyphs; the editor's other buttons keep their own art. Its teleport tool ("select pawn") takes clicks on the map until it is cancelled, as without ASCIIWorld. |
 | [NL] Facial Animation - WIP | 1635901197 | Works. Its main button is a glyph; its face editor keeps its own art. |
-| Mod Menu+ | 3822565585 | Works. |
+| Mod Menu+ | 3822565585 | Works. 1.7 only. |
 
 Popular mods whose 1.7 builds are on GitHub, run from their repositories (no list file): Camera+ (zoom follows Camera+'s own zoom range and the map still draws pixel-perfect; at far zoom its colonist and animal markers cover the glyphs, and setting its dot size to 0 hides them), Humanoid Alien Races, Common Sense (its unload command is a glyph), Vanilla Social Interactions Expanded, Dubs Rimatomics (its main button and settings icons are glyphs), Rimefeller, Vanilla Hair Expanded, Vanilla Books Expanded, Vanilla Apparel Expanded - Accessories, Vanilla Weapons Expanded - Grenades, Vanilla Textures Expanded - Variations, and [FSF] Filth Vanishes With Rain And Time. All work.
 

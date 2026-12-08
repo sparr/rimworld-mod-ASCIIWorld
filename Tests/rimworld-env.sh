@@ -170,7 +170,7 @@ rw_launch() {
 		;;
 	esac
 	local wrap=()
-	[ "$timeout" -gt 0 ] && wrap=(timeout "$timeout")
+	[ "$timeout" -gt 0 ] && wrap=(timeout -k 30 "$timeout")
 	# gamescope: the game's env -i runs inside it (the sh above), so it is not repeated here.
 	local launcher=(env -i)
 	[ "$mode" = gamescope ] && launcher=("${rw_inside[@]}")

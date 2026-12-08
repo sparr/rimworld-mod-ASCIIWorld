@@ -19,7 +19,8 @@
 #                        screenshots the windows those mods add (ModWindowTests.cs)
 #   COMPAT_ONLY=1        with COMPAT=1, skip the runs without other mods
 #   COMPAT_LIST=<file>   another mod list for COMPAT runs, such as Tests/compat-ui-mods.txt;
-#                        its output goes to Tests/out/<version>/compat-<file's name>/
+#                        its output goes to Tests/out/<version>/compat-<file's name>/. A mod
+#                        whose About.xml lists only versions newer than the game is left out
 #   TEST_OUT             run output (default: Tests/out)
 #   GAME_TIMEOUT         seconds before a game run is killed (default: 600)
 #   SKIP_GAME=1          skip stage 4
@@ -123,9 +124,19 @@ check_report() {
 run_compat() {
 	local v=$1 copy run mods=("brrainz.harmony=$HARMONY") id pkg list=${COMPAT_LIST:-$ROOT/Tests/compat-mods.txt} name=compat
 	[ -z "${COMPAT_LIST:-}" ] || name=compat-$(basename "$COMPAT_LIST" .txt | sed 's/^compat-//')
+	local major oldest
+	major=$(cut -d. -f1-2 <<< "$v")
 	while read -r id pkg; do
 		[[ -z $id || $id == \#* ]] && continue
 		[ -d "$RIMWORLD_WORKSHOP/$id" ] || { echo "compat: $id ($pkg) is not in $RIMWORLD_WORKSHOP; skipped"; continue; }
+		# A mod made only for later versions than this one (its oldest supported version is newer) is
+		# skipped; one made for earlier versions runs, as players run such mods past the warning.
+		oldest=$(sed -n '/<supportedVersions>/,/<\/supportedVersions>/s/.*<li>\([0-9.]*\)<\/li>.*/\1/p' \
+			"$RIMWORLD_WORKSHOP/$id/About/About.xml" | sort -V | head -n 1)
+		if [ -n "$oldest" ] && [ "$(printf '%s\n' "$oldest" "$major" | sort -V | head -n 1)" != "$oldest" ]; then
+			echo "compat: $id ($pkg) supports $oldest and later, not $major; skipped"
+			continue
+		fi
 		mods+=("$pkg=$RIMWORLD_WORKSHOP/$id")
 	done < "$list"
 	mods+=("sparr.asciiworld=$ROOT" "sparr.asciiworld.gametests=$ROOT/Tests/ASCIIWorld.GameTests")
