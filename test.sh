@@ -104,10 +104,15 @@ check_report() {
 	python3 -I - "$1" <<-'EOF'
 		import json, sys
 		r = json.load(open(sys.argv[1]))
+		skipped = 0
 		for t in r["results"]:
 		    if not t["passed"]:
 		        print(f"FAIL {t['stage']} {t['name']}: {t['message']}")
-		print(f"{r['gameVersion']}: {r['total'] - r['failed']}/{r['total']} passed ({r['finishedBy']})")
+		    elif t.get("skipped"):
+		        skipped += 1
+		        print(f"SKIP {t['stage']} {t['name']}: {t['message']}")
+		note = f", {skipped} skipped" if skipped else ""
+		print(f"{r['gameVersion']}: {r['total'] - r['failed']}/{r['total']} passed{note} ({r['finishedBy']})")
 		sys.exit(0 if r["passed"] else 1)
 	EOF
 }

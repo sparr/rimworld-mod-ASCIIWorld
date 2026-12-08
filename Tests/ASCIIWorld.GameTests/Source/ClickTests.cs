@@ -178,7 +178,9 @@ namespace ASCIIWorld.GameTests
 		private const float ClickGap = 0.7f;
 		private static float lastRelease = -10f;
 
-		public static void Click(List<(string, Action, int)> steps, string name, Func<Rect?> where, Action check, int button = 0)
+		// skipWhenMissing: when there is nothing to click, a reason to skip the test rather than
+		// fail it (null to fail).
+		public static void Click(List<(string, Action, int)> steps, string name, Func<Rect?> where, Action check, int button = 0, Func<string> skipWhenMissing = null)
 		{
 			steps.Add((null, () =>
 			{
@@ -206,9 +208,21 @@ namespace ASCIIWorld.GameTests
 			}, 4));
 			steps.Add((name, () =>
 			{
+				string skip = missing != null ? skipWhenMissing?.Invoke() : null;
+				if (skip != null)
+					Check.Skip(skip);
 				Check.True(missing == null, missing);
 				check();
 			}, 2));
+		}
+
+		// Another mod's prefix on the architect panel's drawing (Better Architect Menu draws its own
+		// panel), which leaves ASCIIWorld's architect list nothing to show; null if none.
+		private static string ArchitectPanelReplacedBy()
+		{
+			HarmonyLib.Patches info = Harmony.GetPatchInfo(AccessTools.Method(typeof(ArchitectCategoryTab), nameof(ArchitectCategoryTab.DesignationTabOnGUI)));
+			List<string> owners = info?.Prefixes.Select(p => p.owner).Where(o => o != "sparr.asciiworld").Distinct().ToList();
+			return owners != null && owners.Count > 0 ? "the architect panel is drawn by another mod's prefix: " + string.Join(", ", owners) : null;
 		}
 
 		public static string KeyProbe = "";
@@ -332,7 +346,8 @@ namespace ASCIIWorld.GameTests
 						return r;
 					}
 				return null;
-			}, () => Check.True(picked != null && Find.DesignatorManager.SelectedDesignator == picked, $"selected designator: {Find.DesignatorManager.SelectedDesignator?.Label ?? "none"}, clicked {picked?.Label}"));
+			}, () => Check.True(picked != null && Find.DesignatorManager.SelectedDesignator == picked, $"selected designator: {Find.DesignatorManager.SelectedDesignator?.Label ?? "none"}, clicked {picked?.Label}"),
+				skipWhenMissing: ArchitectPanelReplacedBy);
 			steps.Add((null, () =>
 			{
 				Find.DesignatorManager.Deselect();

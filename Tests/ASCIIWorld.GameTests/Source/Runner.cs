@@ -14,6 +14,13 @@ namespace ASCIIWorld.GameTests
 		public TestFailure(string message) : base(message) { }
 	}
 
+	// A test with nothing to check here, such as one whose part of the interface another mod
+	// replaces. Reported as skipped, with the reason, not as passed or failed.
+	public class TestSkipped : Exception
+	{
+		public TestSkipped(string message) : base(message) { }
+	}
+
 	public static class Check
 	{
 		public static void True(bool condition, string message)
@@ -21,6 +28,8 @@ namespace ASCIIWorld.GameTests
 			if (!condition)
 				throw new TestFailure(message);
 		}
+
+		public static void Skip(string reason) => throw new TestSkipped(reason);
 
 		public static void Equal<T>(T expected, T actual, string what)
 		{
@@ -36,8 +45,8 @@ namespace ASCIIWorld.GameTests
 
 		public static readonly string ReportPath;
 
-		private static readonly List<(string stage, string name, bool passed, string message)> results =
-			new List<(string, string, bool, string)>();
+		private static readonly List<(string stage, string name, bool passed, string message, bool skipped)> results =
+			new List<(string, string, bool, string, bool)>();
 
 		private static bool finished;
 
@@ -51,12 +60,17 @@ namespace ASCIIWorld.GameTests
 
 		public static void Run(string stage, string name, Action test)
 		{
-			bool passed = false;
+			bool passed = false, skipped = false;
 			string message = null;
 			try
 			{
 				test();
 				passed = true;
+			}
+			catch (TestSkipped e)
+			{
+				passed = skipped = true;
+				message = e.Message;
 			}
 			catch (TestFailure e)
 			{
@@ -66,8 +80,8 @@ namespace ASCIIWorld.GameTests
 			{
 				message = e.ToString();
 			}
-			results.Add((stage, name, passed, message));
-			Log.Message($"{LogPrefix} {(passed ? "PASS" : "FAIL")} {stage} {name}{(passed ? "" : ": " + message)}");
+			results.Add((stage, name, passed, message, skipped));
+			Log.Message($"{LogPrefix} {(skipped ? "SKIP" : passed ? "PASS" : "FAIL")} {stage} {name}{(passed && !skipped ? "" : ": " + message)}");
 		}
 
 		// Errors and warnings in the game log that mention the mod.
@@ -98,7 +112,7 @@ namespace ASCIIWorld.GameTests
 			for (int i = 0; i < results.Count; i++)
 			{
 				var r = results[i];
-				sb.Append($"    {{\"stage\": {Json(r.stage)}, \"name\": {Json(r.name)}, \"passed\": {(r.passed ? "true" : "false")}, \"message\": {Json(r.message)}}}");
+				sb.Append($"    {{\"stage\": {Json(r.stage)}, \"name\": {Json(r.name)}, \"passed\": {(r.passed ? "true" : "false")}, \"skipped\": {(r.skipped ? "true" : "false")}, \"message\": {Json(r.message)}}}");
 				sb.Append(i + 1 < results.Count ? ",\n" : "\n");
 			}
 			sb.Append("  ]\n}\n");

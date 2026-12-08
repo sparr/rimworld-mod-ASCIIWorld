@@ -40,7 +40,7 @@ The twelve most subscribed 1.7 mods that add or change interface, not counting t
 
 ### On 1.7.5031 (2026-12-08)
 
-Five more lists, loaded the same way, with RimWorld 1.7.5031 only (1.6 not yet run). `COMPAT=1 COMPAT_LIST=<list> ./test.sh` repeats each. ASCIIWorld's in-game tests pass with each list, apart from the architect click test with Better Architect Menu (below). With these lists the tests also report, by mod, any of the mod's things that fall back to a letter (none did), textures drawn without a glyph, and methods both mods patch; and with Vehicle Framework loaded, they spawn a vehicle and screenshot it.
+Five more lists, loaded the same way, with RimWorld 1.7.5031 only (1.6 not yet run). `COMPAT=1 COMPAT_LIST=<list> ./test.sh` repeats each. ASCIIWorld's in-game tests pass with each list; with Better Architect Menu, the architect click test is skipped (below). With these lists the tests also report, by mod, any of the mod's things that fall back to a letter (none did), textures drawn without a glyph, and methods both mods patch; and with Vehicle Framework loaded, they spawn a vehicle and screenshot it.
 
 Interface mods common in large mod lists (`Tests/compat-common-ui.txt`):
 
@@ -49,7 +49,7 @@ Interface mods common in large mod lists (`Tests/compat-common-ui.txt`):
 | Numbers | 1414302321 | Works. Its tab takes the text theme. |
 | Architect Icons | 1195427067 | Works (see above). |
 | Architect Menu Optimizer | 3697920753 | Works. |
-| Better Architect Menu | 3563882422 | Works. It replaces the architect panel, so ASCIIWorld's architect list does not show (its click test fails), and its category icons keep their own art. |
+| Better Architect Menu | 3563882422 | Works. It replaces the architect panel, so ASCIIWorld's architect list does not show (its click test is skipped), and its category icons keep their own art. |
 | Nice Plants Menu | 3685058533 | Works. Its temperature icon is a glyph. |
 | Nice Bill Tab | 3520130671 | Works. Its pause and settings buttons are glyphs; its progress bars keep their art. |
 | Nice Bill Tab - Expansion | 3721023311 | Works. Its hide recipe button is a glyph. |
