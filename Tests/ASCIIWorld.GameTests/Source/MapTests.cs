@@ -244,6 +244,13 @@ namespace ASCIIWorld.GameTests
 					break;
 				case 8:
 					MapTests.Screenshot("m6-start-site");
+					Runner.Run("4b", "StartSitePageHasNoArea", () =>
+					{
+						// The page is a window of no size at the screen's center; snapped to a cell, its
+						// background showed there as a black half cell over the map.
+						Rect r = Find.WindowStack.WindowOfType<Page_SelectStartingSite>().windowRect;
+						Check.True(r.width <= 0f && r.height <= 0f, $"the starting site page's window is {r}");
+					});
 					break;
 				case 9:
 					Next();

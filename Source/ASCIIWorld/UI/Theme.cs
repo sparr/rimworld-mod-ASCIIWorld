@@ -89,6 +89,10 @@ namespace ASCIIWorld.Interface
 				return;
 			}
 			Rect r = __instance.windowRect;
+			// A window with no area (the starting site page, a point at the screen's center) draws
+			// no background; growing it to a cell would draw one there.
+			if (r.width <= 0f || r.height <= 0f)
+				return;
 			float w = UiGlyphs.TextWidth, h = UiGlyphs.CellSize;
 			// Immediate windows (the learning helper, info boxes) are re-placed by vanilla every
 			// frame and drawn at vanilla's size, so only their position moves onto the grid;
